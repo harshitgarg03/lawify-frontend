@@ -1,0 +1,46 @@
+import { useEffect } from 'react'
+import { useAuth, useUser } from '@clerk/nextjs'
+import { loginUser } from '@api/user'
+import { setUser, clearUser } from '@redux/slices/userSlice'
+import { useDispatch } from 'react-redux'
+
+export const useAuthSync = () => {
+  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
+  const { user } = useUser()
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    const syncUser = async () => {
+      if (!isAuthLoaded) return
+
+      if (!isSignedIn || !user) {
+        // Clear Redux store when user logs out
+        dispatch(clearUser())
+        return
+      }
+
+      try {
+        // Get user details from Clerk
+        const primaryEmail = user.primaryEmailAddress?.emailAddress
+
+        // Sync with our backend
+        const response = await loginUser(
+          user.id, // Using Clerk's user ID as the unique token
+          user.fullName || user.firstName || 'Anonymous',
+          primaryEmail || 'anonymous@example.com'
+        )
+
+        dispatch(setUser(response))
+      } catch (error) {
+        console.error('Error syncing user:', error)
+      }
+    }
+
+    syncUser()
+  }, [isAuthLoaded, isSignedIn, user])
+
+  return {
+    isAuthLoaded,
+    isSignedIn
+  }
+}

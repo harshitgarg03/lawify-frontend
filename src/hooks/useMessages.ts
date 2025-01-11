@@ -1,0 +1,115 @@
+import React from 'react'
+import { type ReactNode, useContext, useEffect, useState } from 'react'
+import { INITIAL_MESSAGES } from '@constants/chat.constants'
+import { NumericConversationId } from '@models/conversations'
+import { MessageContextState, SimpleMessage } from '@models/messages'
+import {
+  addMessage as addMessageApi,
+  getConversationHistory as getConversationHistoryApi
+} from '@api/messages'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
+import { useConversations } from '@api/conversations'
+// Create context with a default value matching the full type
+const MessagesContext = React.createContext<MessageContextState | null>(null)
+
+interface MessagesProviderProps {
+  children: ReactNode
+  onError?: (error: Error) => void
+}
+
+export function MessagesProvider({ children }: MessagesProviderProps): JSX.Element {
+  const [messages, setMessages] = useState<SimpleMessage[]>([])
+  const [conversationId, setConversationId] = useState<NumericConversationId>(0)
+  const [isLoadingAnswer, setIsLoadingAnswer] = useState(false)
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { refetch: refetchConversations } = useConversations(userId)
+
+  const clearMessages = () => {
+    setMessages([])
+    setConversationId(0)
+  }
+
+  const getConversationHistory = async () => {
+    const history = await getConversationHistoryApi(conversationId)
+    setMessages(history)
+  }
+
+  const addMessage = async (userMessage: string) => {
+    if (!userMessage.trim()) {
+      return
+    }
+
+    const newUserMessage: SimpleMessage = {
+      role: 'user',
+      content: userMessage
+    }
+
+    setMessages([...messages, newUserMessage])
+  }
+
+  const handleNewUserMessage = async (userMessage: string) => {
+    // if conversationId is 'new', pass null
+    // else parse int
+    setIsLoadingAnswer(true)
+    const response = await addMessageApi(userId, conversationId, userMessage)
+
+    if (response.conversation_id && response.conversation_id !== conversationId) {
+      setConversationId(response.conversation_id)
+      refetchConversations()
+    }
+
+    const llmResponse: SimpleMessage = {
+      role: 'assistant',
+      content: response.llm_response
+    }
+
+    setMessages([...messages, llmResponse])
+    setIsLoadingAnswer(false)
+  }
+
+  // set the initial messages
+  useEffect(() => {
+    if (!messages.length) {
+      setMessages(INITIAL_MESSAGES)
+    }
+    console.log('messages are ', messages)
+  }, [messages])
+
+  useEffect(() => {
+    if (messages.length == 0) return
+
+    // get the last message
+    const lastMessage = messages[messages.length - 1]
+
+    if (lastMessage.role === 'user') {
+      handleNewUserMessage(lastMessage.content)
+    }
+  }, [messages])
+
+  useEffect(() => {
+    if (conversationId) getConversationHistory()
+  }, [conversationId])
+
+  const contextValue: MessageContextState = {
+    messages,
+    setMessages,
+    clearMessages,
+    addMessage,
+    isLoadingAnswer,
+    conversationId,
+    setConversationId
+  }
+
+  return React.createElement(MessagesContext.Provider, { value: contextValue }, children)
+}
+
+export function useMessages(): MessageContextState {
+  const context = useContext(MessagesContext)
+
+  if (!context) {
+    throw new Error('useMessages must be used within a MessagesProvider')
+  }
+
+  return context
+}

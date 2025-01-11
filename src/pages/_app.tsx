@@ -1,0 +1,50 @@
+import '@styles/scrollbar.css'
+import '@styles/tailwind.css'
+import { ModalProvider, ToastProvider } from '@apideck/components'
+import { AppProps } from 'next/app'
+import { MessagesProvider } from '@hooks/useMessages'
+import { ClerkProvider } from '@clerk/nextjs'
+import { store } from '@redux/store'
+import { Provider as ReduxProvider } from 'react-redux'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useKeyboardShortcuts } from '@hooks/useKeyboardShortcuts'
+import ApplicationProvider from '@components/ApplicationProvider'
+
+const queryClient = new QueryClient()
+
+type AppContentProps = {
+  Component: AppProps['Component']
+  pageProps: AppProps['pageProps']
+}
+
+function AppContent({ Component, pageProps }: AppContentProps): JSX.Element {
+  useKeyboardShortcuts()
+
+  return <Component {...pageProps} />
+}
+
+export default function App({ Component, pageProps }: AppProps): JSX.Element {
+  return (
+    <ReduxProvider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <ClerkProvider
+          appearance={{
+            elements: {
+              footer: 'hidden'
+            }
+          }}
+        >
+          <ToastProvider>
+            <ModalProvider>
+              <MessagesProvider>
+                <ApplicationProvider>
+                  <AppContent Component={Component} pageProps={pageProps} />
+                </ApplicationProvider>
+              </MessagesProvider>
+            </ModalProvider>
+          </ToastProvider>
+        </ClerkProvider>
+      </QueryClientProvider>
+    </ReduxProvider>
+  )
+}
