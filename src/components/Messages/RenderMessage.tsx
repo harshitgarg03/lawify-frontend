@@ -1,14 +1,13 @@
-import { ChatCompletionMessageParam } from 'openai/resources'
 import ChatGPTPng from '@img/logos/chatgpt.png'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
+import { SimpleMessage } from '@models/messages'
 
-const RenderMessage = ({
-  message,
-  isUser
-}: {
-  message: ChatCompletionMessageParam
+interface RenderMessageProps {
+  message: SimpleMessage
   isUser: boolean
-}) => {
+}
+
+const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
   const justify = isUser ? 'justify-end' : 'justify-start'
   const messageBoxStyling = isUser
     ? 'bg-bg_color-messagebox max-w-[70%] mr-2 ml-auto px-6 py-4 rounded-3xl'
@@ -24,10 +23,20 @@ const RenderMessage = ({
         />
       )}
 
-      {/* the message box */}
-      <div className={` group relative flex flex-row items-center ${messageBoxStyling}`}>
-        {!isUser && <MarkdownRenderer markdownContent={message?.content as string} />}
-        {isUser && <>{(message?.content as string).trim()}</>}
+      <div className="flex flex-col">
+        {/* the message box */}
+        <div className={`${messageBoxStyling}`}>
+          {!isUser && <MarkdownRenderer markdownContent={message?.content as string} />}
+          {isUser && <>{(message?.content as string).trim()}</>}
+        </div>
+
+        {/* the case content */}
+        {!isUser && message?.doc_content && message?.doc_content.length > 0 && (
+          <div className="flex flex-col">
+            <div className="my-7">Here is the Case Content:</div>
+            <MarkdownRenderer markdownContent={message?.doc_content as string} />
+          </div>
+        )}
       </div>
     </div>
   )
