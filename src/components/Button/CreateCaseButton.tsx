@@ -1,7 +1,7 @@
 import { FaPlus, FaX } from 'react-icons/fa6'
 import { useState } from 'react'
 import IconButton from './IconButton'
-import RenderCaseTemplates from '@components/CaseTemplates/RenderCaseTemplates'
+import RenderCaseTemplates from '@components/Case/CaseTemplates'
 import { useCaseTemplates } from '@api/case'
 
 const CreateCaseButton = () => {
@@ -18,7 +18,7 @@ const CreateCaseButton = () => {
         <div className="absolute top-[-205%] left-0 w-full h-[200%] rounded-2xl bg-bg_color-messagebox backdrop-blur px-6 py-4">
           <div className="flex flex-col">
             {/* Header */}
-            <div className="flex flex-row justify-between items-center">
+            <div className="flex flex-row justify-between items-center mb-2">
               <div className="text-text_color-primary text-md ">Create a case</div>
               <IconButton icon={<FaX />} onClick={handleButtonClick} size={16} />
             </div>
