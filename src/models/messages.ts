@@ -8,6 +8,8 @@ export interface MessageContextState {
   isLoadingAnswer: boolean
   conversationId: NumericConversationId
   setConversationId: (id: NumericConversationId) => void
+  selectedTemplate: number | null
+  setSelectedTemplate: (templateId: number | null) => void
 }
 
 export interface SimpleMessage {

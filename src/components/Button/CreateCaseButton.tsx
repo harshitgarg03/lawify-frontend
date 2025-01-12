@@ -15,7 +15,7 @@ const CreateCaseButton = () => {
   return (
     <>
       {showCaseTemplates && (
-        <div className="absolute top-[-205%] left-0 w-full h-[200%] rounded-2xl bg-bg_color-messagebox backdrop-blur px-6 py-4">
+        <div className="absolute top-[-205%] left-0 w-full h-[200%] rounded-2xl bg-bg_color-messagebox backdrop-blur px-6 py-4 overflow-auto scrollbar-hide">
           <div className="flex flex-col">
             {/* Header */}
             <div className="flex flex-row justify-between items-center mb-2">
@@ -25,7 +25,10 @@ const CreateCaseButton = () => {
             {/* Header End */}
 
             {/* Case Templates */}
-            <RenderCaseTemplates caseTemplates={caseTemplates || []} />
+            <RenderCaseTemplates
+              caseTemplates={caseTemplates || []}
+              handleClose={handleButtonClick}
+            />
             {/* Case Templates End */}
           </div>
         </div>
