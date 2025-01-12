@@ -11,7 +11,7 @@ const RenderMessage = ({
 }) => {
   const justify = isUser ? 'justify-end' : 'justify-start'
   const messageBoxStyling = isUser
-    ? 'bg-bg_color-messagebox mr-2 ml-auto px-6 py-3 rounded-full'
+    ? 'bg-bg_color-messagebox max-w-[70%] mr-2 ml-auto px-6 py-4 rounded-3xl'
     : 'ml-2'
 
   return (
@@ -25,9 +25,7 @@ const RenderMessage = ({
       )}
 
       {/* the message box */}
-      <div
-        className={` group relative rounded-full flex flex-row items-center ${messageBoxStyling}`}
-      >
+      <div className={` group relative flex flex-row items-center ${messageBoxStyling}`}>
         {!isUser && <MarkdownRenderer markdownContent={message?.content as string} />}
         {isUser && <>{(message?.content as string).trim()}</>}
       </div>

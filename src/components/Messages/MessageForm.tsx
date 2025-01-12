@@ -50,7 +50,7 @@ const MessageForm = () => {
   }
 
   return (
-    <form className="relative mx-auto max-w-[80%] rounded-t-xl mb-4" onSubmit={handleSubmit}>
+    <form className="relative mx-auto max-w-4xl rounded-t-xl mb-4" onSubmit={handleSubmit}>
       <div className="flex flex-col rounded-2xl border-t border-l border-r border-border_color-messagebox bg-bg_color-messagebox backdrop-blur">
         <label htmlFor="content" className="sr-only">
           Your message
