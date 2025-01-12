@@ -2,6 +2,7 @@ import { useMessages } from 'hooks/useMessages'
 import { useState, useRef } from 'react'
 import MessageSubmitButton from '@components/Button/MessageSubmitButton'
 import FileUploadButton from '@components/Button/FileUploadButton'
+import CreateCaseButton from '@components/Button/CreateCaseButton'
 
 const MessageForm = () => {
   const [content, setContent] = useState('')
@@ -66,8 +67,9 @@ const MessageForm = () => {
         />
 
         <div className="flex flex-row mb-2 mx-2">
-          <div className="mr-auto ml-2">
+          <div className="flex flex-row gap-2 justify-center items-center mr-auto ml-2">
             <FileUploadButton handleUpload={handleUpload} />
+            <CreateCaseButton handleUpload={handleUpload} />
           </div>
           <div className="ml-auto mr-2">
             <MessageSubmitButton handleSubmit={(e) => handleSubmit(e)} />

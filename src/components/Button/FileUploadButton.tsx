@@ -1,4 +1,4 @@
-import { FaPlus } from 'react-icons/fa6'
+import { FaPaperclip } from 'react-icons/fa6'
 import { useRef } from 'react'
 import IconButton from './IconButton'
 
@@ -20,7 +20,7 @@ const FileUploadButton = ({ handleUpload }: { handleUpload: (e: React.FormEvent)
   return (
     <>
       <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-      <IconButton icon={<FaPlus />} onClick={handleClick} size={16} />
+      <IconButton icon={<FaPaperclip />} onClick={handleClick} size={16} />
     </>
   )
 }
