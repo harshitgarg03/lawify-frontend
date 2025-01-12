@@ -2,14 +2,12 @@ import { NumericConversationId } from './conversations'
 
 export interface MessageContextState {
   messages: SimpleMessage[]
-  addMessage: (content: string) => Promise<void>
   setMessages: (messages: SimpleMessage[]) => void
   clearMessages: () => void
+  addMessage: (message: string) => void
   isLoadingAnswer: boolean
   conversationId: NumericConversationId
   setConversationId: (id: NumericConversationId) => void
-  selectedTemplate: number | null
-  setSelectedTemplate: (templateId: number | null) => void
 }
 
 export interface SimpleMessage {

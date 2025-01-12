@@ -66,7 +66,7 @@ const MessageForm = () => {
           onKeyDown={handleKeyDown}
         />
 
-        <div className="flex flex-row mb-2 mx-2">
+        <div className="flex flex-row mb-2 mx-2 items-center">
           <div className="flex flex-row gap-2 justify-center items-center mr-auto ml-2">
             <FileUploadButton handleUpload={handleUpload} />
             <CreateCaseButton />

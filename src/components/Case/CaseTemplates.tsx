@@ -1,6 +1,6 @@
-import { useMessages } from '@hooks/useMessages'
 import { CaseTemplate } from '@models/case'
 import { FaGavel, FaCircleCheck } from 'react-icons/fa6'
+import { useChatTools } from '@hooks/useChatTools'
 
 interface RenderCaseTemplatesProps {
   caseTemplates: CaseTemplate[]
@@ -8,13 +8,13 @@ interface RenderCaseTemplatesProps {
 }
 
 const RenderCaseTemplates = ({ caseTemplates, handleClose }: RenderCaseTemplatesProps) => {
-  const { selectedTemplate, setSelectedTemplate } = useMessages()
+  const { selectedTemplate, setSelectedTemplate } = useChatTools()
 
-  const handleClick = (templateId: number) => {
-    if (selectedTemplate === templateId) {
+  const handleClick = (template: CaseTemplate) => {
+    if (selectedTemplate?.id === template.id) {
       setSelectedTemplate(null)
     } else {
-      setSelectedTemplate(templateId)
+      setSelectedTemplate(template)
     }
     handleClose()
   }
@@ -23,8 +23,8 @@ const RenderCaseTemplates = ({ caseTemplates, handleClose }: RenderCaseTemplates
     <div className="flex flex-col">
       {caseTemplates?.map((template) => (
         <button
-          className={`w-full text-left px-2 py-2 hover:bg-bg_color-hover hover:cursor-pointer rounded-md text-sm           }`}
-          onClick={() => handleClick(template.id)}
+          className={`w-full text-left px-2 py-2 hover:bg-bg_color-hover hover:cursor-pointer rounded-md text-sm`}
+          onClick={() => handleClick(template)}
           aria-label={`Case template: ${template.template_type}`}
           key={template.id}
         >
@@ -32,7 +32,7 @@ const RenderCaseTemplates = ({ caseTemplates, handleClose }: RenderCaseTemplates
           <div className="flex flex-row items-center">
             {/* Col 1 - Icon  */}
             <div className="mr-4 h-full">
-              <FaGavel className="text-text_color-tertiary w-6 h-6" />
+              <FaGavel className=" w-6 h-6" />
             </div>
 
             {/* Col 2 - Template Text */}
@@ -47,8 +47,8 @@ const RenderCaseTemplates = ({ caseTemplates, handleClose }: RenderCaseTemplates
 
             {/* Col 3 - Checkbox */}
             <div className="px-2 w-6 h-6 mr-2">
-              {selectedTemplate === template.id && (
-                <FaCircleCheck className="text-text_color-tertiary w-6 h-6" />
+              {selectedTemplate?.id === template.id && (
+                <FaCircleCheck className="text-text_color-primary w-6 h-6" />
               )}
             </div>
           </div>

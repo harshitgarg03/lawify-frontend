@@ -19,7 +19,6 @@ interface MessagesProviderProps {
 
 export function MessagesProvider({ children }: MessagesProviderProps): JSX.Element {
   const [messages, setMessages] = useState<SimpleMessage[]>([])
-  const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null)
   const [conversationId, setConversationId] = useState<NumericConversationId>(0)
   const [isLoadingAnswer, setIsLoadingAnswer] = useState(false)
   const { id: userId } = useSelector((state: RootState) => state.user)
@@ -97,9 +96,7 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
     addMessage,
     isLoadingAnswer,
     conversationId,
-    setConversationId,
-    selectedTemplate,
-    setSelectedTemplate
+    setConversationId
   }
 
   return React.createElement(MessagesContext.Provider, { value: contextValue }, children)

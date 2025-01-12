@@ -3,10 +3,12 @@ import { useState } from 'react'
 import IconButton from './IconButton'
 import RenderCaseTemplates from '@components/Case/CaseTemplates'
 import { useCaseTemplates } from '@api/case'
+import { useChatTools } from '@hooks/useChatTools'
 
 const CreateCaseButton = () => {
   const [showCaseTemplates, setShowCaseTemplates] = useState(false)
   const { data: caseTemplates } = useCaseTemplates()
+  const { selectedTemplate } = useChatTools()
 
   const handleButtonClick = () => {
     setShowCaseTemplates(!showCaseTemplates)
@@ -33,7 +35,20 @@ const CreateCaseButton = () => {
           </div>
         </div>
       )}
-      <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={16} />
+
+      {/* Button */}
+      {/* Show the Selected Template */}
+      {selectedTemplate && (
+        <div
+          className="p-2 text-text_color-secondary text-sm rounded-md hover:cursor-pointer hover:bg-bg_color-hover"
+          onClick={handleButtonClick}
+        >
+          {selectedTemplate.template_type}
+        </div>
+      )}
+
+      {/* Show the Create Case Button */}
+      {!selectedTemplate && <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={16} />}
     </>
   )
 }

@@ -3,6 +3,7 @@ import '@styles/tailwind.css'
 import { ModalProvider, ToastProvider } from '@apideck/components'
 import { AppProps } from 'next/app'
 import { MessagesProvider } from '@hooks/useMessages'
+import { ChatToolsProvider } from '@hooks/useChatTools'
 import { ClerkProvider } from '@clerk/nextjs'
 import { store } from '@redux/store'
 import { Provider as ReduxProvider } from 'react-redux'
@@ -37,9 +38,11 @@ export default function App({ Component, pageProps }: AppProps): JSX.Element {
           <ToastProvider>
             <ModalProvider>
               <MessagesProvider>
-                <ApplicationProvider>
-                  <AppContent Component={Component} pageProps={pageProps} />
-                </ApplicationProvider>
+                <ChatToolsProvider>
+                  <ApplicationProvider>
+                    <AppContent Component={Component} pageProps={pageProps} />
+                  </ApplicationProvider>
+                </ChatToolsProvider>
               </MessagesProvider>
             </ModalProvider>
           </ToastProvider>
