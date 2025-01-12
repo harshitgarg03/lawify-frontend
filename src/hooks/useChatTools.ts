@@ -3,9 +3,9 @@ import { CaseTemplate } from '@models/case'
 
 export interface ChatTools {
   tool: string | null
-  selectedTemplate: CaseTemplate | null
+  selectedCase: CaseTemplate | null
   setTool: (tool: string | null) => void
-  setSelectedTemplate: (template: CaseTemplate | null) => void
+  setSelectedCase: (template: CaseTemplate | null) => void
 }
 
 const ChatToolsContext = createContext<ChatTools | null>(null)
@@ -16,13 +16,13 @@ interface ChatToolsProviderProps {
 
 export function ChatToolsProvider({ children }: ChatToolsProviderProps): JSX.Element {
   const [tool, setTool] = useState<string | null>(null)
-  const [selectedTemplate, setSelectedTemplate] = useState<CaseTemplate | null>(null)
+  const [selectedCase, setSelectedCase] = useState<CaseTemplate | null>(null)
 
   const contextValue: ChatTools = {
     tool,
-    selectedTemplate,
+    selectedCase,
     setTool,
-    setSelectedTemplate
+    setSelectedCase
   }
 
   return React.createElement(ChatToolsContext.Provider, { value: contextValue }, children)

@@ -8,13 +8,13 @@ interface RenderCaseTemplatesProps {
 }
 
 const RenderCaseTemplates = ({ caseTemplates, handleClose }: RenderCaseTemplatesProps) => {
-  const { selectedTemplate, setSelectedTemplate } = useChatTools()
+  const { selectedCase, setSelectedCase } = useChatTools()
 
   const handleClick = (template: CaseTemplate) => {
-    if (selectedTemplate?.id === template.id) {
-      setSelectedTemplate(null)
+    if (selectedCase?.id === template.id) {
+      setSelectedCase(null)
     } else {
-      setSelectedTemplate(template)
+      setSelectedCase(template)
     }
     handleClose()
   }
@@ -47,7 +47,7 @@ const RenderCaseTemplates = ({ caseTemplates, handleClose }: RenderCaseTemplates
 
             {/* Col 3 - Checkbox */}
             <div className="px-2 w-6 h-6 mr-2">
-              {selectedTemplate?.id === template.id && (
+              {selectedCase?.id === template.id && (
                 <FaCircleCheck className="text-text_color-primary w-6 h-6" />
               )}
             </div>

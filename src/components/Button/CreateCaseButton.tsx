@@ -8,7 +8,7 @@ import { useChatTools } from '@hooks/useChatTools'
 const CreateCaseButton = () => {
   const [showCaseTemplates, setShowCaseTemplates] = useState(false)
   const { data: caseTemplates } = useCaseTemplates()
-  const { selectedTemplate } = useChatTools()
+  const { selectedCase } = useChatTools()
 
   const handleButtonClick = () => {
     setShowCaseTemplates(!showCaseTemplates)
@@ -38,17 +38,17 @@ const CreateCaseButton = () => {
 
       {/* Button */}
       {/* Show the Selected Template */}
-      {selectedTemplate && (
+      {selectedCase && (
         <div
           className="p-2 text-text_color-secondary text-sm rounded-md hover:cursor-pointer hover:bg-bg_color-hover"
           onClick={handleButtonClick}
         >
-          {selectedTemplate.template_type}
+          {selectedCase.template_type}
         </div>
       )}
 
       {/* Show the Create Case Button */}
-      {!selectedTemplate && <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={16} />}
+      {!selectedCase && <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={16} />}
     </>
   )
 }

@@ -37,13 +37,13 @@ export default function App({ Component, pageProps }: AppProps): JSX.Element {
         >
           <ToastProvider>
             <ModalProvider>
-              <MessagesProvider>
-                <ChatToolsProvider>
+              <ChatToolsProvider>
+                <MessagesProvider>
                   <ApplicationProvider>
                     <AppContent Component={Component} pageProps={pageProps} />
                   </ApplicationProvider>
-                </ChatToolsProvider>
-              </MessagesProvider>
+                </MessagesProvider>
+              </ChatToolsProvider>
             </ModalProvider>
           </ToastProvider>
         </ClerkProvider>
