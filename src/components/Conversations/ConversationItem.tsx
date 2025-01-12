@@ -1,3 +1,4 @@
+import { removeQuotes } from '@helpers/text'
 import { useMessages } from '@hooks/useMessages'
 import { Conversation } from '@models/conversations'
 import { useRouter } from 'next/router'
@@ -15,16 +16,17 @@ const ConversationItem: React.FC<ConversationItemProps> = ({ conversation }) => 
   }
 
   return (
-    <div
-      className={`px-2 py-2 ${
+    <button
+      className={`w-full text-left px-2 py-2 ${
         conversationId === parseInt(conversation?.id || 'random') ? 'bg-bg_color-hover' : ''
-      } hover:bg-bg_color-hover hover:cursor-pointer rounded-md text-sm text-text_color-secondary`}
+      } hover:bg-bg_color-hover hover:cursor-pointer rounded-md text-sm`}
       onClick={handleClick}
+      aria-label={`Chat conversation: ${conversation.name}`}
     >
       <span className="block overflow-hidden whitespace-nowrap overflow-ellipsis max-w-[80%]">
-        {conversation.name}
+        {removeQuotes(conversation.name)}
       </span>
-    </div>
+    </button>
   )
 }
 
