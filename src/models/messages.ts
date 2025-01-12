@@ -13,6 +13,7 @@ export interface MessageContextState {
 export interface SimpleMessage {
   role: 'system' | 'assistant' | 'user'
   content: string
+  doc_content?: string
 }
 
 export interface BackendMessage {

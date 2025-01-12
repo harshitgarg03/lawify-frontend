@@ -74,7 +74,12 @@ interface AddMessageParams {
   caseId?: number | null
 }
 
-export const addMessage = async ({ userId, conversationId, content, caseId }: AddMessageParams) => {
+export const addMessage = async ({
+  userId,
+  conversationId,
+  content,
+  caseId
+}: AddMessageParams): Promise<AddBaseMessageResponse | AddCaseMessageResponse> => {
   if (!caseId) {
     return await addBaseMessage(userId, conversationId, content)
   }

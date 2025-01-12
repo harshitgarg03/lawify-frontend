@@ -66,7 +66,8 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
 
     const llmResponse: SimpleMessage = {
       role: 'assistant',
-      content: response.llm_response
+      content: response.llm_response,
+      doc_content: 'case_content' in response ? response.case_content : ''
     }
 
     setMessages([...messages, llmResponse])
