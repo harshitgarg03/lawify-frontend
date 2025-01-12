@@ -3,13 +3,12 @@ import { type ReactNode, useContext, useEffect, useState } from 'react'
 import { INITIAL_MESSAGES } from '@constants/chat.constants'
 import { NumericConversationId } from '@models/conversations'
 import { MessageContextState, SimpleMessage } from '@models/messages'
-import {
-  addMessage as addMessageApi,
-  getConversationHistory as getConversationHistoryApi
-} from '@api/messages'
+import { addBaseMessage as addBaseMessageApi } from '@api/llms'
+import { getConversationHistory as getConversationHistoryApi } from '@api/messages'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useConversations } from '@api/conversations'
+
 // Create context with a default value matching the full type
 const MessagesContext = React.createContext<MessageContextState | null>(null)
 
@@ -51,7 +50,7 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
     // if conversationId is 'new', pass null
     // else parse int
     setIsLoadingAnswer(true)
-    const response = await addMessageApi(userId, conversationId, userMessage)
+    const response = await addBaseMessageApi(userId, conversationId, userMessage)
 
     if (response.conversation_id && response.conversation_id !== conversationId) {
       setConversationId(response.conversation_id)
