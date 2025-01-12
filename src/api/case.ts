@@ -1,14 +1,9 @@
 import axios from 'axios'
 import { getAPIBaseURL } from '@constants/env.constants'
 import { useQuery } from '@tanstack/react-query'
+import { CaseTemplate } from '@models/case'
 
 const API_BASE_URL = getAPIBaseURL()
-
-interface CaseTemplate {
-  id: number
-  template_type: string
-  case_description: string
-}
 
 export const getCaseTemplates = async (): Promise<CaseTemplate[]> => {
   try {

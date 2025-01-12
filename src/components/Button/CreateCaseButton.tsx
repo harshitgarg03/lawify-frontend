@@ -1,26 +1,36 @@
-import { FaPlus } from 'react-icons/fa6'
-import { useRef } from 'react'
+import { FaPlus, FaX } from 'react-icons/fa6'
+import { useState } from 'react'
 import IconButton from './IconButton'
+import RenderCaseTemplates from '@components/CaseTemplates/RenderCaseTemplates'
+import { useCaseTemplates } from '@api/case'
 
-const CreateCaseButton = ({ handleUpload }: { handleUpload: (e: React.FormEvent) => void }) => {
-  const fileInputRef = useRef<HTMLInputElement>(null)
+const CreateCaseButton = () => {
+  const [showCaseTemplates, setShowCaseTemplates] = useState(false)
+  const { data: caseTemplates } = useCaseTemplates()
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault()
-    fileInputRef.current?.click()
-  }
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      handleUpload(e)
-    }
+  const handleButtonClick = () => {
+    setShowCaseTemplates(!showCaseTemplates)
   }
 
   return (
     <>
-      <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-      <IconButton icon={<FaPlus />} onClick={handleClick} size={16} />
+      {showCaseTemplates && (
+        <div className="absolute top-[-205%] left-0 w-full h-[200%] rounded-2xl bg-bg_color-messagebox backdrop-blur px-6 py-4">
+          <div className="flex flex-col">
+            {/* Header */}
+            <div className="flex flex-row justify-between items-center">
+              <div className="text-text_color-primary text-md ">Create a case</div>
+              <IconButton icon={<FaX />} onClick={handleButtonClick} size={16} />
+            </div>
+            {/* Header End */}
+
+            {/* Case Templates */}
+            <RenderCaseTemplates caseTemplates={caseTemplates || []} />
+            {/* Case Templates End */}
+          </div>
+        </div>
+      )}
+      <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={16} />
     </>
   )
 }

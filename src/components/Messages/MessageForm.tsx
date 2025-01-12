@@ -51,7 +51,7 @@ const MessageForm = () => {
 
   return (
     <form className="relative mx-auto max-w-[80%] rounded-t-xl mb-4" onSubmit={handleSubmit}>
-      <div className="flex flex-col supports-backdrop-blur:bg-white/95 rounded-2xl border-t border-l border-r border-border_color-messagebox dark:border-border_color-messagebox_dark bg-bg_color-messagebox backdrop-blur">
+      <div className="flex flex-col rounded-2xl border-t border-l border-r border-border_color-messagebox bg-bg_color-messagebox backdrop-blur">
         <label htmlFor="content" className="sr-only">
           Your message
         </label>
@@ -69,7 +69,7 @@ const MessageForm = () => {
         <div className="flex flex-row mb-2 mx-2">
           <div className="flex flex-row gap-2 justify-center items-center mr-auto ml-2">
             <FileUploadButton handleUpload={handleUpload} />
-            <CreateCaseButton handleUpload={handleUpload} />
+            <CreateCaseButton />
           </div>
           <div className="ml-auto mr-2">
             <MessageSubmitButton handleSubmit={(e) => handleSubmit(e)} />
