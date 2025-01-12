@@ -23,7 +23,7 @@ export const loginUser = async (uniqueToken: string, name: string, email: string
     }
 
     const response = await axios.post<UserLoginResponse>(`${API_BASE_URL}/users/login`, request)
-    return response.data as UserLoginResponse
+    return response.data
   } catch (error) {
     console.error('Login error:', error)
     throw error

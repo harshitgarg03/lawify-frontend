@@ -15,7 +15,6 @@ const MessagesContext = React.createContext<MessageContextState | null>(null)
 
 interface MessagesProviderProps {
   children: ReactNode
-  onError?: (error: Error) => void
 }
 
 export function MessagesProvider({ children }: MessagesProviderProps): JSX.Element {
@@ -73,7 +72,6 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
     if (!messages.length) {
       setMessages(INITIAL_MESSAGES)
     }
-    console.log('messages are ', messages)
   }, [messages])
 
   useEffect(() => {
