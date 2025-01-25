@@ -39,7 +39,7 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
 
       {/* Show sidebar only when it is open */}
       {isSidebarOpen && (
-        <div className="w-3/5 md:w-2/5 lg:w-1/5">
+        <div className="w-3/5 md:w-2/6 lg:w-1/5 xl:w-1/6">
           <Sidebar />
         </div>
       )}
