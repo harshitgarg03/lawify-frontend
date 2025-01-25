@@ -46,7 +46,7 @@ const Sidebar = () => {
   ]
 
   return (
-    <div className="flex flex-col h-screen max-h-screen overflow-y-auto px-4 py-2 bg-bg_color-sidebar">
+    <div className="flex flex-col h-screen max-h-screen overflow-y-auto px-4 py-2 bg-bg_color-sidebar scrollbar-hide">
       <div className="flex flex-row w-full">
         {/* Close Sidebar Button */}
         <IconButton icon={<FiSidebar />} onClick={handleSidebarClick} size={6} />
