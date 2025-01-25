@@ -30,7 +30,7 @@ const LandingPage = () => {
           </div>
           {/* End of the Introduction Box  */}
           <div className="w-[30%] p-4 flex justify-center items-center">
-            <Image src={logo} alt="logo" className="w-[40%] h-auto" />
+            <Image src={logo} alt="logo" className="w-[40%] 2xl:w-[30%] h-auto" />
           </div>
         </div>
       </div>
