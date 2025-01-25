@@ -14,7 +14,7 @@ const ConversationList = () => {
     Object.values(conversations).every((group) => group.conversations.length === 0)
 
   return (
-    <div className="flex flex-col flex-grow mt-4">
+    <div className="flex flex-col flex-grow ">
       {/* Show empty loader if no conversations are found */}
       {(isLoading || empty) && (
         <div className="flex flex-col h-full items-center justify-center">
@@ -24,10 +24,12 @@ const ConversationList = () => {
 
       {/* Show conversations if they are found */}
       {!empty && (
-        <div className="flex flex-col ">
+        <div className="flex flex-col">
           {Object.values(conversations).map((group) => (
             <div key={group.name} className="flex flex-col mt-4 ">
-              <h2 className="text-sm font-medium px-2 py-2 mt-4">{capitalizeWords(group.name)}</h2>
+              <div className="text-sm font-semibold px-2 py-2 mt-4">
+                {capitalizeWords(group.name)}
+              </div>
               {group.conversations.map((conversation) => (
                 <ConversationItem key={conversation.id} conversation={conversation} />
               ))}

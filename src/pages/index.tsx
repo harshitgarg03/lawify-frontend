@@ -1,6 +1,8 @@
 import OutlineButton from '@components/Button/OutlineButton'
 import Layout from '@components/Layout/Layout'
 import { useRouter } from 'next/router'
+import logo from '@img/logos/chatgpt.png'
+import Image from 'next/image'
 
 const LandingPage = () => {
   const router = useRouter()
@@ -27,7 +29,9 @@ const LandingPage = () => {
             <OutlineButton text="Get Started" onClick={handleGetStarted} />
           </div>
           {/* End of the Introduction Box  */}
-          <div className="w-[30%] p-4">{/* Content for right column (30% width) */}</div>
+          <div className="w-[30%] p-4 flex justify-center items-center">
+            <Image src={logo} alt="logo" className="w-[40%] h-auto" />
+          </div>
         </div>
       </div>
     </Layout>

@@ -1,11 +1,12 @@
 import IconButton from '@components/Button/IconButton'
 import NewChatButton from '@components/Button/NewChatButton'
 import { toggleSidebar } from '@redux/slices/configSlice'
-import { FiHome, FiPenTool, FiSidebar, FiTool } from 'react-icons/fi'
+import { FiHome, FiMessageSquare, FiPenTool, FiSidebar, FiTool } from 'react-icons/fi'
 import { useDispatch } from 'react-redux'
 import ConversationList from '@components/Conversations/ConversationList'
 import { HOME_PAGE_ROUTE, NEW_CASES_PAGE_ROUTE, NOTES_PAGE_ROUTE } from '@constants/pages.constants'
 import { useRouter } from 'next/router'
+import { NEW_CHAT_PAGE_ROUTE } from '@constants/routes.constants'
 
 const Sidebar = () => {
   const dispatch = useDispatch()
@@ -27,6 +28,10 @@ const Sidebar = () => {
     router.push(NEW_CASES_PAGE_ROUTE)
   }
 
+  const handleChatClick = () => {
+    router.push(NEW_CHAT_PAGE_ROUTE)
+  }
+
   const SIDEBAR_ITEMS = [
     {
       icon: <FiHome />,
@@ -34,13 +39,18 @@ const Sidebar = () => {
       onClick: handleHomeClick
     },
     {
+      icon: <FiMessageSquare />,
+      label: 'Chat',
+      onClick: handleChatClick
+    },
+    {
       icon: <FiPenTool />,
-      label: 'Lexi Note',
+      label: 'Transcribe',
       onClick: handleNotesClick
     },
     {
       icon: <FiTool />,
-      label: 'Lexi Craft',
+      label: 'Craft',
       onClick: handleCraftClick
     }
   ]
