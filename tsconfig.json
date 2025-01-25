@@ -3,6 +3,7 @@
     "baseUrl": "./src",
     "paths": {
       "@api/*": ["api/*"],
+      "@animations/*": ["../public/animations/*"],
       "@components/*": ["components/*"],
       "@constants/*": ["constants/*"],
       "@helpers/*": ["helpers/*"],

@@ -1,5 +1,6 @@
 import Layout from '@components/Layout/Layout'
 import { useState } from 'react'
+import { useRouter } from 'next/router'
 
 interface Call {
   id: string
@@ -29,6 +30,7 @@ const mockCalls: Call[] = [
 
 const TranscriptionPage = () => {
   const [calls] = useState<Call[]>(mockCalls)
+  const router = useRouter()
 
   const getStatusStyles = (status: string) => {
     switch (status) {
@@ -41,6 +43,10 @@ const TranscriptionPage = () => {
       default:
         return ''
     }
+  }
+
+  const handleStartRecording = () => {
+    router.push('/recording')
   }
 
   return (
@@ -94,7 +100,10 @@ const TranscriptionPage = () => {
               Start a new call recording or upload an existing audio file
             </p>
             <div className="flex justify-center gap-4">
-              <button className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors">
+              <button
+                onClick={handleStartRecording}
+                className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+              >
                 Start Recording
               </button>
               <button className="px-6 py-3 border border-blue-600 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-colors">
