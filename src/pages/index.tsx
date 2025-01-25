@@ -3,6 +3,7 @@ import Layout from '@components/Layout/Layout'
 import { useRouter } from 'next/router'
 import logo from '@img/logos/chatgpt.png'
 import Image from 'next/image'
+import { NAVIGATION_ITEMS_WiTHOUT_HOME } from '@constants/pages.constants'
 
 const LandingPage = () => {
   const router = useRouter()
@@ -13,25 +14,64 @@ const LandingPage = () => {
 
   return (
     <Layout>
-      <div className="bg-bg_color-sidebar mx-8 mt-12 rounded-2xl">
-        <div className="flex h-full">
-          {/* The Introduction Box  */}
-          <div className="w-[70%] px-16 py-12">
-            <div className="text-2xl font-medium">Introducing Lexi</div>
+      <div className="flex flex-col items-center overflow-y-auto scrollbar-hide max-h-[calc(100vh-100px)]">
+        {/* The Introduction Box  */}
+        <div className="bg-bg_color-sidebar mx-8 mt-12 rounded-2xl">
+          <div className="flex h-full">
+            {/* Text Column */}
+            <div className="w-[70%] px-16 py-12">
+              <div className="text-2xl font-medium">Introducing Lexi</div>
 
-            {/* Description */}
-            <div className="text-lg text-text_color-secondary my-8">
-              Draft cases, analyse thousands of documents at once and research answers to complex
-              questions - all from a single place. Supercharge your workflows with Lexi.
+              {/* Description */}
+              <div className="text-lg text-text_color-secondary my-8">
+                Draft cases, analyse thousands of documents at once and research answers to complex
+                questions - all from a single place. Supercharge your workflows with Lexi.
+              </div>
+
+              {/* Get Started Button */}
+              <OutlineButton text="Get Started" onClick={handleGetStarted} />
             </div>
 
-            {/* Get Started Button */}
-            <OutlineButton text="Get Started" onClick={handleGetStarted} />
+            {/* Image Column */}
+            <div className="w-[30%] p-4 flex justify-center items-center">
+              <Image src={logo} alt="logo" className="w-[40%] 2xl:w-[30%] h-auto" />
+            </div>
           </div>
-          {/* End of the Introduction Box  */}
-          <div className="w-[30%] p-4 flex justify-center items-center">
-            <Image src={logo} alt="logo" className="w-[40%] 2xl:w-[30%] h-auto" />
-          </div>
+        </div>
+        {/* End of the Introduction Box  */}
+
+        {/* Feature Boxes */}
+        <div className="grid grid-cols-2 max-w-[70%] gap-8 mx-8 mt-8">
+          {NAVIGATION_ITEMS_WiTHOUT_HOME.map(({ icon: Icon, label, onClick, description }) => (
+            <div
+              key={label}
+              className="border border-black rounded-2xl p-8 flex flex-col relative overflow-hidden"
+            >
+              {/* Background Icon */}
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 opacity-10 transform translate-x-1/4">
+                <Icon className="w-48 h-48 text-text_color-secondary" />
+              </div>
+
+              {/* Content */}
+              <div className="relative z-10">
+                {/* Icon */}
+                <div className="text-4xl mb-4">
+                  <Icon className="w-12 h-12 border border-black rounded-xl p-2 text-text_color-secondary" />
+                </div>
+
+                {/* Name */}
+                <div className="text-xl mb-4">{label}</div>
+
+                {/* Description */}
+                <div className="text-text_color-secondary">{description}</div>
+
+                {/* Launch Button */}
+                <div>
+                  <OutlineButton text="Launch" onClick={onClick(router)} overrideStyle="mt-8" />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </Layout>

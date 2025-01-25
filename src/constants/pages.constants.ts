@@ -33,27 +33,31 @@ export interface NavigationItem {
   label: string
   route: string
   onClick: (router: NextRouter) => () => void
+  description: string
 }
 
 // Navigation Items
 export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
   {
-    icon: FiMessageSquare,
-    label: 'Chat',
-    route: NEW_CHAT_PAGE_ROUTE,
-    onClick: navigationFunctions.handleChatClick
-  },
-  {
     icon: FiPenTool,
     label: 'Transcribe',
     route: TRANSCRIPTION_PAGE_ROUTE,
-    onClick: navigationFunctions.handleTranscribeClick
+    onClick: navigationFunctions.handleTranscribeClick,
+    description: 'Record calls with your clients and automatically track action items.'
   },
   {
     icon: FiTool,
     label: 'Craft',
     route: NEW_CASES_PAGE_ROUTE,
-    onClick: navigationFunctions.handleCraftClick
+    onClick: navigationFunctions.handleCraftClick,
+    description: 'Craft clauses, contracts and cases instantly with AI-powered assistance.'
+  },
+  {
+    icon: FiMessageSquare,
+    label: 'Chat',
+    route: NEW_CHAT_PAGE_ROUTE,
+    onClick: navigationFunctions.handleChatClick,
+    description: 'Chat with an AI assistant to help you with your tasks and questions.'
   }
 ]
 
@@ -62,7 +66,8 @@ export const NAVIGATION_ITEMS_WITH_HOME: NavigationItem[] = [
     icon: FiHome,
     label: 'Home',
     route: HOME_PAGE_ROUTE,
-    onClick: navigationFunctions.handleHomeClick
+    onClick: navigationFunctions.handleHomeClick,
+    description: 'Welcome to Lexi, your AI-powered legal research assistant.'
   },
   ...NAVIGATION_ITEMS_WiTHOUT_HOME
 ]

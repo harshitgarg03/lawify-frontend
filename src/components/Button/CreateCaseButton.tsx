@@ -19,6 +19,8 @@ const CreateCaseButton = () => {
     const { tools } = router.query
     if (tools === CRAFT_TOOL && conversationId === 0) {
       setShowCaseTemplates(true)
+    } else {
+      setShowCaseTemplates(false)
     }
   }, [router.query, conversationId])
 
