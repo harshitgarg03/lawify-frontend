@@ -1,14 +1,26 @@
 import { FaPlus, FaX } from 'react-icons/fa6'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import IconButton from './IconButton'
 import RenderCaseTemplates from '@components/Case/CaseTemplates'
 import { useCaseTemplates } from '@api/case'
 import { useChatTools } from '@hooks/useChatTools'
+import { useRouter } from 'next/router'
+import { useMessages } from '@hooks/useMessages'
+import { CRAFT_TOOL } from '@constants/chat.constants'
 
 const CreateCaseButton = () => {
   const [showCaseTemplates, setShowCaseTemplates] = useState(false)
   const { data: caseTemplates } = useCaseTemplates()
   const { selectedCase } = useChatTools()
+  const router = useRouter()
+  const { conversationId } = useMessages()
+
+  useEffect(() => {
+    const { tools } = router.query
+    if (tools === CRAFT_TOOL && conversationId === 0) {
+      setShowCaseTemplates(true)
+    }
+  }, [router.query, conversationId])
 
   const handleButtonClick = () => {
     setShowCaseTemplates(!showCaseTemplates)
