@@ -4,6 +4,7 @@ import ConversationItem from './ConversationItem'
 import { capitalizeWords } from '@helpers/text'
 import { RootState } from '@redux/store'
 import { useSelector } from 'react-redux'
+import { FiMessageSquare } from 'react-icons/fi'
 
 const ConversationList = () => {
   const { id } = useSelector((state: RootState) => state.user)
@@ -25,9 +26,16 @@ const ConversationList = () => {
       {/* Show conversations if they are found */}
       {!empty && (
         <div className="flex flex-col">
+          {/* Title */}
+          <div className="flex flex-row items-center gap-2 px-2 mt-4">
+            <FiMessageSquare className="w-5 h-5" />
+            <span className="text-sm font-medium">Chat Sessions</span>
+          </div>
+
+          {/* Conversations */}
           {Object.values(conversations).map((group) => (
             <div key={group.name} className="flex flex-col mt-4 ">
-              <div className="text-sm font-semibold px-2 py-2 mt-4">
+              <div className="text-sm font-semibold px-2 py-2 mt-2">
                 {capitalizeWords(group.name)}
               </div>
               {group.conversations.map((conversation) => (
