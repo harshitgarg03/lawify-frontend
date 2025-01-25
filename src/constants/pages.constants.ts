@@ -6,6 +6,7 @@ import { NextRouter } from 'next/router'
 export const HOME_PAGE_ROUTE = '/'
 export const NEW_CHAT_PAGE_ROUTE = '/chat/new'
 export const TRANSCRIPTION_PAGE_ROUTE = '/transcribe'
+export const RECORDING_PAGE_ROUTE = '/recording'
 
 // Tools
 export const CRAFT_TOOL = 'craft'

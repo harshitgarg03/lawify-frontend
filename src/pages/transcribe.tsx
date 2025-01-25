@@ -2,6 +2,8 @@ import Layout from '@components/Layout/Layout'
 import { useState } from 'react'
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
+import { createErrorToast } from '@helpers/toast'
+import { RECORDING_PAGE_ROUTE } from '@constants/pages.constants'
 
 interface Call {
   id: string
@@ -49,27 +51,25 @@ const TranscriptionPage = () => {
 
   const handleStartRecording = async () => {
     try {
-      // Check if we have permission already
       const permissionStatus = await navigator.permissions.query({
         name: 'microphone' as PermissionName
       })
 
       if (permissionStatus.state === 'denied') {
-        // User has previously denied permission
-        addToast({
-          title: 'Microphone Access Required',
-          description:
-            'Please enable microphone access in your browser settings to start recording.',
-          type: 'error',
-          autoClose: false
-        })
+        createErrorToast(
+          addToast,
+          'Please enable microphone access in your browser settings to start recording.',
+          {
+            title: 'Microphone Access Required',
+            autoClose: false
+          }
+        )
         return
       }
 
-      router.push('/recording')
+      router.push(RECORDING_PAGE_ROUTE)
     } catch (error) {
-      // If permissions API is not supported, just try navigating
-      router.push('/recording')
+      router.push(RECORDING_PAGE_ROUTE)
     }
   }
 

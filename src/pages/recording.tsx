@@ -4,6 +4,8 @@ import Lottie from 'lottie-react'
 import recordingAnimation from '@animations/voice_assistant.json' // You'll need to add this animation file
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
+import { createErrorToast } from '@helpers/toast'
+import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
 
 const RecordingPage = () => {
   const [isRecording, setIsRecording] = useState(false)
@@ -26,12 +28,15 @@ const RecordingPage = () => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       setupRecording(stream)
     } catch (err) {
-      addToast({
-        title: 'Permission Required',
-        description: 'Microphone access is required for recording',
-        type: 'error'
-      })
-      router.push('/transcribe')
+      createErrorToast(
+        addToast,
+        'Please enable microphone access in your browser settings to start recording.',
+        {
+          title: 'Microphone Access Required',
+          autoClose: false
+        }
+      )
+      router.push(TRANSCRIPTION_PAGE_ROUTE)
     }
   }
 
@@ -95,7 +100,7 @@ const RecordingPage = () => {
       document.body.removeChild(link)
 
       // Cleanup and redirect
-      router.push('/transcribe')
+      router.push(TRANSCRIPTION_PAGE_ROUTE)
     }
   }
 
