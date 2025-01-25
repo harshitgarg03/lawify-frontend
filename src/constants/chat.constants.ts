@@ -27,8 +27,6 @@ export function getRandomLoadingText() {
 export const TYPE_WRITER_SPEED = 60 // in ms
 export const LOADING_TEXT_SPEED = 3000 // in ms
 
-export const CRAFT_TOOL = 'craft'
-
 // Initial messages
 export const INITIAL_MESSAGES: SimpleMessage[] = [
   {

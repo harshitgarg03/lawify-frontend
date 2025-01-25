@@ -6,7 +6,7 @@ import { useCaseTemplates } from '@api/case'
 import { useChatTools } from '@hooks/useChatTools'
 import { useRouter } from 'next/router'
 import { useMessages } from '@hooks/useMessages'
-import { CRAFT_TOOL } from '@constants/chat.constants'
+import { CRAFT_TOOL } from '@constants/pages.constants'
 
 const CreateCaseButton = () => {
   const [showCaseTemplates, setShowCaseTemplates] = useState(false)
