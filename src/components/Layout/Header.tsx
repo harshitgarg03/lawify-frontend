@@ -29,12 +29,12 @@ const Header = () => {
       {/* New Chat Button */}
       {!isSidebarOpen && <NewChatButton />}
 
-      {/* Donna Logo */}
+      {/* Lexi Logo */}
       <Link
         href={NEW_CHAT_PAGE_ROUTE}
         className="text-xl font-medium p-2 hover:bg-bg_color-hover rounded-md"
       >
-        Donna
+        Lexi
       </Link>
 
       <div className="ml-auto flex gap-2">
