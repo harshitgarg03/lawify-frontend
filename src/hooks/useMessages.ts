@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { type ReactNode, useContext, useEffect, useState } from 'react'
 import { INITIAL_MESSAGES } from '@constants/chat.constants'
 import { NumericConversationId } from '@models/conversations'
@@ -30,10 +30,11 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
     setConversationId(0)
   }
 
-  const getConversationHistory = async () => {
+  const getConversationHistory = useCallback(async () => {
+    if (!conversationId) return
     const history = await getConversationHistoryApi(conversationId)
     setMessages(history)
-  }
+  }, [conversationId])
 
   const addMessage = async (userMessage: string) => {
     if (!userMessage.trim()) {
@@ -93,8 +94,9 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
   }, [messages])
 
   useEffect(() => {
-    if (conversationId) getConversationHistory()
-  }, [conversationId])
+    if (conversationId === 0) clearMessages()
+    else getConversationHistory()
+  }, [conversationId, getConversationHistory])
 
   const contextValue: MessageContextState = {
     messages,

@@ -37,11 +37,9 @@ const ChatPage: NextPage<ChatPageProps> = () => {
     // if the id is new, then 0
     // else convert to number
     const idInt = id === NEW_CONVERSATION_ID ? 0 : parseInt(id)
-
-    if (idInt) {
-      setConversationId(idInt)
-    }
-  }, [id])
+    console.log('setting id int to be ', idInt)
+    setConversationId(idInt)
+  }, [id, setConversationId])
 
   useEffect(() => {
     if (isLoadingAnswer || messages.length > NO_OF_TEMPLATE_MESSAGES) {
