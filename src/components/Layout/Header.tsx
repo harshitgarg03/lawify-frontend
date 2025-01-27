@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { toggleSidebar } from '@redux/slices/configSlice'
 import { RootState } from '@redux/store'
 import NewChatButton from '@components/Button/NewChatButton'
-import { NEW_CHAT_PAGE_ROUTE } from '@constants/routes.constants'
+import { HOME_PAGE_ROUTE } from '@constants/pages.constants'
 
 const Header = () => {
   const { isSignedIn } = useAuth()
@@ -31,7 +31,7 @@ const Header = () => {
 
       {/* Lexi Logo */}
       <Link
-        href={NEW_CHAT_PAGE_ROUTE}
+        href={HOME_PAGE_ROUTE}
         className="text-xl font-medium p-2 hover:bg-bg_color-hover rounded-md"
       >
         Lexi
