@@ -79,26 +79,34 @@ const TranscriptionPage = () => {
         {/* Past Calls Section */}
         <section className="mb-8 flex-grow">
           <h2 className="text-2xl font-semibold mb-4">Past Calls</h2>
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="rounded-lg shadow overflow-hidden border border-border_color-primary">
             <table className="min-w-full">
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-4 px-6 font-semibold">Title</th>
-                  <th className="text-left py-4 px-6 font-semibold">Date</th>
-                  <th className="text-left py-4 px-6 font-semibold">Duration</th>
-                  <th className="text-left py-4 px-6 font-semibold">Status</th>
+                <tr className="border-b border-border_color-primary">
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Title
+                  </th>
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Date
+                  </th>
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Duration
+                  </th>
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {calls.map((call) => (
                   <tr
                     key={call.id}
-                    className="border-b border-gray-200 hover:bg-gray-50 cursor-pointer"
+                    className="border-b border-border_color-primary hover:bg-bg_color-hover transition-colors cursor-pointer"
                     onClick={() => console.log(`Clicked call ${call.id}`)}
                   >
-                    <td className="py-4 px-6">{call.title}</td>
-                    <td className="py-4 px-6">{call.date}</td>
-                    <td className="py-4 px-6">{call.duration}</td>
+                    <td className="py-4 px-6 text-text_color-primary">{call.title}</td>
+                    <td className="py-4 px-6 text-text_color-secondary">{call.date}</td>
+                    <td className="py-4 px-6 text-text_color-secondary">{call.duration}</td>
                     <td className="py-4 px-6">
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${getStatusStyles(
@@ -118,19 +126,21 @@ const TranscriptionPage = () => {
         {/* New Call Section */}
         <section className="flex-none">
           <h2 className="text-2xl font-semibold mb-4">Start New Call</h2>
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <h3 className="text-xl font-medium mb-2">Begin a New Recording</h3>
-            <p className="text-gray-600 mb-6">
+          <div className="bg-bg_color-sidebar rounded-lg shadow p-8 text-center border border-border_color-primary">
+            <h3 className="text-xl font-medium mb-2 text-text_color-primary">
+              Begin a New Recording
+            </h3>
+            <p className="text-text_color-secondary mb-6">
               Start a new call recording or upload an existing audio file
             </p>
             <div className="flex justify-center gap-4">
               <button
                 onClick={handleStartRecording}
-                className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                className="px-6 py-3 bg-bg_color-button-primary text-text_color-inverted rounded-lg font-medium hover:bg-bg_color-button-primary-hover transition-colors"
               >
                 Start Recording
               </button>
-              <button className="px-6 py-3 border border-blue-600 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-colors">
+              <button className="px-6 py-3 border border-border_color-primary text-text_color-primary rounded-lg font-medium hover:bg-bg_color-hover transition-colors">
                 Upload Audio File
               </button>
             </div>
