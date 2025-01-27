@@ -79,34 +79,26 @@ const TranscriptionPage = () => {
         {/* Past Calls Section */}
         <section className="mb-8 flex-grow">
           <h2 className="text-2xl font-semibold mb-4">Past Calls</h2>
-          <div className="rounded-lg shadow overflow-hidden border border-border_color-primary">
+          <div className="bg-white rounded-lg shadow overflow-hidden">
             <table className="min-w-full">
               <thead>
-                <tr className="border-b border-border_color-primary">
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Title
-                  </th>
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Date
-                  </th>
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Duration
-                  </th>
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Status
-                  </th>
+                <tr className="border-b border-gray-200">
+                  <th className="text-left py-4 px-6 font-semibold">Title</th>
+                  <th className="text-left py-4 px-6 font-semibold">Date</th>
+                  <th className="text-left py-4 px-6 font-semibold">Duration</th>
+                  <th className="text-left py-4 px-6 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {calls.map((call) => (
                   <tr
                     key={call.id}
-                    className="border-b border-border_color-primary hover:bg-bg_color-hover transition-colors cursor-pointer"
+                    className="border-b border-gray-200 hover:bg-gray-50 cursor-pointer"
                     onClick={() => console.log(`Clicked call ${call.id}`)}
                   >
-                    <td className="py-4 px-6 text-text_color-primary">{call.title}</td>
-                    <td className="py-4 px-6 text-text_color-secondary">{call.date}</td>
-                    <td className="py-4 px-6 text-text_color-secondary">{call.duration}</td>
+                    <td className="py-4 px-6">{call.title}</td>
+                    <td className="py-4 px-6">{call.date}</td>
+                    <td className="py-4 px-6">{call.duration}</td>
                     <td className="py-4 px-6">
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${getStatusStyles(
@@ -126,23 +118,45 @@ const TranscriptionPage = () => {
         {/* New Call Section */}
         <section className="flex-none">
           <h2 className="text-2xl font-semibold mb-4">Start New Call</h2>
-          <div className="bg-bg_color-sidebar rounded-lg shadow p-8 text-center border border-border_color-primary">
-            <h3 className="text-xl font-medium mb-2 text-text_color-primary">
-              Begin a New Recording
-            </h3>
-            <p className="text-text_color-secondary mb-6">
-              Start a new call recording or upload an existing audio file
-            </p>
-            <div className="flex justify-center gap-4">
-              <button
-                onClick={handleStartRecording}
-                className="px-6 py-3 bg-bg_color-button-primary text-text_color-inverted rounded-lg font-medium hover:bg-bg_color-button-primary-hover transition-colors"
-              >
-                Start Recording
-              </button>
-              <button className="px-6 py-3 border border-border_color-primary text-text_color-primary rounded-lg font-medium hover:bg-bg_color-hover transition-colors">
-                Upload Audio File
-              </button>
+          <div className="grid grid-cols-2 gap-6">
+            {/* Recording Card */}
+            <div
+              onClick={handleStartRecording}
+              className="group relative border-2 border-border_color-primary rounded-lg p-6 hover:border-blue-600 transition-all cursor-pointer flex flex-col items-center justify-center text-center"
+            >
+              <div className="h-12 w-12 mb-4 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                <svg
+                  className="w-6 h-6 text-blue-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <circle cx="12" cy="12" r="6" fill="currentColor" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-medium mb-2">Start Recording</h3>
+              <p className="text-gray-600 text-sm">Record a new call directly from your browser</p>
+            </div>
+
+            {/* Upload Card */}
+            <div className="group relative border-2 border-border_color-primary rounded-lg p-6 hover:border-blue-600 transition-all cursor-pointer flex flex-col items-center justify-center text-center">
+              <div className="h-12 w-12 mb-4 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                <svg
+                  className="w-6 h-6 text-blue-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-lg font-medium mb-2">Upload Audio</h3>
+              <p className="text-gray-600 text-sm">Upload an existing audio recording</p>
             </div>
           </div>
         </section>
