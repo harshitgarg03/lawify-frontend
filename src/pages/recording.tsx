@@ -120,7 +120,7 @@ const RecordingPage = () => {
 
   return (
     <Layout>
-      <div className="relative flex flex-col items-center justify-between min-h-screen p-8">
+      <div className="relative flex flex-col items-center justify-between">
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-10 w-32 h-32 bg-blue-100 rounded-full opacity-20" />
@@ -128,7 +128,7 @@ const RecordingPage = () => {
           <div className="absolute top-1/3 right-20 w-24 h-24 bg-yellow-100 rounded-full opacity-20" />
         </div>
 
-        <div className="flex flex-col items-center w-full max-w-3xl relative z-10">
+        <div className="flex flex-col items-center w-full max-w-3xl relative z-10 py-8">
           {/* Header Section */}
           <h1 className="text-2xl font-bold mb-4 text-center">Voice Recording Session</h1>
           <p className="text-gray-600 mb-8 text-center max-w-lg">
@@ -178,56 +178,59 @@ const RecordingPage = () => {
         </div>
 
         {/* Control Panel */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg">
-          <div className="max-w-2xl mx-auto p-6 flex justify-center gap-6">
-            <button
-              onClick={handlePauseResume}
-              className={`px-8 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 ${
-                isPaused
-                  ? 'bg-green-600 text-white hover:bg-green-700'
-                  : 'bg-yellow-600 text-white hover:bg-yellow-700'
-              }`}
-            >
-              {isPaused ? (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                    />
-                  </svg>
-                  Resume
-                </>
-              ) : (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10 9v6m4-6v6"
-                    />
-                  </svg>
-                  Pause
-                </>
-              )}
-            </button>
-            <button
-              onClick={handleEndCall}
-              className="px-8 py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-              End Call
-            </button>
+        <div className="fixed bottom-0 left-0 right-0">
+          <div className="relative bg-inherit">
+            <div className="absolute inset-0 bg-gradient-to-t from-gray-50 via-gray-50 to-transparent" />
+            <div className="max-w-2xl mx-auto p-6 flex justify-center gap-6 relative z-10">
+              <button
+                onClick={handlePauseResume}
+                className={`px-8 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 ${
+                  isPaused
+                    ? 'bg-green-600 text-white hover:bg-green-700'
+                    : 'bg-yellow-600 text-white hover:bg-yellow-700'
+                }`}
+              >
+                {isPaused ? (
+                  <>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                      />
+                    </svg>
+                    Resume
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M10 9v6m4-6v6"
+                      />
+                    </svg>
+                    Pause
+                  </>
+                )}
+              </button>
+              <button
+                onClick={handleEndCall}
+                className="px-8 py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+                End Call
+              </button>
+            </div>
           </div>
         </div>
       </div>
