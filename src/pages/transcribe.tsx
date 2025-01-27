@@ -79,26 +79,34 @@ const TranscriptionPage = () => {
         {/* Past Calls Section */}
         <section className="mb-8 flex-grow">
           <h2 className="text-2xl font-semibold mb-4">Past Calls</h2>
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="rounded-lg shadow overflow-hidden border border-border_color-primary">
             <table className="min-w-full">
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-4 px-6 font-semibold">Title</th>
-                  <th className="text-left py-4 px-6 font-semibold">Date</th>
-                  <th className="text-left py-4 px-6 font-semibold">Duration</th>
-                  <th className="text-left py-4 px-6 font-semibold">Status</th>
+                <tr className="border-b border-border_color-primary">
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Title
+                  </th>
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Date
+                  </th>
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Duration
+                  </th>
+                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                    Status
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {calls.map((call) => (
                   <tr
                     key={call.id}
-                    className="border-b border-gray-200 hover:bg-gray-50 cursor-pointer"
+                    className="border-b border-border_color-primary hover:bg-bg_color-hover cursor-pointer transition-colors"
                     onClick={() => console.log(`Clicked call ${call.id}`)}
                   >
-                    <td className="py-4 px-6">{call.title}</td>
-                    <td className="py-4 px-6">{call.date}</td>
-                    <td className="py-4 px-6">{call.duration}</td>
+                    <td className="py-4 px-6 text-text_color-primary">{call.title}</td>
+                    <td className="py-4 px-6 text-text_color-secondary">{call.date}</td>
+                    <td className="py-4 px-6 text-text_color-secondary">{call.duration}</td>
                     <td className="py-4 px-6">
                       <span
                         className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${getStatusStyles(
