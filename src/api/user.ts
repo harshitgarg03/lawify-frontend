@@ -26,6 +26,11 @@ export const loginUser = async (uniqueToken: string, name: string, email: string
     return response.data
   } catch (error) {
     console.error('Login error:', error)
-    throw error
+    return {
+      id: -1,
+      unique_token: '',
+      name: '',
+      email: ''
+    }
   }
 }

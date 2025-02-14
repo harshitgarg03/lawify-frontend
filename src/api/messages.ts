@@ -20,6 +20,6 @@ export const getConversationHistory = async (conversation_id: number): Promise<S
     return simpleMessages
   } catch (error) {
     console.error('Error fetching conversation history:', error)
-    throw error
+    return []
   }
 }

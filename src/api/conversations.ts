@@ -13,7 +13,7 @@ export const getConversations = async (sender_id: number): Promise<Conversation[
     return response.data
   } catch (error) {
     console.error('Error fetching conversations:', error)
-    throw error
+    return []
   }
 }
 

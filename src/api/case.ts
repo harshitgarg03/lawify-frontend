@@ -12,7 +12,7 @@ export const getCaseTemplates = async (): Promise<CaseTemplate[]> => {
     return templates
   } catch (error) {
     console.error('Error fetching case templates:', error)
-    throw error
+    return []
   }
 }
 

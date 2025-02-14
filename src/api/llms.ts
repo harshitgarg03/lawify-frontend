@@ -30,7 +30,11 @@ export const addBaseMessage = async (userId: number, conversationId: number, con
     return response.data as AddBaseMessageResponse
   } catch (error) {
     console.error('Error adding message:', error)
-    throw error
+    return {
+      llm_response: '',
+      conversation_id: conversationId,
+      conversation_name: ''
+    }
   }
 }
 
@@ -63,7 +67,11 @@ export const addCaseMessage = async (
     return response.data as AddCaseMessageResponse
   } catch (error) {
     console.error('Error adding message:', error)
-    throw error
+    return {
+      llm_response: '',
+      conversation_id: conversationId,
+      conversation_name: ''
+    }
   }
 }
 
