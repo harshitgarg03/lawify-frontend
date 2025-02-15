@@ -32,7 +32,7 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex justify-between items-center mb-6 flex-none">
         <div>
           <h2 className="text-2xl font-semibold mb-1">Document Analysis</h2>
           <div className="text-text_color-secondary">
@@ -43,19 +43,21 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
       </div>
 
       {/* Question Input */}
-      <div className="flex gap-4 mb-8">
-        <input
-          type="text"
-          value={newQuestion}
-          onChange={(e) => setNewQuestion(e.target.value)}
-          placeholder="Type your question here..."
-          className="flex-1 px-4 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && newQuestion.trim()) {
-              handleAddQuestion()
-            }
-          }}
-        />
+      <div className="flex gap-4 mb-8 flex-none">
+        <div className="w-[600px]">
+          <input
+            type="text"
+            value={newQuestion}
+            onChange={(e) => setNewQuestion(e.target.value)}
+            placeholder="Type your question here..."
+            className="w-full px-4 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && newQuestion.trim()) {
+                handleAddQuestion()
+              }
+            }}
+          />
+        </div>
         <Button
           text="Add Question"
           onClick={handleAddQuestion}

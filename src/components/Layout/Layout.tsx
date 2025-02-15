@@ -30,7 +30,7 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
   const { isSidebarOpen } = useSelector((state: RootState) => state.config)
 
   return (
-    <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page">
+    <div className="font-basier-circle flex min-h-screen max-h-screen max-w-screen bg-bg_color-page">
       <Meta
         title={title ?? META_DEFAULT_PROPS.title}
         description={description ?? META_DEFAULT_PROPS.description}
