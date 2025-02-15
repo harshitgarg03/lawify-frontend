@@ -9,6 +9,7 @@ import { RootState } from '@redux/store'
 import { createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
+import { useRouter } from 'next/router'
 
 interface ScanSheetProps {
   selectedFiles: VaultFile[]
@@ -31,6 +32,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const [newQuestion, setNewQuestion] = useState('')
   const [scansheetId, setScansheetId] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
+  const router = useRouter()
 
   const handleAddQuestion = async () => {
     if (newQuestion.trim()) {
@@ -60,6 +62,9 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
         const firstSuccessfulResponse = successfulResponses[0]
         if (firstSuccessfulResponse && scansheetId === 0) {
           setScansheetId(firstSuccessfulResponse.conversation_id)
+
+          // push the scansheet id to the url
+          router.push(`/scansheet/${firstSuccessfulResponse.conversation_id}`)
         }
 
         // Combine all responses

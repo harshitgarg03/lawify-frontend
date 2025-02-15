@@ -11,7 +11,7 @@ const ScanSheetItem: React.FC<ScanSheetItemProps> = ({ scanSheet }) => {
   const { id: currentId } = router.query
 
   const handleClick = () => {
-    router.push(`/scan/${scanSheet.conversation_id}`)
+    router.push(`/scansheet/${scanSheet.conversation_id}`)
   }
 
   return (
