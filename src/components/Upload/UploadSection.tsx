@@ -6,6 +6,7 @@ import { createSuccessToast, createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { useVaultFiles } from '@api/vault'
 
 interface UploadSectionProps {
   title?: string
@@ -25,6 +26,7 @@ const UploadSection = ({
   subtitle = 'Add your documents here.'
 }: UploadSectionProps) => {
   const { id: userId } = useSelector((state: RootState) => state.user)
+  const { refetch: refetchVaultFiles } = useVaultFiles(userId)
   const { addToast } = useToast()
   const [isDragging, setIsDragging] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<FileWithDetails[]>([])
@@ -142,6 +144,8 @@ const UploadSection = ({
         addToast,
         `Successfully uploaded ${successCount} ${successCount === 1 ? 'file' : 'files'}`
       )
+      // Refetch the vault files list after successful upload
+      await refetchVaultFiles()
     }
 
     if (failedUploads.length > 0) {
