@@ -40,16 +40,13 @@ const Header = () => {
       <div className="ml-auto flex gap-2">
         {isSignedIn ? (
           // User Button
-          <>
-            <UserButton />
-          </>
+          <UserButton />
         ) : (
           // Sign In Button
-          <>
-            <Link href="/sign-in">
-              <Button text="Sign In" bg="black" />
-            </Link>
-          </>
+
+          <Link href="/sign-in">
+            <Button text="Sign In" bg="black" />
+          </Link>
         )}
       </div>
     </div>

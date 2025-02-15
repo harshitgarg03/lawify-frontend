@@ -42,7 +42,7 @@ const VaultPage = () => {
       <div className="p-8 h-full">
         <div className="grid grid-cols-10 gap-6">
           {/* Documents Table Section (70%) */}
-          <div className="col-span-6 px-8">
+          <div className="col-span-6 pl-8 pr-4">
             <h2 className="text-2xl font-semibold mb-1">Your Documents</h2>
             <div className="text-text_color-secondary mb-8">
               Upload, store and manage all your legal documents in one place.
@@ -103,7 +103,7 @@ const VaultPage = () => {
           </div>
 
           {/* Right Section (30%) */}
-          <div className="col-span-4 px-8">
+          <div className="col-span-4 pl-4 pr-8">
             <UploadSection />
           </div>
         </div>

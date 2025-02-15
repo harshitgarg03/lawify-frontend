@@ -1,6 +1,6 @@
 import { FaCloudArrowUp, FaFile, FaXmark } from 'react-icons/fa6'
 import { useState } from 'react'
-import OutlineButton from '@components/Button/OutlineButton'
+import Button from '@components/Button/Button'
 
 interface UploadSectionProps {
   title?: string
@@ -202,13 +202,12 @@ const UploadSection = ({
             ))}
           </div>
 
-          <div className="mt-6 flex w-full justify-center">
-            <OutlineButton
-              text={`Upload ${selectedFiles.length} ${
-                selectedFiles.length === 1 ? 'File' : 'Files'
-              }`}
-              onClick={handleUpload}
-            />
+          <div className="mt-6 flex w-full justify-center items-center gap-4">
+            <div className="bg-gray-100 px-4 py-2 rounded-lg">
+              <span className="font-medium">{selectedFiles.length}</span>{' '}
+              {selectedFiles.length === 1 ? 'file' : 'files'} ready
+            </div>
+            <Button text="Upload" onClick={handleUpload} bg="black" />
           </div>
         </div>
       )}

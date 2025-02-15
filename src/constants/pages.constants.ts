@@ -61,13 +61,7 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     onClick: navigationFunctions.handleCraftClick,
     description: 'Craft clauses, contracts and cases instantly with AI-powered assistance.'
   },
-  {
-    icon: FiMessageSquare,
-    label: 'Chat',
-    route: NEW_CHAT_PAGE_ROUTE,
-    onClick: navigationFunctions.handleChatClick,
-    description: 'Chat with an AI assistant to help you with your tasks and questions.'
-  },
+
   {
     icon: FiFolder,
     label: 'Vault',
@@ -81,6 +75,13 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     route: SCAN_PAGE_ROUTE,
     onClick: navigationFunctions.handleScanClick,
     description: 'Analyze multiple legal documents at once with AI-powered document scanning.'
+  },
+  {
+    icon: FiMessageSquare,
+    label: 'Chat',
+    route: NEW_CHAT_PAGE_ROUTE,
+    onClick: navigationFunctions.handleChatClick,
+    description: 'Chat with an AI assistant to help you with your tasks and questions.'
   }
 ]
 
