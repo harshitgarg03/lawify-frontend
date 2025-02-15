@@ -4,6 +4,7 @@ import { toggleSidebar } from '@redux/slices/configSlice'
 import { FiSidebar } from 'react-icons/fi'
 import { useDispatch } from 'react-redux'
 import ConversationList from '@components/Conversations/ConversationList'
+import ScanSheetList from '@components/Analysis/ScanSheetList'
 import { NAVIGATION_ITEMS_WITH_HOME } from '@constants/pages.constants'
 import { useRouter } from 'next/router'
 
@@ -42,6 +43,8 @@ const Sidebar = () => {
 
       <div className="border-t border-border_color-primary border-2 my-2" />
 
+      <ScanSheetList />
+      <div className="border-t border-border_color-primary border-2 mt-8 mb-4" />
       <ConversationList />
     </div>
   )
