@@ -10,7 +10,7 @@ import { createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 
-interface DocumentAnalysisProps {
+interface ScanSheetProps {
   selectedFiles: VaultFile[]
   onBack: () => void
 }
@@ -24,7 +24,7 @@ interface Question {
   }[]
 }
 
-const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
+const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const { id: userId } = useSelector((state: RootState) => state.user)
   const { addToast } = useToast()
   const [questions, setQuestions] = useState<Question[]>([])
@@ -204,4 +204,4 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
   )
 }
 
-export default DocumentAnalysis
+export default ScanSheet

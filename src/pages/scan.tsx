@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useVaultFiles } from '@api/vault'
 import EmptyLoader from '@components/Loader/EmptyLoader'
-import DocumentAnalysis from '@components/Analysis/DocumentAnalysis'
+import ScanSheet from '@components/Analysis/ScanSheet'
 import type { VaultFile } from '@api/vault'
 
 const ScanPage = () => {
@@ -54,10 +54,7 @@ const ScanPage = () => {
     return (
       <Layout>
         <div className="p-8 h-full">
-          <DocumentAnalysis
-            selectedFiles={getSelectedFiles()}
-            onBack={() => setIsAnalysisMode(false)}
-          />
+          <ScanSheet selectedFiles={getSelectedFiles()} onBack={() => setIsAnalysisMode(false)} />
         </div>
       </Layout>
     )
