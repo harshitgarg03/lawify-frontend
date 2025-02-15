@@ -113,15 +113,14 @@ const RecordingPage = () => {
         console.log('File uploaded successfully:', fileUrl)
 
         // Call the meeting notes endpoint
-        const callResponse = await createCall({
+        await createCall({
           sender_id: userId,
           meeting_id: meetingId,
           audio_format: 'webm',
           date: today
         })
 
-        console.log('Call created:', callResponse)
-        router.push(CALL_DETAILS_PAGE_ROUTE(callResponse.id))
+        router.push(CALL_DETAILS_PAGE_ROUTE(meetingId))
       } catch (error) {
         console.error('Error processing recording:', error)
         createErrorToast(addToast, 'Failed to process recording. Please try again.', {

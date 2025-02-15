@@ -75,9 +75,9 @@ export const useUserCalls = (userId: number) => {
   return query
 }
 
-export const getCallDetails = async (callId: number): Promise<CallDetails> => {
+export const getCallDetails = async (callId: string): Promise<CallDetails> => {
   try {
-    if (!callId || parseInt(callId.toString()) === 0) {
+    if (!callId) {
       throw new Error('Invalid call ID')
     }
     const response = await axios.get<CallDetails>(`${API_BASE_URL}/meeting-notes/meeting-details`, {
@@ -95,11 +95,11 @@ export const getCallDetails = async (callId: number): Promise<CallDetails> => {
   }
 }
 
-export const useCallDetails = (callId: number) => {
+export const useCallDetails = (callId: string) => {
   const query = useQuery({
     queryKey: ['call-details', callId],
     queryFn: () => getCallDetails(callId),
-    enabled: callId > 0 // Only fetch if we have a valid call ID
+    enabled: callId !== '' // Only fetch if we have a valid call ID
   })
 
   return query

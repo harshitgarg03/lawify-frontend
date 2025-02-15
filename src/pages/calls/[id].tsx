@@ -9,10 +9,8 @@ import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
 
 const CallDetailsPage = () => {
   const router = useRouter()
-  const { id } = router.query
-  const callId = parseInt(id as string)
-
-  const { data: callDetails, isLoading } = useCallDetails(callId)
+  const { id: callId } = router.query
+  const { data: callDetails, isLoading } = useCallDetails(callId as string)
 
   const handleBack = () => {
     router.push(TRANSCRIPTION_PAGE_ROUTE)
