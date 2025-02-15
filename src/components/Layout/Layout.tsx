@@ -39,13 +39,13 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
 
       {/* Show sidebar only when it is open */}
       {isSidebarOpen && (
-        <div className="w-full lg:w-1/5">
+        <div className="w-full md:w-1/5">
           <Sidebar />
         </div>
       )}
 
       {/* Main content */}
-      <div className="flex flex-col flex-grow">
+      <div className={`flex flex-col flex-grow ${isSidebarOpen ? 'hidden md:flex' : ''}`}>
         <Header />
         <div className="flex-grow flex flex-col bg-bg_color-page">{children}</div>
         <Footer />

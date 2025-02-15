@@ -1,4 +1,4 @@
-import { FiHome, FiMessageSquare, FiPenTool, FiTool } from 'react-icons/fi'
+import { FiFolder, FiHome, FiMessageSquare, FiPenTool, FiSearch, FiTool } from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { NextRouter } from 'next/router'
 
@@ -11,6 +11,8 @@ export const RECORDING_PAGE_ROUTE = '/recording'
 // Tools
 export const CRAFT_TOOL = 'craft'
 export const NEW_CASES_PAGE_ROUTE = `/chat/new?tools=${CRAFT_TOOL}`
+export const VAULT_PAGE_ROUTE = '/vault'
+export const SCAN_PAGE_ROUTE = '/scan'
 
 // Navigation Functions
 export const navigationFunctions = {
@@ -25,6 +27,12 @@ export const navigationFunctions = {
   },
   handleCraftClick: (router: NextRouter) => () => {
     router.push(NEW_CASES_PAGE_ROUTE)
+  },
+  handleVaultClick: (router: NextRouter) => () => {
+    router.push(VAULT_PAGE_ROUTE)
+  },
+  handleScanClick: (router: NextRouter) => () => {
+    router.push(SCAN_PAGE_ROUTE)
   }
 }
 
@@ -59,6 +67,20 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     route: NEW_CHAT_PAGE_ROUTE,
     onClick: navigationFunctions.handleChatClick,
     description: 'Chat with an AI assistant to help you with your tasks and questions.'
+  },
+  {
+    icon: FiFolder,
+    label: 'Vault',
+    route: '/vault',
+    onClick: navigationFunctions.handleVaultClick,
+    description: 'Securely store and manage all your legal documents in one place.'
+  },
+  {
+    icon: FiSearch,
+    label: 'Scan',
+    route: SCAN_PAGE_ROUTE,
+    onClick: navigationFunctions.handleScanClick,
+    description: 'Analyze multiple legal documents at once with AI-powered document scanning.'
   }
 ]
 

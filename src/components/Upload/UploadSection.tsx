@@ -1,0 +1,211 @@
+import { FaCloudArrowUp, FaFile, FaXmark } from 'react-icons/fa6'
+import { useState } from 'react'
+
+interface UploadSectionProps {
+  title?: string
+  subtitle?: string
+}
+
+interface FileWithDetails {
+  file: File
+  name: string
+  tags: string[]
+}
+
+const AVAILABLE_TAGS = ['contract', 'proposal', 'meeting', 'legal', 'client', 'internal']
+
+const UploadSection = ({
+  title = 'Upload Documents',
+  subtitle = 'Add your documents here.'
+}: UploadSectionProps) => {
+  const [isDragging, setIsDragging] = useState(false)
+  const [selectedFiles, setSelectedFiles] = useState<FileWithDetails[]>([])
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes'
+    const k = 1024
+    const sizes = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+  }
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files
+    if (files) {
+      const newFiles = Array.from(files).map((file) => ({
+        file,
+        name: file.name,
+        tags: []
+      }))
+      setSelectedFiles((prev) => [...prev, ...newFiles])
+    }
+  }
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+  }
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(true)
+  }
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDragging(false)
+
+    const files = e.dataTransfer.files
+    if (files.length > 0) {
+      const newFiles = Array.from(files).map((file) => ({
+        file,
+        name: file.name,
+        tags: []
+      }))
+      setSelectedFiles((prev) => [...prev, ...newFiles])
+    }
+  }
+
+  const handleRemoveFile = (index: number) => {
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const handleNameChange = (index: number, newName: string) => {
+    setSelectedFiles((prev) =>
+      prev.map((file, i) => (i === index ? { ...file, name: newName } : file))
+    )
+  }
+
+  const handleTagToggle = (index: number, tag: string) => {
+    setSelectedFiles((prev) =>
+      prev.map((file, i) => {
+        if (i === index) {
+          const newTags = file.tags.includes(tag)
+            ? file.tags.filter((t) => t !== tag)
+            : [...file.tags, tag]
+          return { ...file, tags: newTags }
+        }
+        return file
+      })
+    )
+  }
+
+  const handleUpload = async () => {
+    console.log('Files to upload:', selectedFiles)
+    // Implement upload logic here
+  }
+
+  return (
+    <div>
+      <h2 className="text-2xl font-semibold mb-1">{title}</h2>
+      <div className="text-text_color-secondary mb-8">{subtitle}</div>
+
+      {/* Drop Zone */}
+      <div
+        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+          isDragging
+            ? 'border-blue-600 bg-blue-50'
+            : 'border-border_color-primary hover:border-blue-600'
+        }`}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <div className="mb-4">
+          <FaCloudArrowUp
+            className={`mx-auto h-12 w-12 ${isDragging ? 'text-blue-600' : 'text-gray-400'}`}
+          />
+        </div>
+        <p className="text-sm text-gray-600 mb-2">
+          {isDragging ? 'Drop your files here' : 'Drag and drop your files here'}
+        </p>
+        <p className="text-xs text-gray-500">or</p>
+        <label className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors inline-block cursor-pointer">
+          Browse Files
+          <input type="file" className="hidden" onChange={handleFileSelect} multiple />
+        </label>
+      </div>
+
+      {/* File Preview Section */}
+      {selectedFiles.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-lg font-semibold mb-4">Selected Files</h3>
+          <div className="space-y-4">
+            {selectedFiles.map((fileData, index) => (
+              <div
+                key={index}
+                className="border border-border_color-primary rounded-lg p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <FaFile className="text-gray-400" />
+                    <span className="text-sm text-gray-600">
+                      {fileData.file.type || 'application/octet-stream'}
+                    </span>
+                    <span className="text-sm text-gray-600">
+                      ({formatFileSize(fileData.file.size)})
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => handleRemoveFile(index)}
+                    className="text-gray-400 hover:text-red-600"
+                  >
+                    <FaXmark />
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">File Name</label>
+                  <input
+                    type="text"
+                    value={fileData.name}
+                    onChange={(e) => handleNameChange(index, e.target.value)}
+                    className="w-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                  <div className="flex flex-wrap gap-2">
+                    {AVAILABLE_TAGS.map((tag) => (
+                      <button
+                        key={tag}
+                        onClick={() => handleTagToggle(index, tag)}
+                        className={`px-3 py-1 rounded-full text-sm ${
+                          fileData.tags.includes(tag)
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            onClick={handleUpload}
+            className="mt-6 w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+          >
+            Upload {selectedFiles.length} {selectedFiles.length === 1 ? 'File' : 'Files'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default UploadSection
