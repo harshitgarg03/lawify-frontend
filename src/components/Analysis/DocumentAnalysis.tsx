@@ -38,16 +38,40 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
       const questionId = Date.now().toString()
 
       try {
-        const response = await processDocuments({
-          conversation_id: conversationId,
-          document_ids: selectedFiles.map((file) => file.id),
-          question: newQuestion.trim(),
-          sender_id: userId.toString()
-        })
+        // Process each document individually in parallel
+        const documentPromises = selectedFiles.map((file) =>
+          processDocuments({
+            conversation_id: conversationId,
+            document_ids: [file.id], // Send single document
+            question: newQuestion.trim(),
+            sender_id: userId.toString()
+          })
+        )
 
-        // Update conversation ID if this is the first question
-        if (conversationId === 0) {
-          setConversationId(response.conversation_id)
+        // Wait for all document processing to complete
+        const responses = await Promise.allSettled(documentPromises)
+
+        // Extract successful responses and update conversation ID from the first successful response
+        const successfulResponses = responses
+          .filter((result): result is PromiseFulfilledResult<any> => result.status === 'fulfilled')
+          .map((result) => result.value)
+
+        // Get the first successful response to update conversation ID
+        const firstSuccessfulResponse = successfulResponses[0]
+        if (firstSuccessfulResponse && conversationId === 0) {
+          setConversationId(firstSuccessfulResponse.conversation_id)
+        }
+
+        // Combine all responses
+        const combinedAnswers = successfulResponses.flatMap((response) => response.responses)
+
+        // Check if we have any failed requests
+        const failedCount = responses.filter((result) => result.status === 'rejected').length
+        if (failedCount > 0) {
+          createErrorToast(
+            addToast,
+            `Failed to process ${failedCount} document${failedCount > 1 ? 's' : ''}`
+          )
         }
 
         setQuestions([
@@ -55,7 +79,7 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
           {
             id: questionId,
             text: newQuestion.trim(),
-            answers: response.responses
+            answers: combinedAnswers
           }
         ])
         setNewQuestion('')
