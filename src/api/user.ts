@@ -17,9 +17,9 @@ interface UserLoginResponse extends UserLoginRequest {
 export const loginUser = async (uniqueToken: string, name: string, email: string) => {
   try {
     const request: UserLoginRequest = {
-      unique_token: 'This is token',
-      name: 'gpt-4o',
-      email: 'gpt-4o@gmail.com'
+      unique_token: uniqueToken,
+      name: name,
+      email: email
     }
 
     const response = await axios.post<UserLoginResponse>(`${API_BASE_URL}/users/login`, request)
