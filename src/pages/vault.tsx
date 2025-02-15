@@ -103,7 +103,7 @@ const VaultPage = () => {
           </div>
 
           {/* Right Section (30%) */}
-          <div className="col-span-4">
+          <div className="col-span-4 px-8">
             <UploadSection />
           </div>
         </div>
