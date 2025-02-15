@@ -197,7 +197,7 @@ const RecordingPage = () => {
         </div>
 
         {/* Control Panel */}
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+        <div className="fixed bottom-6 z-40">
           <div className="relative">
             {/* Main control panel */}
             <div className="bg-white border border-gray-200 rounded-full shadow-lg backdrop-blur-sm">
@@ -207,7 +207,7 @@ const RecordingPage = () => {
                   {/* Status with mic */}
                   <div className="flex items-center gap-2">
                     <BiMicrophone className="w-5 h-5 text-gray-600" />
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-medium text-gray-700 min-w-[80px]">
                       {(() => {
                         if (!isRecording) return 'Ready'
                         if (isPaused) return 'Paused'
