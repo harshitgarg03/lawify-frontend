@@ -126,7 +126,7 @@ const TranscriptionPage = () => {
         {/* New Call Section */}
         <section className="flex-none">
           <h2 className="text-2xl font-semibold mb-4">Start New Call</h2>
-          <div className="grid grid-cols-2 gap-6">
+          <div>
             {/* Recording Card */}
             <div
               onClick={handleStartRecording}
@@ -144,27 +144,6 @@ const TranscriptionPage = () => {
               </div>
               <h3 className="text-lg font-medium mb-2">Start Recording</h3>
               <p className="text-gray-600 text-sm">Record a new call directly from your browser</p>
-            </div>
-
-            {/* Upload Card */}
-            <div className="group relative border-2 border-border_color-primary rounded-lg p-6 hover:border-blue-600 transition-all cursor-pointer flex flex-col items-center justify-center text-center">
-              <div className="h-12 w-12 mb-4 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                <svg
-                  className="w-6 h-6 text-blue-600"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-medium mb-2">Upload Audio</h3>
-              <p className="text-gray-600 text-sm">Upload an existing audio recording</p>
             </div>
           </div>
         </section>
