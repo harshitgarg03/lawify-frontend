@@ -67,7 +67,7 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
       </div>
 
       {/* Analysis Table */}
-      <div className="flex-1 overflow-auto border border-border_color-primary rounded-lg">
+      <div className="flex-1 overflow-auto scrollbar-hide border border-border_color-primary rounded-lg">
         <table className="min-w-full">
           <thead className="bg-gray-50 sticky top-0">
             <tr className="border-b border-border_color-primary">
