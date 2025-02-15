@@ -1,38 +1,21 @@
 import Layout from '@components/Layout/Layout'
-import { useState } from 'react'
 import { FaTrash, FaArrowUpRightFromSquare } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import UploadSection from '@components/Upload/UploadSection'
-
-interface Document {
-  id: string
-  name: string
-  tags: string[]
-}
-
-// Mock data - replace with actual API call later
-const mockDocuments: Document[] = [
-  {
-    id: '1',
-    name: 'Project Proposal.pdf',
-    tags: ['proposal', 'client']
-  },
-  {
-    id: '2',
-    name: 'Meeting Notes.docx',
-    tags: ['meeting', 'internal']
-  }
-]
+import { useVaultFiles } from '@api/vault'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
+import EmptyLoader from '@components/Loader/EmptyLoader'
 
 const VaultPage = () => {
-  const [documents] = useState<Document[]>(mockDocuments)
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { data: vaultFiles, isLoading } = useVaultFiles(userId)
 
-  const handleViewFile = (id: string) => {
-    console.log(`Viewing file ${id}`)
-    // Implement file viewing logic
+  const handleViewFile = (fileUrl: string) => {
+    window.open(fileUrl, '_blank')
   }
 
-  const handleDeleteFile = (id: string) => {
+  const handleDeleteFile = (id: number) => {
     console.log(`Deleting file ${id}`)
     // Implement file deletion logic
   }
@@ -48,57 +31,65 @@ const VaultPage = () => {
               Upload, store and manage all your legal documents in one place.
             </div>
             <div className="rounded-lg shadow overflow-hidden border border-border_color-primary">
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-border_color-primary">
-                    <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                      Name
-                    </th>
-                    <th className="text-right py-4 px-6 font-semibold text-text_color-primary">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {documents.map((doc) => (
-                    <tr
-                      key={doc.id}
-                      className="border-b border-border_color-primary transition-colors"
-                    >
-                      <td className="py-4 px-6">
-                        <div className="flex flex-col">
-                          <span className="text-text_color-primary">{doc.name}</span>
-                          <div className="flex gap-2 mt-1">
-                            {doc.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-4 px-6">
-                        <div className="flex justify-end gap-2">
-                          <IconButton
-                            icon={<FaArrowUpRightFromSquare />}
-                            onClick={() => handleViewFile(doc.id)}
-                            size={5}
-                          />
-                          <IconButton
-                            icon={<FaTrash />}
-                            onClick={() => handleDeleteFile(doc.id)}
-                            size={5}
-                            overrideStyle="hover:text-red-600"
-                          />
-                        </div>
-                      </td>
+              {isLoading || !vaultFiles || vaultFiles.length === 0 ? (
+                <div className="flex flex-col h-[300px] items-center justify-center">
+                  <EmptyLoader size={50} text="No documents yet" />
+                </div>
+              ) : (
+                <table className="min-w-full">
+                  <thead>
+                    <tr className="border-b border-border_color-primary">
+                      <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
+                        Name
+                      </th>
+                      <th className="text-right py-4 px-6 font-semibold text-text_color-primary">
+                        Actions
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {vaultFiles.map((file) => (
+                      <tr
+                        key={file.id}
+                        className="border-b border-border_color-primary transition-colors"
+                      >
+                        <td className="py-4 px-6">
+                          <div className="flex flex-col">
+                            <span className="text-text_color-primary">{file.file_name}</span>
+                            <div className="flex gap-2 mt-1">
+                              {file.tags.map((tagGroup) =>
+                                tagGroup.split(',').map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs"
+                                  >
+                                    {tag.trim()}
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-4 px-6">
+                          <div className="flex justify-end gap-2">
+                            <IconButton
+                              icon={<FaArrowUpRightFromSquare />}
+                              onClick={() => handleViewFile(file.file_url)}
+                              size={5}
+                            />
+                            <IconButton
+                              icon={<FaTrash />}
+                              onClick={() => handleDeleteFile(file.id)}
+                              size={5}
+                              overrideStyle="hover:text-red-600"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
 
