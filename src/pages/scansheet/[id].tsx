@@ -15,13 +15,14 @@ const ScanSheetPage = () => {
   const selectedDocumentIds = useSelector((state: RootState) => state.scan.selectedDocumentIds)
   const [localSelectedDocs, setLocalSelectedDocs] = useState<string[]>([])
   const { data: vaultFiles } = useVaultFiles(userId)
+  const conversationId = router.query.id ? parseInt(router.query.id as string) : 0
 
   useEffect(() => {
-    // Pull data from Redux into local state
-    setLocalSelectedDocs(selectedDocumentIds)
-    // Clear Redux state to avoid stale data
-    dispatch(clearSelectedDocuments())
-  }, []) // Empty dependency array means this runs once on mount
+    if (conversationId === 0) {
+      setLocalSelectedDocs(selectedDocumentIds)
+      dispatch(clearSelectedDocuments())
+    }
+  }, [])
 
   const getSelectedFiles = (): VaultFile[] => {
     if (!vaultFiles) return []

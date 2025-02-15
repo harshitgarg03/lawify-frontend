@@ -1,28 +1,21 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FaXmark } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
 import type { VaultFile } from '@api/vault'
-import { processDocuments } from '@api/scan'
+import { processDocuments, useScanSheetDetails } from '@api/scan'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { useRouter } from 'next/router'
+import { processScanSheetResponses } from '@helpers/scansheet'
+import type { Question } from '@helpers/scansheet'
 
 interface ScanSheetProps {
   selectedFiles: VaultFile[]
   onBack: () => void
-}
-
-interface Question {
-  id: string
-  text: string
-  answers?: {
-    id: number
-    answer: string
-  }[]
 }
 
 const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
@@ -33,6 +26,16 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const [scansheetId, setScansheetId] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
   const router = useRouter()
+  const conversationId = router.query.id ? parseInt(router.query.id as string) : 0
+  const { data: scanSheetDetails } = useScanSheetDetails(conversationId)
+
+  useEffect(() => {
+    if (scanSheetDetails && Array.isArray(scanSheetDetails)) {
+      const processedQuestions = processScanSheetResponses(scanSheetDetails)
+      setQuestions(processedQuestions)
+      setScansheetId(conversationId)
+    }
+  }, [scanSheetDetails])
 
   const handleAddQuestion = async () => {
     if (newQuestion.trim()) {
@@ -40,7 +43,6 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
       const questionId = Date.now().toString()
 
       try {
-        // Send all document IDs in a single request
         const response = await processDocuments({
           conversation_id: scansheetId,
           document_ids: selectedFiles.map((file) => file.id),
@@ -48,7 +50,6 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
           sender_id: userId.toString()
         })
 
-        // Update conversation ID if this is the first question
         if (scansheetId === 0) {
           setScansheetId(response.conversation_id)
           router.push(`/scansheet/${response.conversation_id}`)

@@ -161,3 +161,45 @@ export const categorizeScanSheets = (scanSheets: ScanSheet[]): ScanSheetGroups =
 
   return categorized
 }
+
+interface ScanSheetDetails {
+  conversation_id: number
+  questions: {
+    id: string
+    text: string
+    answers: {
+      id: number
+      answer: string
+    }[]
+  }[]
+}
+
+export const getScanSheetDetails = async (conversationId: number): Promise<ScanSheetDetails> => {
+  try {
+    const response = await axios.get<ScanSheetDetails>(
+      `${API_BASE_URL}/vault/conversation-details`,
+      {
+        params: {
+          conversation_id: conversationId
+        },
+        headers: {
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching scan sheet details:', error)
+    throw error
+  }
+}
+
+export const useScanSheetDetails = (conversationId: number) => {
+  const query = useQuery({
+    queryKey: ['scan-sheet-details', conversationId],
+    queryFn: () => getScanSheetDetails(conversationId),
+    enabled: conversationId > 0 // Only fetch if we have a valid conversation ID
+  })
+
+  return query
+}
