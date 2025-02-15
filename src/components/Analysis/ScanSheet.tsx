@@ -80,7 +80,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   }
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-y-auto">
       {/* Header */}
       <div className="flex justify-between items-center mb-6 flex-none">
         <div>
