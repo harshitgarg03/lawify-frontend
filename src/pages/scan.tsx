@@ -7,11 +7,14 @@ import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useVaultFiles } from '@api/vault'
 import EmptyLoader from '@components/Loader/EmptyLoader'
+import DocumentAnalysis from '@components/Analysis/DocumentAnalysis'
+import type { VaultFile } from '@api/vault'
 
 const ScanPage = () => {
   const { id: userId } = useSelector((state: RootState) => state.user)
   const { data: vaultFiles, isLoading } = useVaultFiles(userId)
   const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set())
+  const [isAnalysisMode, setIsAnalysisMode] = useState(false)
 
   const handleViewFile = (fileUrl: string) => {
     window.open(fileUrl, '_blank')
@@ -39,8 +42,25 @@ const ScanPage = () => {
     vaultFiles && vaultFiles.length > 0 && selectedDocuments.size === vaultFiles.length
 
   const handleStartScan = () => {
-    console.log('Starting scan with documents:', Array.from(selectedDocuments))
-    // Implement scan start logic
+    setIsAnalysisMode(true)
+  }
+
+  const getSelectedFiles = (): VaultFile[] => {
+    if (!vaultFiles) return []
+    return vaultFiles.filter((file) => selectedDocuments.has(file.id.toString()))
+  }
+
+  if (isAnalysisMode) {
+    return (
+      <Layout>
+        <div className="p-8 h-full">
+          <DocumentAnalysis
+            selectedFiles={getSelectedFiles()}
+            onBack={() => setIsAnalysisMode(false)}
+          />
+        </div>
+      </Layout>
+    )
   }
 
   return (

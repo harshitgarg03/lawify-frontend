@@ -1,0 +1,139 @@
+import { useState } from 'react'
+import { FaPlus, FaXmark } from 'react-icons/fa6'
+import IconButton from '@components/Button/IconButton'
+import Button from '@components/Button/Button'
+import type { VaultFile } from '@api/vault'
+
+interface DocumentAnalysisProps {
+  selectedFiles: VaultFile[]
+  onBack: () => void
+}
+
+interface Question {
+  id: string
+  text: string
+}
+
+const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
+  const [questions, setQuestions] = useState<Question[]>([])
+  const [newQuestion, setNewQuestion] = useState('')
+
+  const handleAddQuestion = () => {
+    if (newQuestion.trim()) {
+      setQuestions([...questions, { id: Date.now().toString(), text: newQuestion.trim() }])
+      setNewQuestion('')
+    }
+  }
+
+  const handleRemoveQuestion = (questionId: string) => {
+    setQuestions(questions.filter((q) => q.id !== questionId))
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h2 className="text-2xl font-semibold mb-1">Document Analysis</h2>
+          <div className="text-text_color-secondary">
+            Add questions to analyze across your selected documents
+          </div>
+        </div>
+        <Button text="Back to Selection" onClick={onBack} bg="white" />
+      </div>
+
+      {/* Question Input */}
+      <div className="flex gap-4 mb-8">
+        <input
+          type="text"
+          value={newQuestion}
+          onChange={(e) => setNewQuestion(e.target.value)}
+          placeholder="Type your question here..."
+          className="flex-1 px-4 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && newQuestion.trim()) {
+              handleAddQuestion()
+            }
+          }}
+        />
+        <Button
+          text="Add Question"
+          onClick={handleAddQuestion}
+          bg="black"
+          disabled={!newQuestion.trim()}
+        />
+      </div>
+
+      {/* Analysis Table */}
+      <div className="flex-1 overflow-auto border border-border_color-primary rounded-lg">
+        <table className="min-w-full">
+          <thead className="bg-gray-50 sticky top-0">
+            <tr className="border-b border-border_color-primary">
+              <th className="text-left py-4 px-6 font-semibold text-text_color-primary min-w-[300px]">
+                Document Name
+              </th>
+              {questions.map((question) => (
+                <th
+                  key={question.id}
+                  className="text-left py-4 px-6 font-semibold text-text_color-primary min-w-[300px] border-l border-border_color-primary relative group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="flex-1">{question.text}</span>
+                    <IconButton
+                      icon={<FaXmark />}
+                      onClick={() => handleRemoveQuestion(question.id)}
+                      size={4}
+                      overrideStyle="opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
+                  </div>
+                </th>
+              ))}
+              {/* Empty column for adding questions */}
+              <th className="w-[100px] border-l border-border_color-primary">
+                <div className="flex justify-center">
+                  <IconButton
+                    icon={<FaPlus />}
+                    onClick={() => document.querySelector('input')?.focus()}
+                    size={4}
+                    overrideStyle="text-gray-400 hover:text-gray-600"
+                  />
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {selectedFiles.map((file) => (
+              <tr key={file.id} className="border-b border-border_color-primary">
+                <td className="py-4 px-6">
+                  <div className="flex flex-col">
+                    <span className="text-text_color-primary">{file.file_name}</span>
+                    <div className="flex gap-2 mt-1">
+                      {file.tags.map((tagGroup) =>
+                        tagGroup.split(',').map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs"
+                          >
+                            {tag.trim()}
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </td>
+                {questions.map((question) => (
+                  <td key={question.id} className="py-4 px-6 border-l border-border_color-primary">
+                    <div className="animate-pulse bg-gray-100 h-4 rounded w-3/4"></div>
+                  </td>
+                ))}
+                <td className="border-l border-border_color-primary"></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+export default DocumentAnalysis
