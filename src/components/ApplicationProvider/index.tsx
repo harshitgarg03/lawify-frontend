@@ -6,6 +6,7 @@ import { RootState } from '@redux/store'
 import { useCaseTemplates } from '@api/case'
 import { useVaultFiles } from '@api/vault'
 import { useScanSheets } from '@api/scan'
+import { useUserMeetings } from '@api/scribe'
 
 interface ApplicationProviderProps {
   children: ReactNode
@@ -18,7 +19,8 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useConversations(id)
   useCaseTemplates()
   useVaultFiles(id)
-  useScanSheets(id.toString())
+  useScanSheets(id)
+  useUserMeetings(id)
   return <>{children}</>
 }
 

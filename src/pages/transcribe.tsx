@@ -1,9 +1,12 @@
 import Layout from '@components/Layout/Layout'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
 import { RECORDING_PAGE_ROUTE } from '@constants/pages.constants'
+import { useUserMeetings } from '@api/scribe'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 interface Call {
   id: string
@@ -35,6 +38,15 @@ const TranscriptionPage = () => {
   const [calls] = useState<Call[]>(mockCalls)
   const router = useRouter()
   const { addToast } = useToast()
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { data: userMeetings } = useUserMeetings(userId)
+
+  // Log the meetings data when it changes
+  useEffect(() => {
+    if (userMeetings) {
+      console.log('User Meetings:', userMeetings)
+    }
+  }, [userMeetings])
 
   const getStatusStyles = (status: string) => {
     switch (status) {

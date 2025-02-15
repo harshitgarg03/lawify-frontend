@@ -14,6 +14,7 @@ import LoadingOverlay from '@components/Loader/LoadingOverlay'
 import { FaPause, FaPlay, FaStop } from 'react-icons/fa'
 import { BiMicrophone } from 'react-icons/bi'
 import { MdTimer } from 'react-icons/md'
+import { createMeetingNotesConversation } from '@api/scribe'
 
 const RecordingPage = () => {
   const [isRecording, setIsRecording] = useState(false)
@@ -110,11 +111,21 @@ const RecordingPage = () => {
         setIsUploading(true)
         const fileUrl = await uploadFile(audioFile, customFileName)
         console.log('File uploaded successfully:', fileUrl)
+
+        // Call the meeting notes endpoint
+        const meetingNotesResponse = await createMeetingNotesConversation({
+          sender_id: userId,
+          meeting_id: meetingId,
+          audio_format: 'webm',
+          date: today
+        })
+
+        console.log('Meeting notes conversation created:', meetingNotesResponse)
         router.push(TRANSCRIPTION_PAGE_ROUTE)
       } catch (error) {
-        console.error('Error uploading file:', error)
-        createErrorToast(addToast, 'Failed to upload recording. Please try again.', {
-          title: 'Upload Error'
+        console.error('Error processing recording:', error)
+        createErrorToast(addToast, 'Failed to process recording. Please try again.', {
+          title: 'Processing Error'
         })
       } finally {
         setIsUploading(false)
