@@ -40,43 +40,18 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
       const questionId = Date.now().toString()
 
       try {
-        // Process each document individually in parallel
-        const documentPromises = selectedFiles.map((file) =>
-          processDocuments({
-            conversation_id: scansheetId,
-            document_ids: [file.id], // Send single document
-            question: newQuestion.trim(),
-            sender_id: userId.toString()
-          })
-        )
+        // Send all document IDs in a single request
+        const response = await processDocuments({
+          conversation_id: scansheetId,
+          document_ids: selectedFiles.map((file) => file.id),
+          question: newQuestion.trim(),
+          sender_id: userId.toString()
+        })
 
-        // Wait for all document processing to complete
-        const responses = await Promise.allSettled(documentPromises)
-
-        // Extract successful responses and update conversation ID from the first successful response
-        const successfulResponses = responses
-          .filter((result): result is PromiseFulfilledResult<any> => result.status === 'fulfilled')
-          .map((result) => result.value)
-
-        // Get the first successful response to update conversation ID
-        const firstSuccessfulResponse = successfulResponses[0]
-        if (firstSuccessfulResponse && scansheetId === 0) {
-          setScansheetId(firstSuccessfulResponse.conversation_id)
-
-          // push the scansheet id to the url
-          router.push(`/scansheet/${firstSuccessfulResponse.conversation_id}`)
-        }
-
-        // Combine all responses
-        const combinedAnswers = successfulResponses.flatMap((response) => response.responses)
-
-        // Check if we have any failed requests
-        const failedCount = responses.filter((result) => result.status === 'rejected').length
-        if (failedCount > 0) {
-          createErrorToast(
-            addToast,
-            `Failed to process ${failedCount} document${failedCount > 1 ? 's' : ''}`
-          )
+        // Update conversation ID if this is the first question
+        if (scansheetId === 0) {
+          setScansheetId(response.conversation_id)
+          router.push(`/scansheet/${response.conversation_id}`)
         }
 
         setQuestions([
@@ -84,7 +59,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
           {
             id: questionId,
             text: newQuestion.trim(),
-            answers: combinedAnswers
+            answers: response.responses
           }
         ])
         setNewQuestion('')
