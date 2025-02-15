@@ -3,7 +3,7 @@ import { FaXmark } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
 import type { VaultFile } from '@api/vault'
-import { processDocuments, useScanSheetDetails } from '@api/scan'
+import { processDocuments, useScanSheetDetails, useScanSheets } from '@api/scan'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { createErrorToast } from '@helpers/toast'
@@ -28,6 +28,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const router = useRouter()
   const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
   const { data: scanSheetDetails } = useScanSheetDetails(scanSheetId)
+  const { refetch: refetchScanSheets } = useScanSheets(userId)
 
   useEffect(() => {
     if (scanSheetDetails && Array.isArray(scanSheetDetails)) {
@@ -52,6 +53,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
 
         if (scansheetId === 0) {
           setScansheetId(response.conversation_id)
+          refetchScanSheets()
           router.push(`/scansheet/${response.conversation_id}`)
         }
 
