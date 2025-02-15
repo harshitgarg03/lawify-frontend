@@ -12,15 +12,13 @@ interface CallRequest {
 }
 
 interface CallResponse {
-  conversation_id: number
-  status: string
+  id: number
+  meeting_notes: string
 }
 
 export interface UserCall {
-  conversation_id: number
-  name: string
-  created_at: string
-  updated_at: string
+  meeting_id: string
+  meeting_name: string
 }
 
 export interface CallDetails {
@@ -49,15 +47,18 @@ export const createCall = async (params: CallRequest): Promise<CallResponse> => 
 export const listUserCalls = async (userId: number): Promise<UserCall[]> => {
   try {
     if (!userId || parseInt(userId.toString()) === 0) return []
-    const response = await axios.get<UserCall[]>(`${API_BASE_URL}/meeting-notes/user-meetings`, {
-      params: {
-        user_id: userId.toString()
-      },
-      headers: {
-        accept: 'application/json'
+    const response = await axios.get<{ meetings: UserCall[] }>(
+      `${API_BASE_URL}/meeting-notes/user-meetings`,
+      {
+        params: {
+          user_id: userId.toString()
+        },
+        headers: {
+          accept: 'application/json'
+        }
       }
-    })
-    return response.data
+    )
+    return response?.data?.meetings || []
   } catch (error) {
     console.error('Error fetching user calls:', error)
     return []

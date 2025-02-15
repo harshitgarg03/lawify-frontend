@@ -7,6 +7,7 @@ export const HOME_PAGE_ROUTE = '/'
 export const NEW_CHAT_PAGE_ROUTE = '/chat/new'
 export const TRANSCRIPTION_PAGE_ROUTE = '/transcribe'
 export const RECORDING_PAGE_ROUTE = '/recording'
+export const CALL_DETAILS_PAGE_ROUTE = (id: string | number) => `/calls/${id}`
 
 // Tools
 export const CRAFT_TOOL = 'craft'

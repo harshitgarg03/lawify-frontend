@@ -1,65 +1,18 @@
 import Layout from '@components/Layout/Layout'
-import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
-import { RECORDING_PAGE_ROUTE } from '@constants/pages.constants'
+import { RECORDING_PAGE_ROUTE, CALL_DETAILS_PAGE_ROUTE } from '@constants/pages.constants'
 import { useUserCalls } from '@api/scribe'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
-
-interface Call {
-  id: string
-  date: string
-  duration: string
-  status: 'completed' | 'in-progress' | 'failed'
-  title: string
-}
-
-// Mock data - replace with actual API call later
-const mockCalls: Call[] = [
-  {
-    id: '1',
-    date: '2024-03-20',
-    duration: '15:30',
-    status: 'completed',
-    title: 'Client Meeting - Project Review'
-  },
-  {
-    id: '2',
-    date: '2024-03-19',
-    duration: '45:20',
-    status: 'completed',
-    title: 'Team Sync'
-  }
-]
+import EmptyLoader from '@components/Loader/EmptyLoader'
 
 const TranscriptionPage = () => {
-  const [calls] = useState<Call[]>(mockCalls)
   const router = useRouter()
   const { addToast } = useToast()
   const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: userCalls } = useUserCalls(userId)
-
-  // Log the meetings data when it changes
-  useEffect(() => {
-    if (userCalls) {
-      console.log('User Calls:', userCalls)
-    }
-  }, [userCalls])
-
-  const getStatusStyles = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return 'bg-green-100 text-green-800'
-      case 'in-progress':
-        return 'bg-yellow-100 text-yellow-800'
-      case 'failed':
-        return 'bg-red-100 text-red-800'
-      default:
-        return ''
-    }
-  }
+  const { data: userCalls, isLoading } = useUserCalls(userId)
 
   const handleStartRecording = async () => {
     try {
@@ -85,6 +38,10 @@ const TranscriptionPage = () => {
     }
   }
 
+  const handleViewCall = (callId: string) => {
+    router.push(CALL_DETAILS_PAGE_ROUTE(callId))
+  }
+
   return (
     <Layout>
       <div className="p-8 h-full flex flex-col">
@@ -92,46 +49,44 @@ const TranscriptionPage = () => {
         <section className="mb-8 flex-grow">
           <h2 className="text-2xl font-semibold mb-4">Past Calls</h2>
           <div className="rounded-lg shadow overflow-hidden border border-border_color-primary">
-            <table className="min-w-full">
-              <thead>
-                <tr className="border-b border-border_color-primary">
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Title
-                  </th>
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Date
-                  </th>
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Duration
-                  </th>
-                  <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {calls.map((call) => (
-                  <tr
-                    key={call.id}
-                    className="border-b border-border_color-primary hover:bg-bg_color-hover cursor-pointer transition-colors"
-                    onClick={() => console.log(`Clicked call ${call.id}`)}
-                  >
-                    <td className="py-4 px-6 text-text_color-primary">{call.title}</td>
-                    <td className="py-4 px-6 text-text_color-secondary">{call.date}</td>
-                    <td className="py-4 px-6 text-text_color-secondary">{call.duration}</td>
-                    <td className="py-4 px-6">
-                      <span
-                        className={`px-3 py-1 rounded-full text-sm font-medium capitalize ${getStatusStyles(
-                          call.status
-                        )}`}
-                      >
-                        {call.status}
-                      </span>
-                    </td>
+            {isLoading ? (
+              <div className="flex flex-col h-[300px] items-center justify-center">
+                <EmptyLoader size={50} text="Loading calls..." />
+              </div>
+            ) : !userCalls || userCalls.length === 0 ? (
+              <div className="flex flex-col h-[300px] items-center justify-center">
+                <EmptyLoader size={50} text="No calls yet" />
+              </div>
+            ) : (
+              <table className="min-w-full">
+                <thead>
+                  <tr className="border-b border-border_color-primary">
+                    <th className="text-left py-4 px-6 font-semibold text-text_color-primary w-full">
+                      Title
+                    </th>
+                    <th className="text-right py-4 px-6 font-semibold text-text_color-primary">
+                      Status
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {userCalls.map((call) => (
+                    <tr
+                      key={call.meeting_id}
+                      onClick={() => handleViewCall(call.meeting_id)}
+                      className="border-b border-border_color-primary hover:bg-bg_color-hover cursor-pointer transition-colors"
+                    >
+                      <td className="py-4 px-6 text-text_color-primary">{call.meeting_name}</td>
+                      <td className="py-4 px-6 text-right">
+                        <span className="px-3 py-1 rounded-full text-sm font-medium capitalize bg-green-100 text-green-800">
+                          completed
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </section>
 

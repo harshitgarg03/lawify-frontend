@@ -5,7 +5,7 @@ import recordingAnimation from '@animations/voice_assistant.json' // You'll need
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
-import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
+import { TRANSCRIPTION_PAGE_ROUTE, CALL_DETAILS_PAGE_ROUTE } from '@constants/pages.constants'
 import { v4 as uuidv4 } from 'uuid'
 import { uploadFile } from '@api/upload'
 import { useSelector } from 'react-redux'
@@ -121,7 +121,7 @@ const RecordingPage = () => {
         })
 
         console.log('Call created:', callResponse)
-        router.push(TRANSCRIPTION_PAGE_ROUTE)
+        router.push(CALL_DETAILS_PAGE_ROUTE(callResponse.id))
       } catch (error) {
         console.error('Error processing recording:', error)
         createErrorToast(addToast, 'Failed to process recording. Please try again.', {
