@@ -31,3 +31,40 @@ export const uploadFile = async (file: File, customFileName?: string): Promise<s
     return ''
   }
 }
+
+interface VaultUploadResponse {
+  file_url: string
+}
+
+export const uploadToVault = async (
+  file: File,
+  userId: number,
+  tags?: string[]
+): Promise<string> => {
+  try {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('userid', userId.toString())
+    // Add tags if provided
+    if (tags && tags.length > 0) {
+      // Convert tags array to comma-separated string
+      formData.append('tags', tags.join(','))
+    }
+
+    const response = await axios.post<VaultUploadResponse>(
+      `${API_BASE_URL}/vault/upload`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          accept: 'application/json'
+        }
+      }
+    )
+
+    return response.data.file_url
+  } catch (error) {
+    console.error('Error uploading file to vault:', error)
+    return ''
+  }
+}

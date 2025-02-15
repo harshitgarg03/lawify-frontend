@@ -1,6 +1,11 @@
 import { FaCloudArrowUp, FaFile, FaXmark } from 'react-icons/fa6'
 import { useState } from 'react'
 import Button from '@components/Button/Button'
+import { uploadToVault } from '@api/upload'
+import { createSuccessToast, createErrorToast } from '@helpers/toast'
+import { useToast } from '@apideck/components'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 interface UploadSectionProps {
   title?: string
@@ -19,8 +24,11 @@ const UploadSection = ({
   title = 'Upload Documents',
   subtitle = 'Add your documents here.'
 }: UploadSectionProps) => {
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { addToast } = useToast()
   const [isDragging, setIsDragging] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<FileWithDetails[]>([])
+  const [isUploading, setIsUploading] = useState(false)
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 Bytes'
@@ -101,8 +109,51 @@ const UploadSection = ({
   }
 
   const handleUpload = async () => {
-    console.log('Files to upload:', selectedFiles)
-    // Implement upload logic here
+    if (!userId) {
+      createErrorToast(addToast, 'Please sign in to upload files')
+      return
+    }
+
+    setIsUploading(true)
+    const uploadPromises = selectedFiles.map(async (fileData) => {
+      try {
+        const fileUrl = await uploadToVault(fileData.file, userId, fileData.tags)
+        if (!fileUrl) {
+          throw new Error(`Failed to upload ${fileData.name}`)
+        }
+        return { success: true, fileData }
+      } catch (error) {
+        return { success: false, fileData, error }
+      }
+    })
+
+    const results = await Promise.all(uploadPromises)
+
+    // Filter out successful uploads and keep failed ones
+    const failedUploads = results.filter((result) => !result.success)
+    const successCount = results.length - failedUploads.length
+
+    // Update the selectedFiles to only contain failed uploads
+    setSelectedFiles(failedUploads.map((result) => result.fileData))
+
+    // Show appropriate toast messages
+    if (successCount > 0) {
+      createSuccessToast(
+        addToast,
+        `Successfully uploaded ${successCount} ${successCount === 1 ? 'file' : 'files'}`
+      )
+    }
+
+    if (failedUploads.length > 0) {
+      createErrorToast(
+        addToast,
+        `Failed to upload ${failedUploads.length} ${
+          failedUploads.length === 1 ? 'file' : 'files'
+        }. Please try again.`
+      )
+    }
+
+    setIsUploading(false)
   }
 
   return (
@@ -254,7 +305,12 @@ const UploadSection = ({
               <span className="font-medium">{selectedFiles.length}</span>{' '}
               {selectedFiles.length === 1 ? 'file' : 'files'} ready
             </div>
-            <Button text="Upload" onClick={handleUpload} bg="black" />
+            <Button
+              text={isUploading ? 'Uploading...' : 'Upload'}
+              onClick={handleUpload}
+              bg="black"
+              disabled={isUploading || selectedFiles.length === 0}
+            />
           </div>
         </div>
       )}
