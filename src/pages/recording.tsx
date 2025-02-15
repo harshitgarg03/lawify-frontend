@@ -6,6 +6,14 @@ import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
 import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
+import { v4 as uuidv4 } from 'uuid'
+import { uploadFile } from '@api/upload'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
+import LoadingOverlay from '@components/Loader/LoadingOverlay'
+import { FaPause, FaPlay, FaStop } from 'react-icons/fa'
+import { BiMicrophone } from 'react-icons/bi'
+import { MdTimer } from 'react-icons/md'
 
 const RecordingPage = () => {
   const [isRecording, setIsRecording] = useState(false)
@@ -16,6 +24,9 @@ const RecordingPage = () => {
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const router = useRouter()
   const { addToast } = useToast()
+  const [meetingId] = useState(() => uuidv4()) // Generate meeting ID once when component mounts
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const [isUploading, setIsUploading] = useState(false)
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -88,19 +99,26 @@ const RecordingPage = () => {
       clearInterval(timerRef.current)
     }
 
-    // Create and download the audio file
-    mediaRecorderRef.current.onstop = () => {
+    // Create and upload the audio file
+    mediaRecorderRef.current.onstop = async () => {
       const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' })
-      const audioUrl = URL.createObjectURL(audioBlob)
-      const link = document.createElement('a')
-      link.href = audioUrl
-      link.download = `recording-${new Date().toISOString()}.webm`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+      const today = new Date().toISOString().split('T')[0]
+      const customFileName = `${userId}/${today}/${meetingId}/audio.webm`
+      const audioFile = new File([audioBlob], customFileName, { type: 'audio/webm' })
 
-      // Cleanup and redirect
-      router.push(TRANSCRIPTION_PAGE_ROUTE)
+      try {
+        setIsUploading(true)
+        const fileUrl = await uploadFile(audioFile, customFileName)
+        console.log('File uploaded successfully:', fileUrl)
+        router.push(TRANSCRIPTION_PAGE_ROUTE)
+      } catch (error) {
+        console.error('Error uploading file:', error)
+        createErrorToast(addToast, 'Failed to upload recording. Please try again.', {
+          title: 'Upload Error'
+        })
+      } finally {
+        setIsUploading(false)
+      }
     }
   }
 
@@ -120,7 +138,8 @@ const RecordingPage = () => {
 
   return (
     <Layout>
-      <div className="relative flex flex-col items-center justify-between">
+      {isUploading && <LoadingOverlay text="Uploading your recording..." isTransparent={true} />}
+      <div className="relative flex flex-col items-center justify-between min-h-screen pb-32">
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-10 w-32 h-32 bg-blue-100 rounded-full opacity-20" />
@@ -149,11 +168,11 @@ const RecordingPage = () => {
               }`}
             />
             <span className="text-sm font-medium">
-              {isRecording
-                ? isPaused
-                  ? 'Recording Paused'
-                  : 'Recording in Progress'
-                : 'Starting Recording...'}
+              {(() => {
+                if (!isRecording) return 'Starting Recording...'
+                if (isPaused) return 'Recording Paused'
+                return 'Recording in Progress'
+              })()}
             </span>
           </div>
 
@@ -171,65 +190,82 @@ const RecordingPage = () => {
           </div>
 
           {/* Privacy Notice */}
-          <div className="text-center text-sm text-gray-500 mb-24">
+          <div className="text-center text-sm text-gray-500">
             <p className="mb-2">🔒 Your recording is processed securely and confidentially</p>
             <p>All data is encrypted and stored according to industry standards</p>
           </div>
         </div>
 
         {/* Control Panel */}
-        <div className="fixed bottom-0 left-0 right-0">
-          <div className="relative bg-inherit">
-            <div className="absolute inset-0 bg-gradient-to-t from-gray-50 via-gray-50 to-transparent" />
-            <div className="max-w-2xl mx-auto p-6 flex justify-center gap-6 relative z-10">
-              <button
-                onClick={handlePauseResume}
-                className={`px-8 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 ${
-                  isPaused
-                    ? 'bg-green-600 text-white hover:bg-green-700'
-                    : 'bg-yellow-600 text-white hover:bg-yellow-700'
-                }`}
-              >
-                {isPaused ? (
-                  <>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                      />
-                    </svg>
-                    Resume
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M10 9v6m4-6v6"
-                      />
-                    </svg>
-                    Pause
-                  </>
-                )}
-              </button>
-              <button
-                onClick={handleEndCall}
-                className="px-8 py-3 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center gap-2"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+          <div className="relative">
+            {/* Main control panel */}
+            <div className="bg-white border border-gray-200 rounded-full shadow-lg backdrop-blur-sm">
+              <div className="px-6 py-3 flex items-center gap-8">
+                {/* Recording info - now in a single line */}
+                <div className="flex items-center gap-4">
+                  {/* Status with mic */}
+                  <div className="flex items-center gap-2">
+                    <BiMicrophone className="w-5 h-5 text-gray-600" />
+                    <span className="text-sm font-medium text-gray-700">
+                      {(() => {
+                        if (!isRecording) return 'Ready'
+                        if (isPaused) return 'Paused'
+                        return 'Recording'
+                      })()}
+                    </span>
+                  </div>
+
+                  {/* Separator dot */}
+                  <div className="w-1 h-1 bg-gray-300 rounded-full" />
+
+                  {/* Timer */}
+                  <div className="flex items-center gap-2">
+                    <MdTimer className="w-5 h-5 text-gray-600" />
+                    <span className="text-sm font-medium text-gray-700">
+                      {formatTime(recordingTime)}
+                    </span>
+                  </div>
+
+                  {/* Recording indicator */}
+                  <div
+                    className={`h-2 w-2 rounded-full ${
+                      isRecording && !isPaused ? 'bg-red-500 animate-pulse' : 'bg-gray-300'
+                    }`}
                   />
-                </svg>
-                End Call
-              </button>
+                </div>
+
+                {/* Vertical separator */}
+                <div className="h-8 w-px bg-gray-200" />
+
+                {/* Control buttons */}
+                <div className="flex items-center gap-4">
+                  {/* Pause/Resume button */}
+                  <button
+                    onClick={handlePauseResume}
+                    className={`
+                      p-3 rounded-full transition-all duration-200 
+                      ${
+                        isPaused
+                          ? 'bg-green-50 text-green-600 hover:bg-green-100'
+                          : 'bg-amber-50 text-amber-600 hover:bg-amber-100'
+                      }
+                    `}
+                    aria-label={isPaused ? 'Resume recording' : 'Pause recording'}
+                  >
+                    {isPaused ? <FaPlay className="w-5 h-5" /> : <FaPause className="w-5 h-5" />}
+                  </button>
+
+                  {/* End Call button */}
+                  <button
+                    onClick={handleEndCall}
+                    className="p-3 bg-red-50 text-red-600 rounded-full hover:bg-red-100 transition-all duration-200"
+                    aria-label="End recording"
+                  >
+                    <FaStop className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
