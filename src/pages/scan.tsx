@@ -3,18 +3,19 @@ import { useState } from 'react'
 import { FaArrowUpRightFromSquare } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useVaultFiles } from '@api/vault'
 import EmptyLoader from '@components/Loader/EmptyLoader'
-import ScanSheet from '@components/Analysis/ScanSheet'
-import type { VaultFile } from '@api/vault'
+import { useRouter } from 'next/router'
+import { setSelectedDocuments } from '@redux/slices/scanSlice'
 
 const ScanPage = () => {
+  const router = useRouter()
+  const dispatch = useDispatch()
   const { id: userId } = useSelector((state: RootState) => state.user)
   const { data: vaultFiles, isLoading } = useVaultFiles(userId)
-  const [selectedDocuments, setSelectedDocuments] = useState<Set<string>>(new Set())
-  const [isAnalysisMode, setIsAnalysisMode] = useState(false)
+  const [selectedDocuments, setLocalSelectedDocuments] = useState<Set<string>>(new Set())
 
   const handleViewFile = (fileUrl: string) => {
     window.open(fileUrl, '_blank')
@@ -27,14 +28,14 @@ const ScanPage = () => {
     } else {
       newSelected.add(id.toString())
     }
-    setSelectedDocuments(newSelected)
+    setLocalSelectedDocuments(newSelected)
   }
 
   const handleSelectAll = (checked: boolean) => {
     if (checked && vaultFiles) {
-      setSelectedDocuments(new Set(vaultFiles.map((doc) => doc.id.toString())))
+      setLocalSelectedDocuments(new Set(vaultFiles.map((doc) => doc.id.toString())))
     } else {
-      setSelectedDocuments(new Set())
+      setLocalSelectedDocuments(new Set())
     }
   }
 
@@ -42,22 +43,8 @@ const ScanPage = () => {
     vaultFiles && vaultFiles.length > 0 && selectedDocuments.size === vaultFiles.length
 
   const handleStartScan = () => {
-    setIsAnalysisMode(true)
-  }
-
-  const getSelectedFiles = (): VaultFile[] => {
-    if (!vaultFiles) return []
-    return vaultFiles.filter((file) => selectedDocuments.has(file.id.toString()))
-  }
-
-  if (isAnalysisMode) {
-    return (
-      <Layout>
-        <div className="p-8 h-full">
-          <ScanSheet selectedFiles={getSelectedFiles()} onBack={() => setIsAnalysisMode(false)} />
-        </div>
-      </Layout>
-    )
+    dispatch(setSelectedDocuments(Array.from(selectedDocuments)))
+    router.push('/scansheet/0')
   }
 
   return (

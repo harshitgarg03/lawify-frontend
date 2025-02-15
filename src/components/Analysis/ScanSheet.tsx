@@ -29,7 +29,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const { addToast } = useToast()
   const [questions, setQuestions] = useState<Question[]>([])
   const [newQuestion, setNewQuestion] = useState('')
-  const [conversationId, setConversationId] = useState(0)
+  const [scansheetId, setScansheetId] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
 
   const handleAddQuestion = async () => {
@@ -41,7 +41,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
         // Process each document individually in parallel
         const documentPromises = selectedFiles.map((file) =>
           processDocuments({
-            conversation_id: conversationId,
+            conversation_id: scansheetId,
             document_ids: [file.id], // Send single document
             question: newQuestion.trim(),
             sender_id: userId.toString()
@@ -58,8 +58,8 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
 
         // Get the first successful response to update conversation ID
         const firstSuccessfulResponse = successfulResponses[0]
-        if (firstSuccessfulResponse && conversationId === 0) {
-          setConversationId(firstSuccessfulResponse.conversation_id)
+        if (firstSuccessfulResponse && scansheetId === 0) {
+          setScansheetId(firstSuccessfulResponse.conversation_id)
         }
 
         // Combine all responses

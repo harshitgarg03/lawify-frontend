@@ -5,10 +5,12 @@ import {
 } from '@reduxjs/toolkit'
 import configSlice from './slices/configSlice'
 import userSlice from './slices/userSlice'
+import scanSlice from './slices/scanSlice'
 
 export const combinedReducer = combineReducers({
   config: configSlice,
-  user: userSlice
+  user: userSlice,
+  scan: scanSlice
 })
 
 async function setupStore(preloadedState?: PreloadedStateShapeFromReducersMapObject<RootState>) {
