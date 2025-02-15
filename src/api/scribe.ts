@@ -24,6 +24,14 @@ export interface UserMeeting {
   updated_at: string
 }
 
+export interface MeetingDetails {
+  meeting_id: string
+  meeting_name: string
+  meeting_notes: string
+  meeting_transcription: string
+  azure_blob_url: string
+}
+
 export const createMeetingNotesConversation = async (
   params: MeetingNotesRequest
 ): Promise<MeetingNotesResponse> => {
@@ -68,6 +76,39 @@ export const useUserMeetings = (userId: number) => {
     queryKey: ['user-meetings', userId],
     queryFn: () => listUserMeetings(userId),
     enabled: userId > 0 // Only fetch if we have a valid user ID
+  })
+
+  return query
+}
+
+export const getMeetingDetails = async (meetingId: number): Promise<MeetingDetails> => {
+  try {
+    if (!meetingId || parseInt(meetingId.toString()) === 0) {
+      throw new Error('Invalid meeting ID')
+    }
+    const response = await axios.get<MeetingDetails>(
+      `${API_BASE_URL}/meeting-notes/meeting-details`,
+      {
+        params: {
+          meeting_id: meetingId.toString()
+        },
+        headers: {
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching meeting details:', error)
+    throw error
+  }
+}
+
+export const useMeetingDetails = (meetingId: number) => {
+  const query = useQuery({
+    queryKey: ['meeting-details', meetingId],
+    queryFn: () => getMeetingDetails(meetingId),
+    enabled: meetingId > 0 // Only fetch if we have a valid meeting ID
   })
 
   return query
