@@ -134,7 +134,13 @@ const UploadSection = ({
           <p className="text-xs text-gray-500">or</p>
           <label className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors inline-block cursor-pointer">
             Browse Files
-            <input type="file" className="hidden" onChange={handleFileSelect} multiple />
+            <input
+              type="file"
+              className="hidden"
+              onChange={handleFileSelect}
+              multiple
+              accept=".pdf,.docx,.doc,.txt,.csv,.xls,.xlsx,.ppt,.pptx"
+            />
           </label>
         </div>
       </div>
