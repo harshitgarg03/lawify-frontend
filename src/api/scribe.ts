@@ -4,27 +4,26 @@ import { useQuery } from '@tanstack/react-query'
 
 const API_BASE_URL = getAPIBaseURL()
 
-interface MeetingNotesRequest {
+interface CallRequest {
   sender_id: number
   meeting_id: string
   audio_format: string
   date: string
 }
 
-interface MeetingNotesResponse {
-  // You can extend this interface based on the actual response structure
+interface CallResponse {
   conversation_id: number
   status: string
 }
 
-export interface UserMeeting {
+export interface UserCall {
   conversation_id: number
   name: string
   created_at: string
   updated_at: string
 }
 
-export interface MeetingDetails {
+export interface CallDetails {
   meeting_id: string
   meeting_name: string
   meeting_notes: string
@@ -32,31 +31,25 @@ export interface MeetingDetails {
   azure_blob_url: string
 }
 
-export const createMeetingNotesConversation = async (
-  params: MeetingNotesRequest
-): Promise<MeetingNotesResponse> => {
+export const createCall = async (params: CallRequest): Promise<CallResponse> => {
   try {
-    const response = await axios.post<MeetingNotesResponse>(
-      `${API_BASE_URL}/meeting-notes`,
-      params,
-      {
-        headers: {
-          accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
+    const response = await axios.post<CallResponse>(`${API_BASE_URL}/meeting-notes`, params, {
+      headers: {
+        accept: 'application/json',
+        'Content-Type': 'application/json'
       }
-    )
+    })
     return response.data
   } catch (error) {
-    console.error('Error creating meeting notes conversation:', error)
+    console.error('Error creating call:', error)
     throw error
   }
 }
 
-export const listUserMeetings = async (userId: number): Promise<UserMeeting[]> => {
+export const listUserCalls = async (userId: number): Promise<UserCall[]> => {
   try {
     if (!userId || parseInt(userId.toString()) === 0) return []
-    const response = await axios.get<UserMeeting[]>(`${API_BASE_URL}/meeting-notes/user-meetings`, {
+    const response = await axios.get<UserCall[]>(`${API_BASE_URL}/meeting-notes/user-meetings`, {
       params: {
         user_id: userId.toString()
       },
@@ -66,49 +59,46 @@ export const listUserMeetings = async (userId: number): Promise<UserMeeting[]> =
     })
     return response.data
   } catch (error) {
-    console.error('Error fetching user meetings:', error)
+    console.error('Error fetching user calls:', error)
     return []
   }
 }
 
-export const useUserMeetings = (userId: number) => {
+export const useUserCalls = (userId: number) => {
   const query = useQuery({
-    queryKey: ['user-meetings', userId],
-    queryFn: () => listUserMeetings(userId),
+    queryKey: ['user-calls', userId],
+    queryFn: () => listUserCalls(userId),
     enabled: userId > 0 // Only fetch if we have a valid user ID
   })
 
   return query
 }
 
-export const getMeetingDetails = async (meetingId: number): Promise<MeetingDetails> => {
+export const getCallDetails = async (callId: number): Promise<CallDetails> => {
   try {
-    if (!meetingId || parseInt(meetingId.toString()) === 0) {
-      throw new Error('Invalid meeting ID')
+    if (!callId || parseInt(callId.toString()) === 0) {
+      throw new Error('Invalid call ID')
     }
-    const response = await axios.get<MeetingDetails>(
-      `${API_BASE_URL}/meeting-notes/meeting-details`,
-      {
-        params: {
-          meeting_id: meetingId.toString()
-        },
-        headers: {
-          accept: 'application/json'
-        }
+    const response = await axios.get<CallDetails>(`${API_BASE_URL}/meeting-notes/meeting-details`, {
+      params: {
+        meeting_id: callId.toString()
+      },
+      headers: {
+        accept: 'application/json'
       }
-    )
+    })
     return response.data
   } catch (error) {
-    console.error('Error fetching meeting details:', error)
+    console.error('Error fetching call details:', error)
     throw error
   }
 }
 
-export const useMeetingDetails = (meetingId: number) => {
+export const useCallDetails = (callId: number) => {
   const query = useQuery({
-    queryKey: ['meeting-details', meetingId],
-    queryFn: () => getMeetingDetails(meetingId),
-    enabled: meetingId > 0 // Only fetch if we have a valid meeting ID
+    queryKey: ['call-details', callId],
+    queryFn: () => getCallDetails(callId),
+    enabled: callId > 0 // Only fetch if we have a valid call ID
   })
 
   return query

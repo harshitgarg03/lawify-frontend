@@ -4,7 +4,7 @@ import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
 import { RECORDING_PAGE_ROUTE } from '@constants/pages.constants'
-import { useUserMeetings } from '@api/scribe'
+import { useUserCalls } from '@api/scribe'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 
@@ -39,14 +39,14 @@ const TranscriptionPage = () => {
   const router = useRouter()
   const { addToast } = useToast()
   const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: userMeetings } = useUserMeetings(userId)
+  const { data: userCalls } = useUserCalls(userId)
 
   // Log the meetings data when it changes
   useEffect(() => {
-    if (userMeetings) {
-      console.log('User Meetings:', userMeetings)
+    if (userCalls) {
+      console.log('User Calls:', userCalls)
     }
-  }, [userMeetings])
+  }, [userCalls])
 
   const getStatusStyles = (status: string) => {
     switch (status) {
