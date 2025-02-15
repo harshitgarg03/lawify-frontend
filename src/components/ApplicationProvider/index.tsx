@@ -4,6 +4,7 @@ import { useConversations } from '@api/conversations'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useCaseTemplates } from '@api/case'
+import { useVaultFiles } from '@api/vault'
 
 interface ApplicationProviderProps {
   children: ReactNode
@@ -15,6 +16,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useAuthSync()
   useConversations(id)
   useCaseTemplates()
+  useVaultFiles(id)
   return <>{children}</>
 }
 
