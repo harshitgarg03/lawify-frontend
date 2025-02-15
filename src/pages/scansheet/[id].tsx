@@ -6,33 +6,46 @@ import { clearSelectedDocuments } from '@redux/slices/scanSlice'
 import { useEffect, useState } from 'react'
 import ScanSheet from '@components/Analysis/ScanSheet'
 import { useVaultFiles } from '@api/vault'
+import { useConversationDocuments } from '@api/scan'
 import type { VaultFile } from '@api/vault'
 
 const ScanSheetPage = () => {
   const router = useRouter()
   const dispatch = useDispatch()
   const { id: userId } = useSelector((state: RootState) => state.user)
-  const selectedDocumentIds = useSelector((state: RootState) => state.scan.selectedDocumentIds)
-  const [localSelectedDocs, setLocalSelectedDocs] = useState<string[]>([])
   const { data: vaultFiles } = useVaultFiles(userId)
-  const conversationId = router.query.id ? parseInt(router.query.id as string) : 0
+  const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
+  const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([])
+  const [selectedFiles, setSelectedFiles] = useState<VaultFile[]>([])
+
+  const reduxDocIds = useSelector((state: RootState) => state.scan.selectedDocumentIds)
+  const { data: conversationDocuments } = useConversationDocuments(scanSheetId)
 
   useEffect(() => {
-    if (conversationId === 0) {
-      setLocalSelectedDocs(selectedDocumentIds)
+    if (reduxDocIds) {
+      setSelectedDocumentIds(reduxDocIds)
       dispatch(clearSelectedDocuments())
     }
   }, [])
 
-  const getSelectedFiles = (): VaultFile[] => {
-    if (!vaultFiles) return []
-    return vaultFiles.filter((file) => localSelectedDocs.includes(file.id.toString()))
-  }
+  useEffect(() => {
+    if (conversationDocuments) {
+      setSelectedDocumentIds(conversationDocuments.map((id) => id.toString()))
+    }
+  }, [conversationDocuments])
+
+  useEffect(() => {
+    console.log('document ids', selectedDocumentIds)
+    const selectedFiles = vaultFiles?.filter((file) =>
+      selectedDocumentIds.includes(file.id.toString())
+    )
+    setSelectedFiles(selectedFiles || [])
+  }, [vaultFiles, selectedDocumentIds])
 
   return (
     <Layout>
       <div className="p-8 h-full">
-        <ScanSheet selectedFiles={getSelectedFiles()} onBack={() => router.push('/scan')} />
+        <ScanSheet selectedFiles={selectedFiles} onBack={() => router.push('/scan')} />
       </div>
     </Layout>
   )

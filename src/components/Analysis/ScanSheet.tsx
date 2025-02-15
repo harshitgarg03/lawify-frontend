@@ -26,16 +26,16 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const [scansheetId, setScansheetId] = useState(0)
   const [isProcessing, setIsProcessing] = useState(false)
   const router = useRouter()
-  const conversationId = router.query.id ? parseInt(router.query.id as string) : 0
-  const { data: scanSheetDetails } = useScanSheetDetails(conversationId)
+  const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
+  const { data: scanSheetDetails } = useScanSheetDetails(scanSheetId)
 
   useEffect(() => {
     if (scanSheetDetails && Array.isArray(scanSheetDetails)) {
       const processedQuestions = processScanSheetResponses(scanSheetDetails)
       setQuestions(processedQuestions)
-      setScansheetId(conversationId)
+      setScansheetId(scanSheetId)
     }
-  }, [scanSheetDetails])
+  }, [scanSheetDetails, scanSheetId])
 
   const handleAddQuestion = async () => {
     if (newQuestion.trim()) {

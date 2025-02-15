@@ -203,3 +203,35 @@ export const useScanSheetDetails = (conversationId: number) => {
 
   return query
 }
+
+interface ConversationDocuments {
+  document_ids: number[]
+}
+
+export const getConversationDocuments = async (conversationId: number): Promise<number[]> => {
+  try {
+    if (conversationId === 0) return []
+    const response = await axios.get<ConversationDocuments>(
+      `${API_BASE_URL}/vault/conversation/${conversationId}/documents`,
+      {
+        headers: {
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data.document_ids
+  } catch (error) {
+    console.error('Error fetching conversation documents:', error)
+    return []
+  }
+}
+
+export const useConversationDocuments = (conversationId: number) => {
+  const query = useQuery({
+    queryKey: ['conversation-documents', conversationId],
+    queryFn: () => getConversationDocuments(conversationId),
+    enabled: conversationId > 0 // Only fetch if we have a valid conversation ID
+  })
+
+  return query
+}
