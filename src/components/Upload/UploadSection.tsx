@@ -1,5 +1,6 @@
 import { FaCloudArrowUp, FaFile, FaXmark } from 'react-icons/fa6'
 import { useState } from 'react'
+import OutlineButton from '@components/Button/OutlineButton'
 
 interface UploadSectionProps {
   title?: string
@@ -105,42 +106,47 @@ const UploadSection = ({
   }
 
   return (
-    <div>
-      <h2 className="text-2xl font-semibold mb-1">{title}</h2>
-      <div className="text-text_color-secondary mb-8">{subtitle}</div>
+    <div className="flex flex-col h-full">
+      <div className="flex-none">
+        <h2 className="text-2xl font-semibold mb-1">{title}</h2>
+        <div className="text-text_color-secondary mb-8">{subtitle}</div>
 
-      {/* Drop Zone */}
-      <div
-        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-          isDragging
-            ? 'border-blue-600 bg-blue-50'
-            : 'border-border_color-primary hover:border-blue-600'
-        }`}
-        onDragEnter={handleDragEnter}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <div className="mb-4">
-          <FaCloudArrowUp
-            className={`mx-auto h-12 w-12 ${isDragging ? 'text-blue-600' : 'text-gray-400'}`}
-          />
+        {/* Drop Zone */}
+        <div
+          className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+            isDragging
+              ? 'border-blue-600 bg-blue-50'
+              : 'border-border_color-primary hover:border-blue-600'
+          }`}
+          onDragEnter={handleDragEnter}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <div className="mb-4">
+            <FaCloudArrowUp
+              className={`mx-auto h-12 w-12 ${isDragging ? 'text-blue-600' : 'text-gray-400'}`}
+            />
+          </div>
+          <p className="text-sm text-gray-600 mb-2">
+            {isDragging ? 'Drop your files here' : 'Drag and drop your files here'}
+          </p>
+          <p className="text-xs text-gray-500">or</p>
+          <label className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors inline-block cursor-pointer">
+            Browse Files
+            <input type="file" className="hidden" onChange={handleFileSelect} multiple />
+          </label>
         </div>
-        <p className="text-sm text-gray-600 mb-2">
-          {isDragging ? 'Drop your files here' : 'Drag and drop your files here'}
-        </p>
-        <p className="text-xs text-gray-500">or</p>
-        <label className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors inline-block cursor-pointer">
-          Browse Files
-          <input type="file" className="hidden" onChange={handleFileSelect} multiple />
-        </label>
       </div>
 
       {/* File Preview Section */}
       {selectedFiles.length > 0 && (
-        <div className="mt-8">
-          <h3 className="text-lg font-semibold mb-4">Selected Files</h3>
-          <div className="space-y-4">
+        <div className="mt-8 flex flex-col flex-1 min-h-0">
+          <h3 className="text-lg font-semibold mb-4 flex-none">Selected Files</h3>
+          <div
+            className="space-y-4 overflow-y-auto flex-1 min-h-0 pr-2 scrollbar-hide"
+            style={{ maxHeight: '300px' }}
+          >
             {selectedFiles.map((fileData, index) => (
               <div
                 key={index}
@@ -196,12 +202,14 @@ const UploadSection = ({
             ))}
           </div>
 
-          <button
-            onClick={handleUpload}
-            className="mt-6 w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          >
-            Upload {selectedFiles.length} {selectedFiles.length === 1 ? 'File' : 'Files'}
-          </button>
+          <div className="mt-6 flex w-full justify-center">
+            <OutlineButton
+              text={`Upload ${selectedFiles.length} ${
+                selectedFiles.length === 1 ? 'File' : 'Files'
+              }`}
+              onClick={handleUpload}
+            />
+          </div>
         </div>
       )}
     </div>
