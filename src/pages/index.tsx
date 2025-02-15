@@ -16,10 +16,10 @@ const LandingPage = () => {
     <Layout>
       <div className="flex flex-col items-center overflow-y-auto scrollbar-hide max-h-[calc(100vh-100px)]">
         {/* The Introduction Box  */}
-        <div className="bg-bg_color-sidebar mx-8 mt-12 rounded-2xl">
-          <div className="flex h-full">
+        <div className="bg-bg_color-sidebar rounded-2xl max-w-5xl w-full mx-8 mt-12">
+          <div className="grid grid-cols-12 h-full">
             {/* Text Column */}
-            <div className="w-[70%] px-16 py-12">
+            <div className="col-span-8 px-16 py-12">
               <div className="text-2xl font-medium">Introducing Lexi</div>
 
               {/* Description */}
@@ -33,7 +33,7 @@ const LandingPage = () => {
             </div>
 
             {/* Image Column */}
-            <div className="w-[30%] p-4 flex justify-center items-center">
+            <div className="col-span-4 p-4 flex justify-center items-center">
               <Image src={logo} alt="logo" className="w-[40%] 2xl:w-[30%] h-auto" />
             </div>
           </div>
@@ -41,7 +41,7 @@ const LandingPage = () => {
         {/* End of the Introduction Box  */}
 
         {/* Feature Boxes */}
-        <div className="grid grid-cols-2 max-w-[70%] gap-8 mx-8 mt-8">
+        <div className="grid grid-cols-2 w-full max-w-5xl gap-8 mx-8 mt-8">
           {NAVIGATION_ITEMS_WiTHOUT_HOME.map(({ icon: Icon, label, onClick, description }) => (
             <div
               key={label}

@@ -139,7 +139,7 @@ const RecordingPage = () => {
   return (
     <Layout>
       {isUploading && <LoadingOverlay text="Uploading your recording..." isTransparent={true} />}
-      <div className="relative flex flex-col items-center justify-between min-h-screen pb-32">
+      <div className="relative flex flex-col items-center justify-between min-h-screen ">
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-10 w-32 h-32 bg-blue-100 rounded-full opacity-20" />

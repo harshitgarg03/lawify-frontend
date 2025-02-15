@@ -32,14 +32,14 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
   return (
     <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page">
       <Meta
-        title={title || META_DEFAULT_PROPS.title}
-        description={description || META_DEFAULT_PROPS.description}
-        favicon={favicon || META_DEFAULT_PROPS.favicon}
+        title={title ?? META_DEFAULT_PROPS.title}
+        description={description ?? META_DEFAULT_PROPS.description}
+        favicon={favicon ?? META_DEFAULT_PROPS.favicon}
       />
 
       {/* Show sidebar only when it is open */}
       {isSidebarOpen && (
-        <div className="w-3/5 md:w-2/6 lg:w-1/5 xl:w-1/6">
+        <div className="w-full lg:w-1/5">
           <Sidebar />
         </div>
       )}
