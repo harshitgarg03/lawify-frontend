@@ -188,20 +188,61 @@ const UploadSection = ({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-                  <div className="flex flex-wrap gap-2">
-                    {AVAILABLE_TAGS.map((tag) => (
-                      <button
-                        key={tag}
-                        onClick={() => handleTagToggle(index, tag)}
-                        className={`px-3 py-1 rounded-full text-sm ${
-                          fileData.tags.includes(tag)
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    ))}
+                  <div className="flex flex-col gap-3">
+                    {/* Predefined Tags */}
+                    <div className="flex flex-wrap gap-2">
+                      {AVAILABLE_TAGS.map((tag) => (
+                        <button
+                          key={tag}
+                          onClick={() => handleTagToggle(index, tag)}
+                          className={`px-3 py-1 rounded-full text-sm ${
+                            fileData.tags.includes(tag)
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                          }`}
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Custom Tags Input */}
+                    <div className="flex flex-col gap-2">
+                      {/* Custom Tags Display */}
+                      <div className="flex flex-wrap gap-2">
+                        {fileData.tags
+                          .filter((tag) => !AVAILABLE_TAGS.includes(tag))
+                          .map((tag) => (
+                            <span
+                              key={tag}
+                              className="px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800 flex items-center gap-1"
+                            >
+                              {tag}
+                              <button
+                                onClick={() => handleTagToggle(index, tag)}
+                                className="hover:text-red-600 focus:outline-none"
+                              >
+                                <FaXmark className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Add custom tags"
+                        className="w-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onKeyDown={(e) => {
+                          if (e.key === ' ' && e.currentTarget.value.trim()) {
+                            e.preventDefault()
+                            const newTag = e.currentTarget.value.trim().toLowerCase()
+                            if (!fileData.tags.includes(newTag)) {
+                              handleTagToggle(index, newTag)
+                            }
+                            e.currentTarget.value = ''
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
