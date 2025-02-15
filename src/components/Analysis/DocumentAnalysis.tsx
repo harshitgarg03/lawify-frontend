@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FaPlus, FaXmark } from 'react-icons/fa6'
+import { FaXmark } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
 import type { VaultFile } from '@api/vault'
@@ -90,17 +90,6 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
                   </div>
                 </th>
               ))}
-              {/* Empty column for adding questions */}
-              <th className="w-[100px] border-l border-border_color-primary">
-                <div className="flex justify-center">
-                  <IconButton
-                    icon={<FaPlus />}
-                    onClick={() => document.querySelector('input')?.focus()}
-                    size={4}
-                    overrideStyle="text-gray-400 hover:text-gray-600"
-                  />
-                </div>
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -128,7 +117,6 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
                     <div className="animate-pulse bg-gray-100 h-4 rounded w-3/4"></div>
                   </td>
                 ))}
-                <td className="border-l border-border_color-primary"></td>
               </tr>
             ))}
           </tbody>
