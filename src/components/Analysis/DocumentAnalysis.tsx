@@ -3,6 +3,11 @@ import { FaXmark } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
 import type { VaultFile } from '@api/vault'
+import { processDocuments } from '@api/scan'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
+import { createErrorToast } from '@helpers/toast'
+import { useToast } from '@apideck/components'
 
 interface DocumentAnalysisProps {
   selectedFiles: VaultFile[]
@@ -12,16 +17,53 @@ interface DocumentAnalysisProps {
 interface Question {
   id: string
   text: string
+  answers?: {
+    id: number
+    answer: string
+  }[]
 }
 
 const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { addToast } = useToast()
   const [questions, setQuestions] = useState<Question[]>([])
   const [newQuestion, setNewQuestion] = useState('')
+  const [conversationId, setConversationId] = useState(0)
+  const [isProcessing, setIsProcessing] = useState(false)
 
-  const handleAddQuestion = () => {
+  const handleAddQuestion = async () => {
     if (newQuestion.trim()) {
-      setQuestions([...questions, { id: Date.now().toString(), text: newQuestion.trim() }])
-      setNewQuestion('')
+      setIsProcessing(true)
+      const questionId = Date.now().toString()
+
+      try {
+        const response = await processDocuments({
+          conversation_id: conversationId,
+          document_ids: selectedFiles.map((file) => file.id),
+          question: newQuestion.trim(),
+          sender_id: userId.toString()
+        })
+
+        // Update conversation ID if this is the first question
+        if (conversationId === 0) {
+          setConversationId(response.conversation_id)
+        }
+
+        setQuestions([
+          ...questions,
+          {
+            id: questionId,
+            text: newQuestion.trim(),
+            answers: response.responses
+          }
+        ])
+        setNewQuestion('')
+      } catch (error) {
+        createErrorToast(addToast, 'Failed to process question. Please try again.')
+        console.error('Error processing question:', error)
+      } finally {
+        setIsProcessing(false)
+      }
     }
   }
 
@@ -52,17 +94,17 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
             placeholder="Type your question here..."
             className="w-full px-4 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && newQuestion.trim()) {
+              if (e.key === 'Enter' && newQuestion.trim() && !isProcessing) {
                 handleAddQuestion()
               }
             }}
           />
         </div>
         <Button
-          text="Add Question"
+          text={isProcessing ? 'Processing...' : 'Add Question'}
           onClick={handleAddQuestion}
           bg="black"
-          disabled={!newQuestion.trim()}
+          disabled={!newQuestion.trim() || isProcessing}
         />
       </div>
 
@@ -114,7 +156,14 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
                 </td>
                 {questions.map((question) => (
                   <td key={question.id} className="py-4 px-6 border-l border-border_color-primary">
-                    <div className="animate-pulse bg-gray-100 h-4 rounded w-3/4"></div>
+                    {question.answers ? (
+                      <div className="text-sm text-text_color-primary whitespace-pre-line">
+                        {question.answers.find((a) => a.id === file.id)?.answer ??
+                          'No answer available'}
+                      </div>
+                    ) : (
+                      <div className="animate-pulse bg-gray-100 h-4 rounded w-3/4"></div>
+                    )}
                   </td>
                 ))}
               </tr>
