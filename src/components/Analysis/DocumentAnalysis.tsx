@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
+import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 
 interface DocumentAnalysisProps {
   selectedFiles: VaultFile[]
@@ -157,9 +158,13 @@ const DocumentAnalysis = ({ selectedFiles, onBack }: DocumentAnalysisProps) => {
                 {questions.map((question) => (
                   <td key={question.id} className="py-4 px-6 border-l border-border_color-primary">
                     {question.answers ? (
-                      <div className="text-sm text-text_color-primary whitespace-pre-line">
-                        {question.answers.find((a) => a.id === file.id)?.answer ??
-                          'No answer available'}
+                      <div className="text-sm text-text_color-primary">
+                        <MarkdownRenderer
+                          markdownContent={
+                            question.answers.find((a) => a.id === file.id)?.answer ??
+                            'No answer available'
+                          }
+                        />
                       </div>
                     ) : (
                       <div className="animate-pulse bg-gray-100 h-4 rounded w-3/4"></div>
