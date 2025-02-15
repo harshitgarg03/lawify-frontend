@@ -119,7 +119,7 @@ const UploadSection = ({
     setIsUploading(true)
     const uploadPromises = selectedFiles.map(async (fileData) => {
       try {
-        const fileUrl = await uploadToVault(fileData.file, userId, fileData.tags)
+        const fileUrl = await uploadToVault(fileData.file, userId, fileData.tags, fileData.name)
         if (!fileUrl) {
           throw new Error(`Failed to upload ${fileData.name}`)
         }

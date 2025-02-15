@@ -39,11 +39,20 @@ interface VaultUploadResponse {
 export const uploadToVault = async (
   file: File,
   userId: number,
-  tags?: string[]
+  tags?: string[],
+  customFileName?: string
 ): Promise<string> => {
   try {
     const formData = new FormData()
-    formData.append('file', file)
+
+    // If customFileName is provided, create a new File object with the custom name
+    if (customFileName) {
+      const newFile = new File([file], customFileName, { type: file.type })
+      formData.append('file', newFile)
+    } else {
+      formData.append('file', file)
+    }
+
     formData.append('userid', userId.toString())
     // Add tags if provided
     if (tags && tags.length > 0) {
