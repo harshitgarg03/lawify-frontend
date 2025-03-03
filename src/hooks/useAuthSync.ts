@@ -32,9 +32,9 @@ export const useAuthSync = () => {
         // Sync with our backend
         const response = await loginUser(
           user.id, // Using Clerk's user ID as the unique token
-          user.fullName || user.firstName || 'Anonymous',
-          primaryEmail || 'anonymous@example.com',
-          token // Pass the token to the loginUser function
+          user.fullName ?? user.firstName ?? 'Anonymous',
+          primaryEmail ?? 'anonymous@example.com',
+          token ?? undefined // Pass the token to the loginUser function
         )
 
         dispatch(setUser(response))

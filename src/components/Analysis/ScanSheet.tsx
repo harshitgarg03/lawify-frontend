@@ -19,7 +19,7 @@ interface ScanSheetProps {
 }
 
 const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
-  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
   const { addToast } = useToast()
   const [questions, setQuestions] = useState<Question[]>([])
   const [newQuestion, setNewQuestion] = useState('')
@@ -27,8 +27,8 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const [isProcessing, setIsProcessing] = useState(false)
   const router = useRouter()
   const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
-  const { data: scanSheetDetails } = useScanSheetDetails(scanSheetId)
-  const { refetch: refetchScanSheets } = useScanSheets(userId)
+  const { data: scanSheetDetails } = useScanSheetDetails(scanSheetId, accessToken || undefined)
+  const { refetch: refetchScanSheets } = useScanSheets(userId, accessToken || undefined)
 
   useEffect(() => {
     if (scanSheetDetails && Array.isArray(scanSheetDetails)) {
@@ -44,12 +44,15 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
       const questionId = Date.now().toString()
 
       try {
-        const response = await processDocuments({
-          conversation_id: scansheetId,
-          document_ids: selectedFiles.map((file) => file.id),
-          question: newQuestion.trim(),
-          sender_id: userId.toString()
-        })
+        const response = await processDocuments(
+          {
+            conversation_id: scansheetId,
+            document_ids: selectedFiles.map((file) => file.id),
+            question: newQuestion.trim(),
+            sender_id: userId.toString()
+          },
+          accessToken || undefined
+        )
 
         if (scansheetId === 0) {
           setScansheetId(response.conversation_id)

@@ -34,9 +34,10 @@ export const getConversations = async (
 
 export const useConversations = (sender_id: number, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['conversations', sender_id],
+    queryKey: ['conversations', sender_id, accessToken],
     queryFn: () => getConversations(sender_id, accessToken),
-    select: (data) => categorizeConversations(data)
+    select: (data) => categorizeConversations(data),
+    enabled: sender_id > 0 && !!accessToken // Only fetch if we have a valid sender ID and access token
   })
 
   return query

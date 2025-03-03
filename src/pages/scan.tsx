@@ -13,8 +13,8 @@ import { setSelectedDocuments } from '@redux/slices/scanSlice'
 const ScanPage = () => {
   const router = useRouter()
   const dispatch = useDispatch()
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: vaultFiles, isLoading } = useVaultFiles(userId)
+  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
+  const { data: vaultFiles, isLoading } = useVaultFiles(userId, accessToken || undefined)
   const [selectedDocuments, setLocalSelectedDocuments] = useState<Set<string>>(new Set())
 
   const handleViewFile = (fileUrl: string) => {

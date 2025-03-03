@@ -58,8 +58,9 @@ export const listScanSheets = async (
 
 export const useScanSheets = (senderId: number, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['scan-sheets', senderId],
-    queryFn: () => listScanSheets(senderId, accessToken)
+    queryKey: ['scan-sheets', senderId, accessToken],
+    queryFn: () => listScanSheets(senderId, accessToken),
+    enabled: senderId > 0 && !!accessToken // Only fetch if we have a valid sender ID and access token
   })
 
   return query
@@ -223,9 +224,9 @@ export const getScanSheetDetails = async (
 
 export const useScanSheetDetails = (conversationId: number, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['scan-sheet-details', conversationId],
+    queryKey: ['scan-sheet-details', conversationId, accessToken],
     queryFn: () => getScanSheetDetails(conversationId, accessToken),
-    enabled: conversationId > 0 // Only fetch if we have a valid conversation ID
+    enabled: conversationId > 0 && !!accessToken // Only fetch if we have a valid conversation ID and access token
   })
 
   return query
@@ -264,9 +265,9 @@ export const getConversationDocuments = async (
 
 export const useConversationDocuments = (conversationId: number, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['conversation-documents', conversationId],
+    queryKey: ['conversation-documents', conversationId, accessToken],
     queryFn: () => getConversationDocuments(conversationId, accessToken),
-    enabled: conversationId > 0 // Only fetch if we have a valid conversation ID
+    enabled: conversationId > 0 && !!accessToken // Only fetch if we have a valid conversation ID and access token
   })
 
   return query

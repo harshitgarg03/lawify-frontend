@@ -85,9 +85,9 @@ export const listUserCalls = async (userId: number, accessToken?: string): Promi
 
 export const useUserCalls = (userId: number, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['user-calls', userId],
+    queryKey: ['user-calls', userId, accessToken],
     queryFn: () => listUserCalls(userId, accessToken),
-    enabled: userId > 0 // Only fetch if we have a valid user ID
+    enabled: userId > 0 && !!accessToken // Only fetch if we have a valid user ID and access token
   })
 
   return query
@@ -126,9 +126,9 @@ export const getCallDetails = async (
 
 export const useCallDetails = (callId: string, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['call-details', callId],
+    queryKey: ['call-details', callId, accessToken],
     queryFn: () => getCallDetails(callId, accessToken),
-    enabled: callId !== '' // Only fetch if we have a valid call ID
+    enabled: callId !== '' && !!accessToken // Only fetch if we have a valid call ID and access token
   })
 
   return query

@@ -42,8 +42,9 @@ export const listVaultFiles = async (
 
 export const useVaultFiles = (userId: number, accessToken?: string) => {
   const query = useQuery({
-    queryKey: ['vault-files', userId],
-    queryFn: () => listVaultFiles(userId, accessToken)
+    queryKey: ['vault-files', userId, accessToken],
+    queryFn: () => listVaultFiles(userId, accessToken),
+    enabled: userId > 0 && !!accessToken // Only fetch if we have a valid user ID and access token
   })
 
   return query

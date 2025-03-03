@@ -21,8 +21,8 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
   const [messages, setMessages] = useState<SimpleMessage[]>([])
   const [conversationId, setConversationId] = useState<NumericConversationId>(0)
   const [isLoadingAnswer, setIsLoadingAnswer] = useState(false)
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { refetch: refetchConversations } = useConversations(userId)
+  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
+  const { refetch: refetchConversations } = useConversations(userId, accessToken || undefined)
   const { selectedCase } = useChatTools()
 
   const clearMessages = () => {
@@ -31,10 +31,10 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
   }
 
   const getConversationHistory = useCallback(async () => {
-    if (!conversationId) return
-    const history = await getConversationHistoryApi(conversationId)
+    if (!conversationId || !accessToken) return
+    const history = await getConversationHistoryApi(conversationId, accessToken)
     setMessages(history)
-  }, [conversationId])
+  }, [conversationId, accessToken])
 
   const addMessage = async (userMessage: string) => {
     if (!userMessage.trim()) {
@@ -50,6 +50,10 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
   }
 
   const handleNewUserMessage = async (userMessage: string) => {
+    if (!accessToken) {
+      console.error('No access token available')
+      return
+    }
     // if conversationId is 'new', pass null
     // else parse int
     setIsLoadingAnswer(true)
@@ -57,7 +61,8 @@ export function MessagesProvider({ children }: MessagesProviderProps): JSX.Eleme
       userId,
       conversationId,
       content: userMessage,
-      caseId: selectedCase?.id
+      caseId: selectedCase?.id,
+      accessToken
     })
 
     if (response.conversation_id && response.conversation_id !== conversationId) {

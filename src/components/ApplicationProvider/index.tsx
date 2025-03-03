@@ -13,14 +13,14 @@ interface ApplicationProviderProps {
 }
 
 const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
-  const { id } = useSelector((state: RootState) => state.user)
+  const { id, accessToken } = useSelector((state: RootState) => state.user)
 
   useAuthSync()
-  useConversations(id)
+  useConversations(id, accessToken || undefined)
   useCaseTemplates()
-  useVaultFiles(id)
-  useScanSheets(id)
-  useUserCalls(id)
+  useVaultFiles(id, accessToken || undefined)
+  useScanSheets(id, accessToken || undefined)
+  useUserCalls(id, accessToken || undefined)
   return <>{children}</>
 }
 
