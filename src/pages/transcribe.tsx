@@ -1,3 +1,4 @@
+import React from 'react'
 import Layout from '@components/Layout/Layout'
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
@@ -11,8 +12,8 @@ import EmptyLoader from '@components/Loader/EmptyLoader'
 const TranscriptionPage = () => {
   const router = useRouter()
   const { addToast } = useToast()
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: userCalls, isLoading } = useUserCalls(userId)
+  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
+  const { data: userCalls, isLoading } = useUserCalls(userId, accessToken || undefined)
 
   const handleStartRecording = async () => {
     try {

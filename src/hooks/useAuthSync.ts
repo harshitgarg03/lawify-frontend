@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { useAuth, useUser } from '@clerk/nextjs'
 import { loginUser } from '@api/user'
-import { setUser, clearUser } from '@redux/slices/userSlice'
+import { setUser, clearUser, setAccessToken } from '@redux/slices/userSlice'
 import { useDispatch } from 'react-redux'
 
 export const useAuthSync = () => {
-  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
+  const { isLoaded: isAuthLoaded, isSignedIn, getToken } = useAuth()
   const { user } = useUser()
   const dispatch = useDispatch()
 
@@ -23,11 +23,18 @@ export const useAuthSync = () => {
         // Get user details from Clerk
         const primaryEmail = user.primaryEmailAddress?.emailAddress
 
+        // Get the access token from Clerk
+        const token = await getToken()
+        if (token) {
+          dispatch(setAccessToken(token))
+        }
+
         // Sync with our backend
         const response = await loginUser(
           user.id, // Using Clerk's user ID as the unique token
           user.fullName || user.firstName || 'Anonymous',
-          primaryEmail || 'anonymous@example.com'
+          primaryEmail || 'anonymous@example.com',
+          token // Pass the token to the loginUser function
         )
 
         dispatch(setUser(response))
@@ -37,7 +44,7 @@ export const useAuthSync = () => {
     }
 
     syncUser()
-  }, [isAuthLoaded, isSignedIn, user])
+  }, [isAuthLoaded, isSignedIn, user, getToken, dispatch])
 
   return {
     isAuthLoaded,

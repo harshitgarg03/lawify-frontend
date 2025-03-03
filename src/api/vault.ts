@@ -11,16 +11,27 @@ export interface VaultFile {
   tags: string[]
 }
 
-export const listVaultFiles = async (userId: number): Promise<VaultFile[]> => {
+export const listVaultFiles = async (
+  userId: number,
+  accessToken?: string
+): Promise<VaultFile[]> => {
   try {
     if (!userId) return []
+
+    const headers: Record<string, string> = {
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
     const response = await axios.get<VaultFile[]>(`${API_BASE_URL}/vault/list`, {
       params: {
         userid: userId
       },
-      headers: {
-        accept: 'application/json'
-      }
+      headers
     })
     return response.data
   } catch (error) {
@@ -29,10 +40,10 @@ export const listVaultFiles = async (userId: number): Promise<VaultFile[]> => {
   }
 }
 
-export const useVaultFiles = (userId: number) => {
+export const useVaultFiles = (userId: number, accessToken?: string) => {
   const query = useQuery({
     queryKey: ['vault-files', userId],
-    queryFn: () => listVaultFiles(userId)
+    queryFn: () => listVaultFiles(userId, accessToken)
   })
 
   return query

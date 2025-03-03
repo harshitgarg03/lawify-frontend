@@ -17,7 +17,12 @@ interface AddBaseMessageResponse {
   conversation_name: string
 }
 
-export const addBaseMessage = async (userId: number, conversationId: number, content: string) => {
+export const addBaseMessage = async (
+  userId: number,
+  conversationId: number,
+  content: string,
+  accessToken?: string
+) => {
   try {
     const request: AddBaseMessageRequest = {
       sender_id: userId,
@@ -26,7 +31,17 @@ export const addBaseMessage = async (userId: number, conversationId: number, con
       model_id: GPT_4O_MODEL
     }
 
-    const response = await axios.post(`${API_BASE_URL}/llm/get-response`, request)
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
+    const response = await axios.post(`${API_BASE_URL}/llm/get-response`, request, { headers })
     return response.data as AddBaseMessageResponse
   } catch (error) {
     console.error('Error adding message:', error)
@@ -50,7 +65,8 @@ export const addCaseMessage = async (
   userId: number,
   conversationId: number,
   content: string,
-  caseId: number
+  caseId: number,
+  accessToken?: string
 ) => {
   try {
     if (!caseId) return { llm_response: '', conversation_id: conversationId, conversation_name: '' }
@@ -63,7 +79,17 @@ export const addCaseMessage = async (
       case_id: caseId
     }
 
-    const response = await axios.post(`${API_BASE_URL}/llm/case/get-response`, request)
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
+    const response = await axios.post(`${API_BASE_URL}/llm/case/get-response`, request, { headers })
     return response.data as AddCaseMessageResponse
   } catch (error) {
     console.error('Error adding message:', error)
@@ -80,16 +106,18 @@ interface AddMessageParams {
   conversationId: number
   content: string
   caseId?: number | null
+  accessToken?: string
 }
 
 export const addMessage = async ({
   userId,
   conversationId,
   content,
-  caseId
+  caseId,
+  accessToken
 }: AddMessageParams): Promise<AddBaseMessageResponse | AddCaseMessageResponse> => {
   if (!caseId) {
-    return await addBaseMessage(userId, conversationId, content)
+    return await addBaseMessage(userId, conversationId, content, accessToken)
   }
-  return await addCaseMessage(userId, conversationId, content, caseId)
+  return await addCaseMessage(userId, conversationId, content, caseId, accessToken)
 }

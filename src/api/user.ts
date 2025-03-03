@@ -14,7 +14,12 @@ interface UserLoginResponse extends UserLoginRequest {
 }
 
 /* eslint-disable */
-export const loginUser = async (uniqueToken: string, name: string, email: string) => {
+export const loginUser = async (
+  uniqueToken: string,
+  name: string,
+  email: string,
+  accessToken?: string
+) => {
   try {
     const request: UserLoginRequest = {
       unique_token: uniqueToken,
@@ -22,7 +27,19 @@ export const loginUser = async (uniqueToken: string, name: string, email: string
       email: email
     }
 
-    const response = await axios.post<UserLoginResponse>(`${API_BASE_URL}/users/login`, request)
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
+    const response = await axios.post<UserLoginResponse>(`${API_BASE_URL}/users/login`, request, {
+      headers
+    })
     return response.data
   } catch (error) {
     console.error('Login error:', error)

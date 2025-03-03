@@ -4,7 +4,8 @@ const initialState = {
   name: '',
   email: '',
   uniqueToken: '',
-  id: 0
+  id: 0,
+  accessToken: ''
 }
 
 const userSlice = createSlice({
@@ -17,15 +18,19 @@ const userSlice = createSlice({
       state.uniqueToken = action.payload.unique_token
       state.id = action.payload.id
     },
+    setAccessToken: (state, action) => {
+      state.accessToken = action.payload
+    },
     clearUser: (state) => {
       state.name = ''
       state.email = ''
       state.uniqueToken = ''
       state.id = 0
+      state.accessToken = ''
     }
   }
 })
 
-export const { setUser, clearUser } = userSlice.actions
+export const { setUser, setAccessToken, clearUser } = userSlice.actions
 
 export default userSlice.reducer

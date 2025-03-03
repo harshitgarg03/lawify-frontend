@@ -29,13 +29,23 @@ export interface CallDetails {
   azure_blob_url: string
 }
 
-export const createCall = async (params: CallRequest): Promise<CallResponse> => {
+export const createCall = async (
+  params: CallRequest,
+  accessToken?: string
+): Promise<CallResponse> => {
   try {
+    const headers: Record<string, string> = {
+      accept: 'application/json',
+      'Content-Type': 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
     const response = await axios.post<CallResponse>(`${API_BASE_URL}/meeting-notes`, params, {
-      headers: {
-        accept: 'application/json',
-        'Content-Type': 'application/json'
-      }
+      headers
     })
     return response.data
   } catch (error) {
@@ -44,18 +54,26 @@ export const createCall = async (params: CallRequest): Promise<CallResponse> => 
   }
 }
 
-export const listUserCalls = async (userId: number): Promise<UserCall[]> => {
+export const listUserCalls = async (userId: number, accessToken?: string): Promise<UserCall[]> => {
   try {
     if (!userId || parseInt(userId.toString()) === 0) return []
+
+    const headers: Record<string, string> = {
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
     const response = await axios.get<{ meetings: UserCall[] }>(
       `${API_BASE_URL}/meeting-notes/user-meetings`,
       {
         params: {
           user_id: userId.toString()
         },
-        headers: {
-          accept: 'application/json'
-        }
+        headers
       }
     )
     return response?.data?.meetings || []
@@ -65,28 +83,39 @@ export const listUserCalls = async (userId: number): Promise<UserCall[]> => {
   }
 }
 
-export const useUserCalls = (userId: number) => {
+export const useUserCalls = (userId: number, accessToken?: string) => {
   const query = useQuery({
     queryKey: ['user-calls', userId],
-    queryFn: () => listUserCalls(userId),
+    queryFn: () => listUserCalls(userId, accessToken),
     enabled: userId > 0 // Only fetch if we have a valid user ID
   })
 
   return query
 }
 
-export const getCallDetails = async (callId: string): Promise<CallDetails> => {
+export const getCallDetails = async (
+  callId: string,
+  accessToken?: string
+): Promise<CallDetails> => {
   try {
     if (!callId) {
       throw new Error('Invalid call ID')
     }
+
+    const headers: Record<string, string> = {
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
     const response = await axios.get<CallDetails>(`${API_BASE_URL}/meeting-notes/meeting-details`, {
       params: {
         meeting_id: callId.toString()
       },
-      headers: {
-        accept: 'application/json'
-      }
+      headers
     })
     return response.data
   } catch (error) {
@@ -95,10 +124,10 @@ export const getCallDetails = async (callId: string): Promise<CallDetails> => {
   }
 }
 
-export const useCallDetails = (callId: string) => {
+export const useCallDetails = (callId: string, accessToken?: string) => {
   const query = useQuery({
     queryKey: ['call-details', callId],
-    queryFn: () => getCallDetails(callId),
+    queryFn: () => getCallDetails(callId, accessToken),
     enabled: callId !== '' // Only fetch if we have a valid call ID
   })
 

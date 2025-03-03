@@ -6,11 +6,17 @@ import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FaArrowLeft } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 const CallDetailsPage = () => {
   const router = useRouter()
   const { id: callId } = router.query
-  const { data: callDetails, isLoading } = useCallDetails(callId as string)
+  const { accessToken } = useSelector((state: RootState) => state.user)
+  const { data: callDetails, isLoading } = useCallDetails(
+    callId as string,
+    accessToken || undefined
+  )
 
   const handleBack = () => {
     router.push(TRANSCRIPTION_PAGE_ROUTE)

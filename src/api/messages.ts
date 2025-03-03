@@ -5,10 +5,23 @@ import { convertBackendMessageToSimpleMessageArray } from '@helpers/messages'
 
 const API_BASE_URL = getAPIBaseURL()
 
-export const getConversationHistory = async (conversation_id: number): Promise<SimpleMessage[]> => {
+export const getConversationHistory = async (
+  conversation_id: number,
+  accessToken?: string
+): Promise<SimpleMessage[]> => {
   try {
+    const headers: Record<string, string> = {
+      accept: 'application/json'
+    }
+
+    // Add Authorization header if accessToken is provided
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
     const response = await axios.get<BackendMessage[]>(
-      `${API_BASE_URL}/messages/${conversation_id}`
+      `${API_BASE_URL}/messages/${conversation_id}`,
+      { headers }
     )
     const messages = response?.data || []
 
