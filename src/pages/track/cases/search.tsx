@@ -1,7 +1,7 @@
 import { NextPage } from 'next'
 import { useAuth } from '@clerk/nextjs'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, FormEvent } from 'react'
 import Link from 'next/link'
 import TrackLayout from '@components/Track/TrackLayout'
 import {
@@ -29,6 +29,7 @@ interface State {
 interface District {
   districtid: number
   district: string
+  org_district_id: string
   state_id: number
   isactive: boolean
 }
@@ -57,6 +58,34 @@ interface CourtEstablishment {
 interface SelectOption {
   value: number
   label: string
+}
+
+// Add a new function to fetch cases by advocate name
+const fetchCasesByAdvocateName = async (data: {
+  radAdvt: string
+  advocateName: string
+  caseStatus: string
+  caseListDate: string
+  stateCode: string
+  distCode: string
+  courtComplexCode: string
+}) => {
+  try {
+    const response = await axios.post(
+      'http://localhost:8000/district-court-track/fetch-by-advocate-name',
+      data,
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    return response.data
+  } catch (error) {
+    console.error('Error fetching cases by advocate name:', error)
+    throw error
+  }
 }
 
 const SearchCases: NextPage = () => {
@@ -96,6 +125,14 @@ const SearchCases: NextPage = () => {
   const [districtOptions, setDistrictOptions] = useState<SelectOption[]>([])
   const [courtComplexOptions, setCourtComplexOptions] = useState<SelectOption[]>([])
   const [courtEstablishmentOptions, setCourtEstablishmentOptions] = useState<SelectOption[]>([])
+
+  // Add these new state variables
+  const [advocateSearchType, setAdvocateSearchType] = useState('1') // Default to advocate (1)
+  const [advocateName, setAdvocateName] = useState('')
+  const [advocateCaseStatus, setAdvocateCaseStatus] = useState('')
+  const [advocateSearchResults, setAdvocateSearchResults] = useState([])
+  const [isAdvocateSearchLoading, setIsAdvocateSearchLoading] = useState(false)
+  const [advocateSearchError, setAdvocateSearchError] = useState<string | null>(null)
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -339,6 +376,77 @@ const SearchCases: NextPage = () => {
       ...base,
       zIndex: 50
     })
+  }
+
+  // Add a function to handle advocate search form submission
+  const handleAdvocateSearch = async (e: FormEvent) => {
+    e.preventDefault()
+
+    if (!selectedStateId || !selectedDistrictId || !selectedCourtComplexId) {
+      setAdvocateSearchError('Please select state, district and court complex')
+      return
+    }
+
+    if (!advocateName) {
+      setAdvocateSearchError('Please enter advocate name')
+      return
+    }
+
+    // Format today's date as DD-MM-YYYY
+    const today = new Date()
+    const dd = String(today.getDate()).padStart(2, '0')
+    const mm = String(today.getMonth() + 1).padStart(2, '0')
+    const yyyy = today.getFullYear()
+    const formattedDate = `${dd}-${mm}-${yyyy}`
+
+    // Find the selected state, district, and court complex
+    const selectedState = states.find((state) => state.stateid === selectedStateId)
+    const selectedDist = districts.find((dist) => dist.districtid === selectedDistrictId)
+    const selectedComplex = courtComplexes.find(
+      (complex) => complex.courtcomplexid === selectedCourtComplexId
+    )
+
+    if (!selectedState || !selectedDist || !selectedComplex) {
+      setAdvocateSearchError('Invalid selection. Please try again.')
+      return
+    }
+
+    // Log the objects to help debug
+    console.log('Selected State:', selectedState)
+    console.log('Selected District:', selectedDist)
+    console.log('Selected Court Complex:', selectedComplex)
+
+    setIsAdvocateSearchLoading(true)
+    setAdvocateSearchError(null)
+
+    try {
+      // Use safe property access and provide fallbacks
+      const stateCode = selectedState.org_state_id?.toString() || ''
+      // For the advocate API, we need to use the org_district_id
+      const distCode = selectedDist.org_district_id?.toString() || ''
+      const courtComplexCode = selectedComplex.org_courtcomplex_id?.toString() || ''
+
+      const data = {
+        radAdvt: advocateSearchType,
+        advocateName: advocateName,
+        caseStatus: advocateCaseStatus,
+        caseListDate: formattedDate,
+        stateCode: stateCode,
+        distCode: distCode,
+        courtComplexCode: courtComplexCode
+      }
+
+      console.log('Sending data to API:', data)
+
+      const results = await fetchCasesByAdvocateName(data)
+      console.log('API results:', results)
+      setAdvocateSearchResults(results)
+    } catch (error) {
+      console.error('Error during advocate search:', error)
+      setAdvocateSearchError('Failed to fetch data. Please try again.')
+    } finally {
+      setIsAdvocateSearchLoading(false)
+    }
   }
 
   return (
@@ -735,62 +843,159 @@ const SearchCases: NextPage = () => {
                 )}
 
                 {activeTab === 'advocate' && (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="col-span-3">
-                      <div className="flex items-center space-x-4">
-                        <label className="inline-flex items-center">
-                          <input
-                            type="radio"
-                            name="advocateOption"
-                            className="form-radio text-blue-600"
-                            checked
-                          />
-                          <span className="ml-2">Advocate</span>
+                  <form onSubmit={handleAdvocateSearch} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="col-span-3">
+                        <div className="flex items-center space-x-4">
+                          <label className="inline-flex items-center">
+                            <input
+                              type="radio"
+                              name="advocateOption"
+                              value="1"
+                              checked={advocateSearchType === '1'}
+                              onChange={() => setAdvocateSearchType('1')}
+                              className="form-radio text-blue-600"
+                            />
+                            <span className="ml-2">Advocate</span>
+                          </label>
+                          <label className="inline-flex items-center">
+                            <input
+                              type="radio"
+                              name="advocateOption"
+                              value="2"
+                              checked={advocateSearchType === '2'}
+                              onChange={() => setAdvocateSearchType('2')}
+                              className="form-radio text-blue-600"
+                            />
+                            <span className="ml-2">Bar Code</span>
+                          </label>
+                          <label className="inline-flex items-center">
+                            <input
+                              type="radio"
+                              name="advocateOption"
+                              value="3"
+                              checked={advocateSearchType === '3'}
+                              onChange={() => setAdvocateSearchType('3')}
+                              className="form-radio text-blue-600"
+                            />
+                            <span className="ml-2">Date Case List</span>
+                          </label>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          {advocateSearchType === '1'
+                            ? 'Advocate Name'
+                            : advocateSearchType === '2'
+                            ? 'Bar Code'
+                            : 'Advocate Name'}
                         </label>
-                        <label className="inline-flex items-center">
-                          <input
-                            type="radio"
-                            name="advocateOption"
-                            className="form-radio text-blue-600"
-                          />
-                          <span className="ml-2">Bar Code</span>
+                        <input
+                          type="text"
+                          value={advocateName}
+                          onChange={(e) => setAdvocateName(e.target.value)}
+                          className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                          placeholder={
+                            advocateSearchType === '1'
+                              ? 'Advocate Name'
+                              : advocateSearchType === '2'
+                              ? 'Bar Code'
+                              : 'Advocate Name'
+                          }
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Case Status
                         </label>
-                        <label className="inline-flex items-center">
-                          <input
-                            type="radio"
-                            name="advocateOption"
-                            className="form-radio text-blue-600"
-                          />
-                          <span className="ml-2">Date Case List</span>
-                        </label>
+                        <select
+                          className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
+                          value={advocateCaseStatus}
+                          onChange={(e) => setAdvocateCaseStatus(e.target.value)}
+                        >
+                          <option value="">Select Status</option>
+                          <option value="Pending">Pending</option>
+                          <option value="Disposed">Disposed</option>
+                          <option value="Both">Both</option>
+                        </select>
+                      </div>
+                      <div className="col-span-3">
+                        {advocateSearchError && (
+                          <div className="text-red-500 mb-4">{advocateSearchError}</div>
+                        )}
+                        <button
+                          type="submit"
+                          className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-md"
+                          disabled={isAdvocateSearchLoading}
+                        >
+                          {isAdvocateSearchLoading ? 'Searching...' : 'Submit'}
+                        </button>
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Advocate
-                      </label>
-                      <input
-                        type="text"
-                        className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                        placeholder="Advocate Name"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Case Status
-                      </label>
-                      <select className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
-                        <option value="">Select Status</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Disposed">Disposed</option>
-                      </select>
-                    </div>
-                    <div className="col-span-3">
-                      <button className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-md">
-                        Submit
-                      </button>
-                    </div>
-                  </div>
+
+                    {/* Results Section */}
+                    {advocateSearchResults.length > 0 && (
+                      <div className="mt-8">
+                        <h3 className="text-lg font-medium mb-4">Search Results</h3>
+                        <div className="overflow-x-auto">
+                          <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Case Number
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Case Type
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Filing Date
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                >
+                                  Status
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                              {advocateSearchResults.map((result: any, index: number) => (
+                                <tr key={index}>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {result.caseNumber || '-'}
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {result.caseType || '-'}
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {result.filingDate || '-'}
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {result.status || '-'}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {isAdvocateSearchLoading && (
+                      <div className="flex justify-center mt-8">
+                        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
+                      </div>
+                    )}
+                  </form>
                 )}
 
                 {activeTab === 'fir' && (
