@@ -1,4 +1,12 @@
-import { FiFolder, FiHome, FiMessageSquare, FiPenTool, FiSearch, FiTool } from 'react-icons/fi'
+import {
+  FiFolder,
+  FiHome,
+  FiMessageSquare,
+  FiPenTool,
+  FiSearch,
+  FiTool,
+  FiActivity
+} from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { NextRouter } from 'next/router'
 
@@ -8,6 +16,7 @@ export const NEW_CHAT_PAGE_ROUTE = '/chat/new'
 export const TRANSCRIPTION_PAGE_ROUTE = '/transcribe'
 export const RECORDING_PAGE_ROUTE = '/recording'
 export const CALL_DETAILS_PAGE_ROUTE = (id: string | number) => `/calls/${id}`
+export const TRACK_PAGE_ROUTE = '/track'
 
 // Tools
 export const CRAFT_TOOL = 'craft'
@@ -34,6 +43,9 @@ export const navigationFunctions = {
   },
   handleScanClick: (router: NextRouter) => () => {
     router.push(SCAN_PAGE_ROUTE)
+  },
+  handleTrackClick: (router: NextRouter) => () => {
+    router.push(TRACK_PAGE_ROUTE)
   }
 }
 
@@ -62,7 +74,6 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     onClick: navigationFunctions.handleCraftClick,
     description: 'Craft clauses, contracts and cases instantly with AI-powered assistance.'
   },
-
   {
     icon: FiFolder,
     label: 'Vault',
@@ -76,6 +87,13 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     route: SCAN_PAGE_ROUTE,
     onClick: navigationFunctions.handleScanClick,
     description: 'Analyze multiple legal documents at once with AI-powered document scanning.'
+  },
+  {
+    icon: FiActivity,
+    label: 'Track',
+    route: TRACK_PAGE_ROUTE,
+    onClick: navigationFunctions.handleTrackClick,
+    description: 'Track your legal cases, deadlines, and progress in one centralized dashboard.'
   },
   {
     icon: FiMessageSquare,
