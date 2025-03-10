@@ -1,7 +1,7 @@
 import { NextPage } from 'next'
 import { useAuth, useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/router'
-import { useEffect, useState, FormEvent } from 'react'
+import { useEffect, useState, FormEvent, useCallback } from 'react'
 import Link from 'next/link'
 import TrackLayout from '@components/Track/TrackLayout'
 import {
@@ -61,6 +61,9 @@ interface SelectOption {
   label: string
 }
 
+// At the top of the file, add a constant for the API base URL with a fallback
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+
 // Add a new function to fetch cases by advocate name
 const fetchCasesByAdvocateName = async (data: {
   radAdvt: string
@@ -72,8 +75,11 @@ const fetchCasesByAdvocateName = async (data: {
   courtComplexCode: string
 }) => {
   try {
+    const apiUrl = API_BASE_URL;
+    console.log('API URL for advocate search:', `${apiUrl}/district-court-track/fetch-by-advocate-name`);
+    
     const response = await axios.post(
-      'http://localhost:8000/district-court-track/fetch-by-advocate-name',
+      `${apiUrl}/district-court-track/fetch-by-advocate-name`,
       data,
       {
         headers: {
@@ -85,6 +91,14 @@ const fetchCasesByAdvocateName = async (data: {
     return response.data
   } catch (error) {
     console.error('Error fetching cases by advocate name:', error)
+    // More detailed error logging
+    if (axios.isAxiosError(error)) {
+      console.error('Advocate search error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
     throw error
   }
 }
@@ -122,6 +136,19 @@ const SearchCases: NextPage = () => {
   const { isSignedIn, isLoaded } = useAuth()
   const { user } = useUser()
   const router = useRouter()
+  
+  // Log environment variables for debugging
+  useEffect(() => {
+    console.log('Environment variables check:');
+    console.log('NEXT_PUBLIC_API_BASE_URL:', process.env.NEXT_PUBLIC_API_BASE_URL || 'Not set');
+    console.log('Using API_BASE_URL:', API_BASE_URL);
+    
+    // If API base URL is not set, provide guidance
+    if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
+      console.warn('NEXT_PUBLIC_API_BASE_URL is not set. Using fallback URL for development:', API_BASE_URL);
+    }
+  }, []);
+
   const [showCourtTypeModal, setShowCourtTypeModal] = useState(true)
   const [selectedCourtType, setSelectedCourtType] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('cnr')
@@ -190,6 +217,12 @@ const SearchCases: NextPage = () => {
 
   // Track whether page is being changed intentionally
   const [isPageChanging, setIsPageChanging] = useState(false)
+  
+  // Wrap safeSetCurrentPage in useCallback to make it stable for dependencies
+  const safeSetCurrentPage = useCallback((page: number) => {
+    lastSetPageRef.current = page
+    setCurrentPage(page)
+  }, [])
 
   // Initialize current page and track changes
   useEffect(() => {
@@ -200,54 +233,79 @@ const SearchCases: NextPage = () => {
     }
   }, [currentPage])
 
-  // Helper function to safely set the page without triggering unwanted effects
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const safeSetCurrentPage = (page: number) => {
-    lastSetPageRef.current = page
-    setCurrentPage(page)
+  // Get pagination from URL query params
+  const getPageFromUrl = (): number => {
+    const pageParam = router.query.page
+    return pageParam && !isNaN(Number(pageParam)) ? Number(pageParam) : 1
   }
 
-  // Modified page handling to prevent automatic resets
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // A unified method to change pages that handles all the state updates
+  const changePage = (newPage: number) => {
+    if (newPage < 1) newPage = 1
+    if (newPage > totalPages) newPage = totalPages;
+
+    // Set the flag to prevent unwanted side effects
+    setIsPageChanging(true);
+    
+    // Using safeSetCurrentPage to update both the state and ref
+    safeSetCurrentPage(newPage);
+    
+    // Update URL with the new page
+    router.push(
+      {
+        pathname: router.pathname,
+        query: {
+          ...router.query,
+          page: newPage
+        }
+      },
+      undefined,
+      { shallow: true }
+    ).then(() => {
+      // Reset the flag after the router change is complete
+      setIsPageChanging(false);
+    }).catch(() => {
+      // Make sure to reset the flag even if there's an error
+      setIsPageChanging(false);
+    });
+  }
+
+  // Sync URL with currentPage when needed
+  useEffect(() => {
+    // Skip URL updates during page changing operations
+    if (isPageChanging) return;
+
+    // When component mounts or URL changes, get the page from URL
+    const urlPage = getPageFromUrl();
+    
+    // Only update the page state if it's different and we're not already changing pages
+    if (urlPage !== currentPage && !isPageChanging) {
+      safeSetCurrentPage(urlPage);
+    }
+  }, [router.query.page, isPageChanging, currentPage, safeSetCurrentPage]); // Added missing dependencies
+
+  // Modified page handling functions that use the unified changePage method
   const handlePageClick = (page: string | number) => {
     // Skip ellipsis
     if (page === 'ellipsis-start' || page === 'ellipsis-end') {
-      return
+      return;
     }
 
-    const pageNumber = Number(page)
+    const pageNumber = Number(page);
     if (!isNaN(pageNumber) && pageNumber > 0 && pageNumber <= totalPages) {
-      // Set the flag to prevent unwanted side effects
-      setIsPageChanging(true)
-      // Update page state
-      setCurrentPage(pageNumber)
-      // Reset the flag after a short delay
-      setTimeout(() => setIsPageChanging(false), 50)
+      changePage(pageNumber);
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handlePreviousPage = () => {
     if (currentPage > 1) {
-      // Set the flag to prevent unwanted side effects
-      setIsPageChanging(true)
-      // Update page state
-      setCurrentPage((prev) => prev - 1)
-      // Reset the flag after a short delay
-      setTimeout(() => setIsPageChanging(false), 50)
+      changePage(currentPage - 1);
     }
   }
 
-  // Used by the pagination component
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleNextPage = () => {
     if (currentPage < totalPages) {
-      // Set the flag to prevent unwanted side effects
-      setIsPageChanging(true)
-      // Update page state
-      setCurrentPage((prev) => prev + 1)
-      // Reset the flag after a short delay
-      setTimeout(() => setIsPageChanging(false), 50)
+      changePage(currentPage + 1);
     }
   }
 
@@ -264,9 +322,11 @@ const SearchCases: NextPage = () => {
       if (selectedCourtType === 'District Courts') {
         setLoadingStates(true)
         setStateError(null)
+
         try {
+          const apiUrl = API_BASE_URL;
           const response = await axios.get(
-            'http://localhost:8000/district-court-track/states?active_only=true'
+            `${apiUrl}/district-court-track/states?active_only=true`
           )
           if (response.data && response.data.states) {
             setStates(response.data.states)
@@ -298,9 +358,11 @@ const SearchCases: NextPage = () => {
       if (selectedStateId) {
         setLoadingDistricts(true)
         setDistrictError(null)
+
         try {
+          const apiUrl = API_BASE_URL;
           const response = await axios.get(
-            `http://localhost:8000/district-court-track/districts/state/${selectedStateId}`
+            `${apiUrl}/district-court-track/districts/state/${selectedStateId}`
           )
           if (response.data && response.data.districts) {
             setDistricts(response.data.districts)
@@ -336,9 +398,11 @@ const SearchCases: NextPage = () => {
       if (selectedDistrictId) {
         setLoadingCourtComplexes(true)
         setCourtComplexError(null)
+
         try {
+          const apiUrl = API_BASE_URL;
           const response = await axios.get(
-            `http://localhost:8000/district-court-track/court-complexes/district/${selectedDistrictId}?active_only=true`
+            `${apiUrl}/district-court-track/court-complexes/district/${selectedDistrictId}?active_only=true`
           )
           if (response.data && response.data.court_complexes) {
             setCourtComplexes(response.data.court_complexes)
@@ -387,9 +451,12 @@ const SearchCases: NextPage = () => {
       ) {
         setLoadingCourtEstablishments(true)
         setCourtEstablishmentError(null)
+
         try {
+          const apiUrl = API_BASE_URL;
+          // Check already added in previous edit
           const response = await axios.get(
-            `http://localhost:8000/district-court-track/court-establishments/complex/${selectedCourtComplex.org_courtcomplex_id}?active_only=true`
+            `${apiUrl}/district-court-track/court-establishments/complex/${selectedCourtComplex.org_courtcomplex_id}?active_only=true`
           )
           if (response.data && response.data.court_establishments) {
             setCourtEstablishments(response.data.court_establishments)
@@ -430,7 +497,7 @@ const SearchCases: NextPage = () => {
   }, [selectedCourtComplexId, selectedCourtComplex])
 
   // Function to fetch user's case queue
-  const fetchUserCaseQueue = async () => {
+  const fetchUserCaseQueue = useCallback(async () => {
     if (!user) {
       console.log('User not authenticated, skipping queue fetch')
       return
@@ -439,26 +506,36 @@ const SearchCases: NextPage = () => {
     setIsLoadingQueue(true)
 
     try {
+      const apiUrl = API_BASE_URL;
+      console.log('API URL for fetching user queue:', `${apiUrl}/district-court-track/cnr-queue/user/${user.id}`);
+      
       const response = await axios.get(
-        `http://localhost:8000/district-court-track/cnr-queue/user/${user.id}`
+        `${apiUrl}/district-court-track/cnr-queue/user/${user.id}`
       )
 
-      console.log('User case queue:', response.data)
+      console.log('User case queue fetched')
 
-      // Set the full queue items
+      // Set the queue items
       if (response.data && response.data.queue_items && Array.isArray(response.data.queue_items)) {
         setUserCaseQueue(response.data.queue_items)
       } else {
         setUserCaseQueue([])
-        console.log('No queue items found or unexpected response format')
       }
     } catch (error) {
       console.error('Error fetching user case queue:', error)
+      // More detailed error logging
+      if (axios.isAxiosError(error)) {
+        console.error('Queue fetch error details:', {
+          status: error.response?.status,
+          data: error.response?.data,
+          message: error.message
+        })
+      }
       setUserCaseQueue([])
     } finally {
       setIsLoadingQueue(false)
     }
-  }
+  }, [user]) // Only depend on user
 
   // Helper to check if a CNR number is in the queue
   const isCaseInQueue = (cnrNo: string): boolean => {
@@ -471,45 +548,26 @@ const SearchCases: NextPage = () => {
     return queueItem ? queueItem.status : null
   }
 
-  // Fetch user's case queue on component mount and when user changes
+  // Fetch user's case queue on component mount only
   useEffect(() => {
     if (isSignedIn && user) {
+      // Only fetch on component mount
       fetchUserCaseQueue()
     }
-  }, [isSignedIn, user, fetchUserCaseQueue]) // Adding missing dependency
+  }, [isSignedIn, user, fetchUserCaseQueue]) // Dependencies properly declared
 
   // Add an effect to maintain pagination stability
   useEffect(() => {
-    // This effect ensures the current page stays stable across renders
-    if (currentPage !== lastSetPageRef.current && !isAdvocateSearchLoading) {
-      // If state inconsistency is detected, restore from the ref
+    // Only check for inconsistency if not actively changing pages
+    if (!isPageChanging && currentPage !== lastSetPageRef.current && !isAdvocateSearchLoading) {
       console.log(
         `Page inconsistency detected: state=${currentPage}, ref=${lastSetPageRef.current}, restoring...`
       )
-      setCurrentPage(lastSetPageRef.current)
+      // Instead of directly setting currentPage, use our safe method
+      safeSetCurrentPage(lastSetPageRef.current)
     }
-  }, [currentPage, isAdvocateSearchLoading])
-
-  // Get pagination from URL query params
-  const getPageFromUrl = (): number => {
-    const pageParam = router.query.page
-    return pageParam && !isNaN(Number(pageParam)) ? Number(pageParam) : 1
-  }
-
-  // Sync URL with currentPage when needed
-  useEffect(() => {
-    const urlPage = getPageFromUrl()
-    if (urlPage !== currentPage) {
-      router.push(
-        {
-          pathname: router.pathname,
-          query: { ...router.query, page: currentPage }
-        },
-        undefined,
-        { shallow: true }
-      )
-    }
-  }, [currentPage, router, getPageFromUrl]) // Adding missing dependency
+    // We no longer need the else branch as safeSetCurrentPage already updates the ref
+  }, [currentPage, isAdvocateSearchLoading, isPageChanging])
 
   if (!isLoaded || !isSignedIn) {
     return null
@@ -677,6 +735,12 @@ const SearchCases: NextPage = () => {
       setAdvocateSearchError('Failed to fetch data. Please try again.')
     } finally {
       setIsAdvocateSearchLoading(false)
+      
+      // Fetch the user's case queue after search completes
+      // to ensure we have the latest queue status for any cases in the results
+      if (isSignedIn && user) {
+        fetchUserCaseQueue()
+      }
     }
   }
 
@@ -712,8 +776,11 @@ const SearchCases: NextPage = () => {
 
     try {
       // Use the current advocate name from the search
+      const apiUrl = API_BASE_URL;
+      console.log('API URL for adding cases:', `${apiUrl}/district-court-track/cnr-queue/add`);
+      
       const response = await axios.post(
-        'http://localhost:8000/district-court-track/cnr-queue/add',
+        `${apiUrl}/district-court-track/cnr-queue/add`,
         {
           cnr_numbers: cnrNumbers,
           user_id: user.id,
@@ -742,7 +809,7 @@ const SearchCases: NextPage = () => {
       setSelectedCases([])
       setSelectAll(false)
 
-      // Refresh the user's case queue to update status
+      // Fetch user's case queue immediately after adding cases
       fetchUserCaseQueue()
 
       // Auto-hide success message after 5 seconds
@@ -753,6 +820,14 @@ const SearchCases: NextPage = () => {
       return response.data
     } catch (error) {
       console.error('Error adding cases to queue:', error)
+      // More detailed error logging
+      if (axios.isAxiosError(error)) {
+        console.error('API Error details:', {
+          status: error.response?.status,
+          data: error.response?.data,
+          message: error.message
+        })
+      }
       setAddCaseError('Failed to add cases to the queue. Please try again.')
       return null
     } finally {
@@ -903,34 +978,11 @@ const SearchCases: NextPage = () => {
     return status ? status.charAt(0).toUpperCase() + status.slice(1) : 'In Queue'
   }
 
-  // Function to safely change page by updating URL
-  const changePage = (newPage: number) => {
-    if (newPage < 1) newPage = 1
-
-    // Update URL with the new page
-    router.push(
-      {
-        pathname: router.pathname,
-        query: {
-          ...router.query,
-          page: newPage
-        }
-      },
-      undefined,
-      { shallow: true }
-    )
-  }
-
   // Create a simple Pagination component that manages its own state
   const PaginationComponent = () => {
-    // Define internal state for pagination
-    const [localPage, setLocalPage] = useState(currentPage)
-
     // Update local page and propagate to main component
     const onPageChange = (page: number) => {
-      setLocalPage(page)
-      // Use changePage to update URL and handle page change properly
-      changePage(page)
+      changePage(page);
     }
 
     // Generate page buttons based on current configuration
@@ -952,7 +1004,7 @@ const SearchCases: NextPage = () => {
           key={`page-${pageNum}`}
           onClick={() => onPageChange(pageNum)}
           className={`relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium ${
-            localPage === pageNum
+            currentPage === pageNum
               ? 'bg-blue-600 text-white border-blue-600 z-10'
               : 'text-gray-900 border-gray-300 hover:bg-gray-100'
           } border`}
@@ -977,10 +1029,10 @@ const SearchCases: NextPage = () => {
           <div>
             <nav className="isolate inline-flex" aria-label="Pagination">
               <button
-                onClick={() => localPage > 1 && onPageChange(localPage - 1)}
-                disabled={localPage === 1}
+                onClick={() => currentPage > 1 && onPageChange(currentPage - 1)}
+                disabled={currentPage === 1}
                 className={`relative inline-flex items-center border-r-0 px-2 py-2 ${
-                  localPage === 1
+                  currentPage === 1
                     ? 'text-gray-300 cursor-not-allowed'
                     : 'text-gray-500 hover:bg-gray-100'
                 } border border-gray-300`}
@@ -1004,10 +1056,10 @@ const SearchCases: NextPage = () => {
               {pageButtons}
 
               <button
-                onClick={() => localPage < totalPages && onPageChange(localPage + 1)}
-                disabled={localPage === totalPages}
+                onClick={() => currentPage < totalPages && onPageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
                 className={`relative inline-flex items-center px-2 py-2 ${
-                  localPage === totalPages
+                  currentPage === totalPages
                     ? 'text-gray-300 cursor-not-allowed'
                     : 'text-gray-500 hover:bg-gray-100'
                 } border border-gray-300`}
@@ -1034,10 +1086,10 @@ const SearchCases: NextPage = () => {
         {/* Mobile pagination */}
         <div className="flex flex-1 justify-between sm:hidden">
           <button
-            onClick={() => localPage > 1 && onPageChange(localPage - 1)}
-            disabled={localPage === 1}
+            onClick={() => currentPage > 1 && onPageChange(currentPage - 1)}
+            disabled={currentPage === 1}
             className={`relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
-              localPage === 1
+              currentPage === 1
                 ? 'text-gray-300 cursor-not-allowed'
                 : 'text-gray-700 hover:bg-gray-50'
             }`}
@@ -1045,10 +1097,10 @@ const SearchCases: NextPage = () => {
             Previous
           </button>
           <button
-            onClick={() => localPage < totalPages && onPageChange(localPage + 1)}
-            disabled={localPage === totalPages}
+            onClick={() => currentPage < totalPages && onPageChange(currentPage + 1)}
+            disabled={currentPage === totalPages}
             className={`relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
-              localPage === totalPages
+              currentPage === totalPages
                 ? 'text-gray-300 cursor-not-allowed'
                 : 'text-gray-700 hover:bg-gray-50'
             }`}
