@@ -1,5 +1,5 @@
 import { NextPage } from 'next'
-import { useAuth } from '@clerk/nextjs'
+import { useAuth, useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/router'
 import { useEffect, useState, FormEvent } from 'react'
 import Link from 'next/link'
@@ -103,8 +103,24 @@ interface AdvocateSearchResponse {
   case_details: CaseDetail[]
 }
 
+// Add interface for queue item
+interface QueueItem {
+  id: number
+  cnr_number: string
+  user_id: string
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  added_at: string
+  processed_at: string | null
+  error_message: string | null
+  case_details: {
+    source: string
+    advocate_name: string
+  }
+}
+
 const SearchCases: NextPage = () => {
   const { isSignedIn, isLoaded } = useAuth()
+  const { user } = useUser()
   const router = useRouter()
   const [showCourtTypeModal, setShowCourtTypeModal] = useState(true)
   const [selectedCourtType, setSelectedCourtType] = useState<string | null>(null)
@@ -155,8 +171,72 @@ const SearchCases: NextPage = () => {
   const [isAdvocateSearchLoading, setIsAdvocateSearchLoading] = useState(false)
   const [advocateSearchError, setAdvocateSearchError] = useState<string | null>(null)
 
+  // Add state for tracking case addition status
+  const [isAddingCase, setIsAddingCase] = useState(false)
+  const [addCaseError, setAddCaseError] = useState<string | null>(null)
+  const [addCaseSuccess, setAddCaseSuccess] = useState<string | null>(null)
+
+  // Add state for user's case queue
+  const [userCaseQueue, setUserCaseQueue] = useState<QueueItem[]>([])
+  // We'll keep this but update it to be marked as intentionally unused
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [isLoadingQueue, setIsLoadingQueue] = useState(false)
+
   // Add a ref to keep track of previous search results
   const prevSearchResultsRef = React.useRef<CaseDetail[]>([])
+
+  // Add a reference to track the last intentionally set page
+  const lastSetPageRef = React.useRef<number>(1)
+
+  // Track whether page is being changed intentionally
+  const [isPageChanging, setIsPageChanging] = useState(false)
+
+  // Initialize current page and track changes
+  useEffect(() => {
+    // Keep track of intentional page changes
+    if (currentPage !== lastSetPageRef.current) {
+      lastSetPageRef.current = currentPage
+      console.log(`Page tracking updated: ${lastSetPageRef.current}`)
+    }
+  }, [currentPage])
+
+  // Helper function to safely set the page without triggering unwanted effects
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const safeSetCurrentPage = (page: number) => {
+    lastSetPageRef.current = page
+    setCurrentPage(page)
+  }
+
+  // Modified page handling to prevent automatic resets
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handlePageClick = (page: string | number) => {
+    // Skip ellipsis
+    if (page === 'ellipsis-start' || page === 'ellipsis-end') {
+      return
+    }
+
+    const pageNumber = Number(page)
+    if (!isNaN(pageNumber) && pageNumber > 0 && pageNumber <= totalPages) {
+      // Set the flag to prevent unwanted side effects
+      setIsPageChanging(true)
+      // Update page state
+      setCurrentPage(pageNumber)
+      // Reset the flag after a short delay
+      setTimeout(() => setIsPageChanging(false), 50)
+    }
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      // Set the flag to prevent unwanted side effects
+      setIsPageChanging(true)
+      // Update page state
+      setCurrentPage((prev) => prev - 1)
+      // Reset the flag after a short delay
+      setTimeout(() => setIsPageChanging(false), 50)
+    }
+  }
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -336,6 +416,88 @@ const SearchCases: NextPage = () => {
     fetchCourtEstablishments()
   }, [selectedCourtComplexId, selectedCourtComplex])
 
+  // Function to fetch user's case queue
+  const fetchUserCaseQueue = async () => {
+    if (!user) {
+      console.log('User not authenticated, skipping queue fetch')
+      return
+    }
+
+    setIsLoadingQueue(true)
+
+    try {
+      const response = await axios.get(
+        `http://localhost:8000/district-court-track/cnr-queue/user/${user.id}`
+      )
+
+      console.log('User case queue:', response.data)
+
+      // Set the full queue items
+      if (response.data && response.data.queue_items && Array.isArray(response.data.queue_items)) {
+        setUserCaseQueue(response.data.queue_items)
+      } else {
+        setUserCaseQueue([])
+        console.log('No queue items found or unexpected response format')
+      }
+    } catch (error) {
+      console.error('Error fetching user case queue:', error)
+      setUserCaseQueue([])
+    } finally {
+      setIsLoadingQueue(false)
+    }
+  }
+
+  // Helper to check if a CNR number is in the queue
+  const isCaseInQueue = (cnrNo: string): boolean => {
+    return userCaseQueue.some((item) => item.cnr_number === cnrNo)
+  }
+
+  // Helper to get the queue status of a case
+  const getCaseQueueStatus = (cnrNo: string): string | null => {
+    const queueItem = userCaseQueue.find((item) => item.cnr_number === cnrNo)
+    return queueItem ? queueItem.status : null
+  }
+
+  // Fetch user's case queue on component mount and when user changes
+  useEffect(() => {
+    if (isSignedIn && user) {
+      fetchUserCaseQueue()
+    }
+  }, [isSignedIn, user, fetchUserCaseQueue]) // Adding missing dependency
+
+  // Add an effect to maintain pagination stability
+  useEffect(() => {
+    // This effect ensures the current page stays stable across renders
+    if (currentPage !== lastSetPageRef.current && !isAdvocateSearchLoading) {
+      // If state inconsistency is detected, restore from the ref
+      console.log(
+        `Page inconsistency detected: state=${currentPage}, ref=${lastSetPageRef.current}, restoring...`
+      )
+      setCurrentPage(lastSetPageRef.current)
+    }
+  }, [currentPage, isAdvocateSearchLoading])
+
+  // Get pagination from URL query params
+  const getPageFromUrl = (): number => {
+    const pageParam = router.query.page
+    return pageParam && !isNaN(Number(pageParam)) ? Number(pageParam) : 1
+  }
+
+  // Sync URL with currentPage when needed
+  useEffect(() => {
+    const urlPage = getPageFromUrl()
+    if (urlPage !== currentPage) {
+      router.push(
+        {
+          pathname: router.pathname,
+          query: { ...router.query, page: currentPage }
+        },
+        undefined,
+        { shallow: true }
+      )
+    }
+  }, [currentPage, router, getPageFromUrl]) // Adding missing dependency
+
   if (!isLoaded || !isSignedIn) {
     return null
   }
@@ -473,19 +635,29 @@ const SearchCases: NextPage = () => {
       // Save previous results before updating
       prevSearchResultsRef.current = advocateSearchResults.case_details
 
-      // Update search results
-      setAdvocateSearchResults(results)
+      // Deduplicate results based on cnr_no before setting state
+      if (results && results.case_details && Array.isArray(results.case_details)) {
+        const uniqueCases = deduplicateCases(results.case_details)
 
-      // Only reset to first page if we have different results
+        // Update with deduplicated results
+        setAdvocateSearchResults({
+          ...results,
+          case_details: uniqueCases
+        })
+      } else {
+        // If no case details or invalid format, set as is
+        setAdvocateSearchResults(results)
+      }
+
+      // Only reset to first page if we have different results AND this is a new search (not a page change)
       const areResultsDifferent =
         JSON.stringify(results.case_details) !== JSON.stringify(prevSearchResultsRef.current)
+
+      // Instead, just clear selections but keep the page
       if (areResultsDifferent) {
-        console.log('New search results detected, resetting to page 1')
-        setCurrentPage(1) // Reset to first page when new results come in
+        console.log('New search results detected, but maintaining current page')
         setSelectedCases([]) // Clear selected cases
         setSelectAll(false) // Reset select all checkbox
-      } else {
-        console.log('Search results unchanged, maintaining current page:', currentPage)
       }
     } catch (error) {
       console.error('Error during advocate search:', error)
@@ -495,8 +667,106 @@ const SearchCases: NextPage = () => {
     }
   }
 
+  // Function to deduplicate cases based on CNR number
+  const deduplicateCases = (cases: CaseDetail[]): CaseDetail[] => {
+    const uniqueCasesMap = new Map<string, CaseDetail>()
+
+    // Keep only the first occurrence of each CNR number
+    cases.forEach((caseItem) => {
+      if (!uniqueCasesMap.has(caseItem.cnr_no)) {
+        uniqueCasesMap.set(caseItem.cnr_no, caseItem)
+      }
+    })
+
+    return Array.from(uniqueCasesMap.values())
+  }
+
+  // Add function to call the API to add cases to the queue
+  const addCasesToQueue = async (cnrNumbers: string[]) => {
+    if (!user) {
+      setAddCaseError('User not authenticated. Please log in and try again.')
+      return
+    }
+
+    if (cnrNumbers.length === 0) {
+      setAddCaseError('No cases selected to add.')
+      return
+    }
+
+    setIsAddingCase(true)
+    setAddCaseError(null)
+    setAddCaseSuccess(null)
+
+    try {
+      // Use the current advocate name from the search
+      const response = await axios.post(
+        'http://localhost:8000/district-court-track/cnr-queue/add',
+        {
+          cnr_numbers: cnrNumbers,
+          user_id: user.id,
+          case_details: {
+            source: 'advocate_search',
+            advocate_name: advocateName
+          }
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        }
+      )
+
+      console.log('Cases added to queue:', response.data)
+
+      // Set success message based on number of cases added
+      if (cnrNumbers.length === 1) {
+        setAddCaseSuccess('Case successfully added to the queue.')
+      } else {
+        setAddCaseSuccess(`${cnrNumbers.length} cases successfully added to the queue.`)
+      }
+
+      // Clear selections after successful addition
+      setSelectedCases([])
+      setSelectAll(false)
+
+      // Refresh the user's case queue to update status
+      fetchUserCaseQueue()
+
+      // Auto-hide success message after 5 seconds
+      setTimeout(() => {
+        setAddCaseSuccess(null)
+      }, 5000)
+
+      return response.data
+    } catch (error) {
+      console.error('Error adding cases to queue:', error)
+      setAddCaseError('Failed to add cases to the queue. Please try again.')
+      return null
+    } finally {
+      setIsAddingCase(false)
+    }
+  }
+
+  const handleAddSelectedCases = async () => {
+    if (selectedCases.length === 0) {
+      setAddCaseError('Please select at least one case to add.')
+      return
+    }
+
+    await addCasesToQueue(selectedCases)
+  }
+
+  const handleAddCase = async (cnrNo: string) => {
+    await addCasesToQueue([cnrNo])
+  }
+
   // Add helper functions for case selection and pagination
   const toggleCaseSelection = (cnrNo: string) => {
+    // Skip cases that are already in the queue
+    if (isCaseInQueue(cnrNo)) {
+      return
+    }
+
     setSelectedCases((prev) =>
       prev.includes(cnrNo) ? prev.filter((id) => id !== cnrNo) : [...prev, cnrNo]
     )
@@ -507,72 +777,48 @@ const SearchCases: NextPage = () => {
     setSelectAll(newSelectAll)
 
     if (newSelectAll) {
-      const currentPageCases = paginatedCases.map((caseItem) => caseItem.cnr_no)
-      setSelectedCases(currentPageCases)
+      // Only select cases that are not already in the queue
+      const selectableCases = paginatedCases
+        .filter((caseItem) => !isCaseInQueue(caseItem.cnr_no))
+        .map((caseItem) => caseItem.cnr_no)
+
+      setSelectedCases(selectableCases)
     } else {
       setSelectedCases([])
     }
   }
 
-  const handleAddSelectedCases = () => {
-    console.log('Adding selected cases:', selectedCases)
-    // Implement the logic to add selected cases
-  }
-
-  const handleAddCase = (cnrNo: string) => {
-    console.log('Adding case:', cnrNo)
-    // Implement the logic to add a single case
-  }
-
+  // Only modify these functions when needed
   const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(Number(e.target.value))
-    setCurrentPage(1) // Reset to first page when changing items per page
+    // Only reset page if not actively changing pages
+    if (!isPageChanging) {
+      setCurrentPage(1)
+    }
   }
 
   // Ensure the pagination calculations are performed correctly
-  const totalPages = Math.ceil(advocateSearchResults.case_details.length / itemsPerPage)
+  const deduplicated_case_details = deduplicateCases(advocateSearchResults.case_details)
+  const totalPages = Math.ceil(deduplicated_case_details.length / itemsPerPage)
 
   // Calculate based on current page - this needs to update whenever currentPage changes
   const indexOfLastCase = currentPage * itemsPerPage
   const indexOfFirstCase = indexOfLastCase - itemsPerPage
 
-  // Create a fresh slice of the data each time
-  const paginatedCases = advocateSearchResults.case_details.slice(indexOfFirstCase, indexOfLastCase)
-
-  // Modified page handling to manage selection state
-  const handlePageClick = (page: string | number) => {
-    // Skip ellipsis
-    if (page === 'ellipsis-start' || page === 'ellipsis-end') {
-      return
+  // Create a fresh slice of deduplicated data
+  const paginatedCases = (() => {
+    // Log for debugging
+    if (advocateSearchResults.case_details.length !== deduplicated_case_details.length) {
+      console.log(
+        `Found and removed ${
+          advocateSearchResults.case_details.length - deduplicated_case_details.length
+        } duplicate cases`
+      )
     }
 
-    const pageNumber = Number(page)
-    if (!isNaN(pageNumber) && pageNumber > 0 && pageNumber <= totalPages) {
-      // First unselect everything for the new page to avoid stale selections
-      setSelectAll(false)
-      setSelectedCases([])
-
-      // Then change the page
-      setCurrentPage(pageNumber)
-    }
-  }
-
-  // Modify previous/next page handlers to also reset selections
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setSelectAll(false)
-      setSelectedCases([])
-      setCurrentPage(currentPage - 1)
-    }
-  }
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setSelectAll(false)
-      setSelectedCases([])
-      setCurrentPage(currentPage + 1)
-    }
-  }
+    // Then slice for the current page
+    return deduplicated_case_details.slice(indexOfFirstCase, indexOfLastCase)
+  })()
 
   // Helper function to handle different types of line breaks
   const renderWithLineBreaks = (text: string) => {
@@ -636,6 +882,150 @@ const SearchCases: NextPage = () => {
     }
 
     return numbers
+  }
+
+  // Helper to get a formatted status text
+  const getFormattedStatus = (cnrNo: string): string => {
+    const status = getCaseQueueStatus(cnrNo)
+    return status ? status.charAt(0).toUpperCase() + status.slice(1) : 'In Queue'
+  }
+
+  // Create a simple Pagination component that manages its own state
+  const PaginationComponent = () => {
+    // Define internal state for pagination
+    const [localPage, setLocalPage] = useState(currentPage)
+
+    // Update local page and propagate to main component
+    const onPageChange = (page: number) => {
+      setLocalPage(page)
+      setTimeout(() => setCurrentPage(page), 0)
+    }
+
+    // Generate page buttons based on current configuration
+    const pageButtons = generatePageNumbers().map((page, index) => {
+      if (page === 'ellipsis-start' || page === 'ellipsis-end') {
+        return (
+          <span
+            key={`ellipsis-${index}`}
+            className="relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300"
+          >
+            &hellip;
+          </span>
+        )
+      }
+
+      const pageNum = Number(page)
+      return (
+        <button
+          key={`page-${pageNum}`}
+          onClick={() => onPageChange(pageNum)}
+          className={`relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium ${
+            localPage === pageNum
+              ? 'bg-blue-600 text-white border-blue-600 z-10'
+              : 'text-gray-900 border-gray-300 hover:bg-gray-100'
+          } border`}
+        >
+          {pageNum}
+        </button>
+      )
+    })
+
+    return (
+      <div className="flex items-center justify-between px-4 py-3 sm:px-6 mt-4">
+        <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm text-gray-700">
+              Showing <span className="font-medium">{indexOfFirstCase + 1}</span> to{' '}
+              <span className="font-medium">
+                {Math.min(indexOfLastCase, deduplicated_case_details.length)}
+              </span>{' '}
+              of <span className="font-medium">{deduplicated_case_details.length}</span> results
+            </p>
+          </div>
+          <div>
+            <nav className="isolate inline-flex" aria-label="Pagination">
+              <button
+                onClick={() => localPage > 1 && onPageChange(localPage - 1)}
+                disabled={localPage === 1}
+                className={`relative inline-flex items-center border-r-0 px-2 py-2 ${
+                  localPage === 1
+                    ? 'text-gray-300 cursor-not-allowed'
+                    : 'text-gray-500 hover:bg-gray-100'
+                } border border-gray-300`}
+              >
+                <span className="sr-only">Previous</span>
+                <svg
+                  className="h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              {pageButtons}
+
+              <button
+                onClick={() => localPage < totalPages && onPageChange(localPage + 1)}
+                disabled={localPage === totalPages}
+                className={`relative inline-flex items-center px-2 py-2 ${
+                  localPage === totalPages
+                    ? 'text-gray-300 cursor-not-allowed'
+                    : 'text-gray-500 hover:bg-gray-100'
+                } border border-gray-300`}
+              >
+                <span className="sr-only">Next</span>
+                <svg
+                  className="h-5 w-5"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        {/* Mobile pagination */}
+        <div className="flex flex-1 justify-between sm:hidden">
+          <button
+            onClick={() => localPage > 1 && onPageChange(localPage - 1)}
+            disabled={localPage === 1}
+            className={`relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
+              localPage === 1
+                ? 'text-gray-300 cursor-not-allowed'
+                : 'text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            Previous
+          </button>
+          <button
+            onClick={() => localPage < totalPages && onPageChange(localPage + 1)}
+            disabled={localPage === totalPages}
+            className={`relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
+              localPage === totalPages
+                ? 'text-gray-300 cursor-not-allowed'
+                : 'text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -1146,13 +1536,37 @@ const SearchCases: NextPage = () => {
                               )}
                             </div>
 
+                            {/* Add Case Success and Error Messages */}
+                            <div className="flex-1 mx-4">
+                              {addCaseSuccess && (
+                                <div className="text-sm text-green-600 font-medium bg-green-50 py-1 px-3 rounded border border-green-200">
+                                  ✓ {addCaseSuccess}
+                                </div>
+                              )}
+                              {addCaseError && (
+                                <div className="text-sm text-red-600 font-medium bg-red-50 py-1 px-3 rounded border border-red-200">
+                                  ✗ {addCaseError}
+                                </div>
+                              )}
+                            </div>
+
                             {selectedCases.length > 0 && (
                               <button
                                 type="button"
                                 onClick={handleAddSelectedCases}
-                                className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                disabled={isAddingCase}
+                                className={`px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
+                                  isAddingCase ? 'opacity-70 cursor-not-allowed' : ''
+                                }`}
                               >
-                                Add Selected Cases ({selectedCases.length})
+                                {isAddingCase ? (
+                                  <>
+                                    <span className="inline-block mr-2 h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+                                    Adding...
+                                  </>
+                                ) : (
+                                  `Add Selected Cases (${selectedCases.length})`
+                                )}
                               </button>
                             )}
                           </div>
@@ -1216,12 +1630,20 @@ const SearchCases: NextPage = () => {
                                 {paginatedCases.map((caseItem: CaseDetail, index: number) => (
                                   <tr key={caseItem.cnr_no} className="hover:bg-gray-50">
                                     <td className="px-3 py-3 whitespace-nowrap">
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedCases.includes(caseItem.cnr_no)}
-                                        onChange={() => toggleCaseSelection(caseItem.cnr_no)}
-                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                      />
+                                      <div className="flex items-center">
+                                        {isCaseInQueue(caseItem.cnr_no) ? (
+                                          <span className="text-xs text-gray-500 italic">
+                                            In Queue
+                                          </span>
+                                        ) : (
+                                          <input
+                                            type="checkbox"
+                                            checked={selectedCases.includes(caseItem.cnr_no)}
+                                            onChange={() => toggleCaseSelection(caseItem.cnr_no)}
+                                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                          />
+                                        )}
+                                      </div>
                                     </td>
                                     <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
                                       {indexOfFirstCase + index + 1}
@@ -1244,12 +1666,104 @@ const SearchCases: NextPage = () => {
                                       )}
                                     </td>
                                     <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
-                                      <button
-                                        onClick={() => handleAddCase(caseItem.cnr_no)}
-                                        className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
-                                      >
-                                        Add Case
-                                      </button>
+                                      {isCaseInQueue(caseItem.cnr_no) ? (
+                                        <span
+                                          className={`inline-flex items-center px-3 py-1 rounded text-xs ${
+                                            getCaseQueueStatus(caseItem.cnr_no) === 'pending'
+                                              ? 'bg-yellow-100 text-yellow-800'
+                                              : getCaseQueueStatus(caseItem.cnr_no) === 'completed'
+                                              ? 'bg-green-100 text-green-800'
+                                              : getCaseQueueStatus(caseItem.cnr_no) === 'failed'
+                                              ? 'bg-red-100 text-red-800'
+                                              : 'bg-blue-100 text-blue-800' // processing
+                                          }`}
+                                        >
+                                          {getCaseQueueStatus(caseItem.cnr_no) === 'pending' && (
+                                            <svg
+                                              className="h-3 w-3 mr-1 text-yellow-500"
+                                              fill="none"
+                                              viewBox="0 0 24 24"
+                                              stroke="currentColor"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                              />
+                                            </svg>
+                                          )}
+                                          {getCaseQueueStatus(caseItem.cnr_no) === 'completed' && (
+                                            <svg
+                                              className="h-3 w-3 mr-1 text-green-500"
+                                              fill="none"
+                                              viewBox="0 0 24 24"
+                                              stroke="currentColor"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M5 13l4 4L19 7"
+                                              />
+                                            </svg>
+                                          )}
+                                          {getCaseQueueStatus(caseItem.cnr_no) === 'failed' && (
+                                            <svg
+                                              className="h-3 w-3 mr-1 text-red-500"
+                                              fill="none"
+                                              viewBox="0 0 24 24"
+                                              stroke="currentColor"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M6 18L18 6M6 6l12 12"
+                                              />
+                                            </svg>
+                                          )}
+                                          {getCaseQueueStatus(caseItem.cnr_no) === 'processing' && (
+                                            <svg
+                                              className="h-3 w-3 mr-1 text-blue-500 animate-spin"
+                                              fill="none"
+                                              viewBox="0 0 24 24"
+                                              stroke="currentColor"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                              />
+                                            </svg>
+                                          )}
+                                          {getFormattedStatus(caseItem.cnr_no)}
+                                        </span>
+                                      ) : (
+                                        <button
+                                          onClick={() => handleAddCase(caseItem.cnr_no)}
+                                          className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
+                                          disabled={
+                                            isAddingCase || selectedCases.includes(caseItem.cnr_no)
+                                          }
+                                        >
+                                          {isAddingCase &&
+                                          selectedCases.length === 1 &&
+                                          selectedCases[0] === caseItem.cnr_no ? (
+                                            <span className="inline-flex items-center">
+                                              <span className="h-3 w-3 mr-1 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+                                              Adding...
+                                            </span>
+                                          ) : selectedCases.includes(caseItem.cnr_no) ? (
+                                            <span className="inline-flex items-center">
+                                              <span className="mr-1">✓</span> Selected
+                                            </span>
+                                          ) : (
+                                            'Add Case'
+                                          )}
+                                        </button>
+                                      )}
                                     </td>
                                   </tr>
                                 ))}
@@ -1259,127 +1773,7 @@ const SearchCases: NextPage = () => {
                         </div>
 
                         {/* Pagination */}
-                        {totalPages > 1 && (
-                          <div className="flex items-center justify-between px-4 py-3 sm:px-6 mt-4">
-                            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-                              <div>
-                                <p className="text-sm text-gray-700">
-                                  Showing{' '}
-                                  <span className="font-medium">{indexOfFirstCase + 1}</span> to{' '}
-                                  <span className="font-medium">
-                                    {Math.min(
-                                      indexOfLastCase,
-                                      advocateSearchResults.case_details.length
-                                    )}
-                                  </span>{' '}
-                                  of{' '}
-                                  <span className="font-medium">
-                                    {advocateSearchResults.case_details.length}
-                                  </span>{' '}
-                                  results
-                                </p>
-                              </div>
-                              <div>
-                                <nav className="isolate inline-flex" aria-label="Pagination">
-                                  <button
-                                    onClick={handlePreviousPage}
-                                    disabled={currentPage === 1}
-                                    className={`relative inline-flex items-center border-r-0 px-2 py-2 ${
-                                      currentPage === 1
-                                        ? 'text-gray-300 cursor-not-allowed'
-                                        : 'text-gray-500 hover:bg-gray-100'
-                                    } border border-gray-300`}
-                                  >
-                                    <span className="sr-only">Previous</span>
-                                    <svg
-                                      className="h-5 w-5"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      viewBox="0 0 20 20"
-                                      fill="currentColor"
-                                      aria-hidden="true"
-                                    >
-                                      <path
-                                        fillRule="evenodd"
-                                        d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z"
-                                        clipRule="evenodd"
-                                      />
-                                    </svg>
-                                  </button>
-                                  {generatePageNumbers().map((page, index) =>
-                                    page === 'ellipsis-start' || page === 'ellipsis-end' ? (
-                                      <span
-                                        key={`ellipsis-${index}`}
-                                        className="relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300"
-                                      >
-                                        &hellip;
-                                      </span>
-                                    ) : (
-                                      <button
-                                        key={`page-${index}`}
-                                        onClick={() => handlePageClick(page)}
-                                        className={`relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium ${
-                                          currentPage === page
-                                            ? 'bg-blue-600 text-white border-blue-600 z-10'
-                                            : 'text-gray-900 border-gray-300 hover:bg-gray-100'
-                                        } border`}
-                                      >
-                                        {page}
-                                      </button>
-                                    )
-                                  )}
-                                  <button
-                                    onClick={handleNextPage}
-                                    disabled={currentPage === totalPages}
-                                    className={`relative inline-flex items-center px-2 py-2 ${
-                                      currentPage === totalPages
-                                        ? 'text-gray-300 cursor-not-allowed'
-                                        : 'text-gray-500 hover:bg-gray-100'
-                                    } border border-gray-300`}
-                                  >
-                                    <span className="sr-only">Next</span>
-                                    <svg
-                                      className="h-5 w-5"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      viewBox="0 0 20 20"
-                                      fill="currentColor"
-                                      aria-hidden="true"
-                                    >
-                                      <path
-                                        fillRule="evenodd"
-                                        d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
-                                        clipRule="evenodd"
-                                      />
-                                    </svg>
-                                  </button>
-                                </nav>
-                              </div>
-                            </div>
-                            <div className="flex flex-1 justify-between sm:hidden">
-                              <button
-                                onClick={handlePreviousPage}
-                                disabled={currentPage === 1}
-                                className={`relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
-                                  currentPage === 1
-                                    ? 'text-gray-300 cursor-not-allowed'
-                                    : 'text-gray-700 hover:bg-gray-50'
-                                }`}
-                              >
-                                Previous
-                              </button>
-                              <button
-                                onClick={handleNextPage}
-                                disabled={currentPage === totalPages}
-                                className={`relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
-                                  currentPage === totalPages
-                                    ? 'text-gray-300 cursor-not-allowed'
-                                    : 'text-gray-700 hover:bg-gray-50'
-                                }`}
-                              >
-                                Next
-                              </button>
-                            </div>
-                          </div>
-                        )}
+                        {totalPages > 1 && <PaginationComponent />}
                       </div>
                     )}
 
