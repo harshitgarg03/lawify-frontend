@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fi'
 import axios from 'axios'
 import Select from 'react-select'
+import React from 'react'
 
 // Define types for the state data
 interface State {
@@ -88,6 +89,20 @@ const fetchCasesByAdvocateName = async (data: {
   }
 }
 
+interface CaseDetail {
+  case_number: string
+  case_type_number_year: string
+  parties: string
+  advocate: string
+  cnr_no: string
+}
+
+interface AdvocateSearchResponse {
+  total_establishments?: string
+  total_cases?: string
+  case_details: CaseDetail[]
+}
+
 const SearchCases: NextPage = () => {
   const { isSignedIn, isLoaded } = useAuth()
   const router = useRouter()
@@ -130,9 +145,18 @@ const SearchCases: NextPage = () => {
   const [advocateSearchType, setAdvocateSearchType] = useState('1') // Default to advocate (1)
   const [advocateName, setAdvocateName] = useState('')
   const [advocateCaseStatus, setAdvocateCaseStatus] = useState('')
-  const [advocateSearchResults, setAdvocateSearchResults] = useState([])
+  const [advocateSearchResults, setAdvocateSearchResults] = useState<AdvocateSearchResponse>({
+    case_details: []
+  })
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(10)
+  const [selectedCases, setSelectedCases] = useState<string[]>([])
+  const [selectAll, setSelectAll] = useState(false)
   const [isAdvocateSearchLoading, setIsAdvocateSearchLoading] = useState(false)
   const [advocateSearchError, setAdvocateSearchError] = useState<string | null>(null)
+
+  // Add a ref to keep track of previous search results
+  const prevSearchResultsRef = React.useRef<CaseDetail[]>([])
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -378,7 +402,7 @@ const SearchCases: NextPage = () => {
     })
   }
 
-  // Add a function to handle advocate search form submission
+  // Update the handleAdvocateSearch function to conditionally reset page
   const handleAdvocateSearch = async (e: FormEvent) => {
     e.preventDefault()
 
@@ -389,6 +413,11 @@ const SearchCases: NextPage = () => {
 
     if (!advocateName) {
       setAdvocateSearchError('Please enter advocate name')
+      return
+    }
+
+    if (!advocateCaseStatus) {
+      setAdvocateSearchError('Please select a case status')
       return
     }
 
@@ -440,13 +469,173 @@ const SearchCases: NextPage = () => {
 
       const results = await fetchCasesByAdvocateName(data)
       console.log('API results:', results)
+
+      // Save previous results before updating
+      prevSearchResultsRef.current = advocateSearchResults.case_details
+
+      // Update search results
       setAdvocateSearchResults(results)
+
+      // Only reset to first page if we have different results
+      const areResultsDifferent =
+        JSON.stringify(results.case_details) !== JSON.stringify(prevSearchResultsRef.current)
+      if (areResultsDifferent) {
+        console.log('New search results detected, resetting to page 1')
+        setCurrentPage(1) // Reset to first page when new results come in
+        setSelectedCases([]) // Clear selected cases
+        setSelectAll(false) // Reset select all checkbox
+      } else {
+        console.log('Search results unchanged, maintaining current page:', currentPage)
+      }
     } catch (error) {
       console.error('Error during advocate search:', error)
       setAdvocateSearchError('Failed to fetch data. Please try again.')
     } finally {
       setIsAdvocateSearchLoading(false)
     }
+  }
+
+  // Add helper functions for case selection and pagination
+  const toggleCaseSelection = (cnrNo: string) => {
+    setSelectedCases((prev) =>
+      prev.includes(cnrNo) ? prev.filter((id) => id !== cnrNo) : [...prev, cnrNo]
+    )
+  }
+
+  const handleSelectAllChange = () => {
+    const newSelectAll = !selectAll
+    setSelectAll(newSelectAll)
+
+    if (newSelectAll) {
+      const currentPageCases = paginatedCases.map((caseItem) => caseItem.cnr_no)
+      setSelectedCases(currentPageCases)
+    } else {
+      setSelectedCases([])
+    }
+  }
+
+  const handleAddSelectedCases = () => {
+    console.log('Adding selected cases:', selectedCases)
+    // Implement the logic to add selected cases
+  }
+
+  const handleAddCase = (cnrNo: string) => {
+    console.log('Adding case:', cnrNo)
+    // Implement the logic to add a single case
+  }
+
+  const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setItemsPerPage(Number(e.target.value))
+    setCurrentPage(1) // Reset to first page when changing items per page
+  }
+
+  // Ensure the pagination calculations are performed correctly
+  const totalPages = Math.ceil(advocateSearchResults.case_details.length / itemsPerPage)
+
+  // Calculate based on current page - this needs to update whenever currentPage changes
+  const indexOfLastCase = currentPage * itemsPerPage
+  const indexOfFirstCase = indexOfLastCase - itemsPerPage
+
+  // Create a fresh slice of the data each time
+  const paginatedCases = advocateSearchResults.case_details.slice(indexOfFirstCase, indexOfLastCase)
+
+  // Modified page handling to manage selection state
+  const handlePageClick = (page: string | number) => {
+    // Skip ellipsis
+    if (page === 'ellipsis-start' || page === 'ellipsis-end') {
+      return
+    }
+
+    const pageNumber = Number(page)
+    if (!isNaN(pageNumber) && pageNumber > 0 && pageNumber <= totalPages) {
+      // First unselect everything for the new page to avoid stale selections
+      setSelectAll(false)
+      setSelectedCases([])
+
+      // Then change the page
+      setCurrentPage(pageNumber)
+    }
+  }
+
+  // Modify previous/next page handlers to also reset selections
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setSelectAll(false)
+      setSelectedCases([])
+      setCurrentPage(currentPage - 1)
+    }
+  }
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setSelectAll(false)
+      setSelectedCases([])
+      setCurrentPage(currentPage + 1)
+    }
+  }
+
+  // Helper function to handle different types of line breaks
+  const renderWithLineBreaks = (text: string) => {
+    // Handle both actual newlines and the literal string '\n'
+    // First replace the literal '\n' with actual newlines if present
+    const normalizedText = text.replace(/\\n/g, '\n')
+
+    // Then split by actual newlines and render with <br> tags
+    return normalizedText.split('\n').map((line, i, arr) => (
+      <React.Fragment key={i}>
+        {line}
+        {i < arr.length - 1 && <br />}
+      </React.Fragment>
+    ))
+  }
+
+  // Create pagination display numbers
+  const generatePageNumbers = () => {
+    const maxPagesToShow = 7
+    const numbers: (number | string)[] = []
+
+    if (totalPages <= maxPagesToShow) {
+      // Show all pages if there are few enough
+      for (let i = 1; i <= totalPages; i++) {
+        numbers.push(i)
+      }
+    } else {
+      // Always show first page
+      numbers.push(1)
+
+      // Calculate start and end page numbers to show around current page
+      let startPage = Math.max(2, currentPage - 1)
+      let endPage = Math.min(totalPages - 1, currentPage + 1)
+
+      // Adjust if current page is near beginning or end
+      if (currentPage <= 3) {
+        endPage = 4
+      } else if (currentPage >= totalPages - 2) {
+        startPage = totalPages - 3
+      }
+
+      // Add ellipsis after first page if needed
+      if (startPage > 2) {
+        numbers.push('ellipsis-start')
+      }
+
+      // Add pages around current page
+      for (let i = startPage; i <= endPage; i++) {
+        numbers.push(i)
+      }
+
+      // Add ellipsis before last page if needed
+      if (endPage < totalPages - 1) {
+        numbers.push('ellipsis-end')
+      }
+
+      // Always show last page
+      if (totalPages > 1) {
+        numbers.push(totalPages)
+      }
+    }
+
+    return numbers
   }
 
   return (
@@ -888,7 +1077,8 @@ const SearchCases: NextPage = () => {
                             ? 'Advocate Name'
                             : advocateSearchType === '2'
                             ? 'Bar Code'
-                            : 'Advocate Name'}
+                            : 'Advocate Name'}{' '}
+                          <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -902,18 +1092,22 @@ const SearchCases: NextPage = () => {
                               ? 'Bar Code'
                               : 'Advocate Name'
                           }
+                          required
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Case Status
+                          Case Status <span className="text-red-500">*</span>
                         </label>
                         <select
                           className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md"
                           value={advocateCaseStatus}
                           onChange={(e) => setAdvocateCaseStatus(e.target.value)}
+                          required
                         >
-                          <option value="">Select Status</option>
+                          <option value="" disabled>
+                            Select Status
+                          </option>
                           <option value="Pending">Pending</option>
                           <option value="Disposed">Disposed</option>
                           <option value="Both">Both</option>
@@ -934,62 +1128,262 @@ const SearchCases: NextPage = () => {
                     </div>
 
                     {/* Results Section */}
-                    {advocateSearchResults.length > 0 && (
+                    {advocateSearchResults.case_details.length > 0 && (
                       <div className="mt-8">
-                        <h3 className="text-lg font-medium mb-4">Search Results</h3>
-                        <div className="overflow-x-auto">
-                          <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
-                              <tr>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Case Number
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Case Type
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Filing Date
-                                </th>
-                                <th
-                                  scope="col"
-                                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                                >
-                                  Status
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                              {advocateSearchResults.map((result: any, index: number) => (
-                                <tr key={index}>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {result.caseNumber || '-'}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {result.caseType || '-'}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {result.filingDate || '-'}
-                                  </td>
-                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {result.status || '-'}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                        {/* Summary Information */}
+                        <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <div>
+                              {advocateSearchResults.total_establishments && (
+                                <p className="text-sm text-gray-600">
+                                  {advocateSearchResults.total_establishments}
+                                </p>
+                              )}
+                              {advocateSearchResults.total_cases && (
+                                <p className="text-sm font-semibold">
+                                  {advocateSearchResults.total_cases}
+                                </p>
+                              )}
+                            </div>
+
+                            {selectedCases.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={handleAddSelectedCases}
+                                className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                              >
+                                Add Selected Cases ({selectedCases.length})
+                              </button>
+                            )}
+                          </div>
                         </div>
+
+                        {/* Controls */}
+                        <div className="flex justify-between items-center mb-4">
+                          <h3 className="text-lg font-medium">Search Results</h3>
+                          <div className="flex items-center space-x-2">
+                            <label htmlFor="itemsPerPage" className="text-sm text-gray-600">
+                              Show:
+                            </label>
+                            <select
+                              id="itemsPerPage"
+                              value={itemsPerPage}
+                              onChange={handleItemsPerPageChange}
+                              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                            >
+                              <option value={5}>5</option>
+                              <option value={10}>10</option>
+                              <option value={25}>25</option>
+                              <option value={50}>50</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {/* Table */}
+                        <div className="overflow-hidden border border-gray-200 rounded-lg">
+                          <div className="overflow-x-auto" style={{ maxHeight: '500px' }}>
+                            <table className="min-w-full divide-y divide-gray-200">
+                              <thead className="bg-gray-50 sticky top-0">
+                                <tr>
+                                  <th className="px-3 py-3 text-left">
+                                    <div className="flex items-center">
+                                      <input
+                                        type="checkbox"
+                                        checked={selectAll}
+                                        onChange={handleSelectAllChange}
+                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                      />
+                                    </div>
+                                  </th>
+                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    #
+                                  </th>
+                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Case Type/Number/Year
+                                  </th>
+                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Petitioner Name Vs Respondent Name
+                                  </th>
+                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Advocate
+                                  </th>
+                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    View
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="bg-white divide-y divide-gray-200">
+                                {paginatedCases.map((caseItem: CaseDetail, index: number) => (
+                                  <tr key={caseItem.cnr_no} className="hover:bg-gray-50">
+                                    <td className="px-3 py-3 whitespace-nowrap">
+                                      <input
+                                        type="checkbox"
+                                        checked={selectedCases.includes(caseItem.cnr_no)}
+                                        onChange={() => toggleCaseSelection(caseItem.cnr_no)}
+                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                      />
+                                    </td>
+                                    <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
+                                      {indexOfFirstCase + index + 1}
+                                    </td>
+                                    <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
+                                      {caseItem.case_type_number_year || '-'}
+                                    </td>
+                                    <td className="px-3 py-3 text-sm text-gray-500">
+                                      {caseItem.parties ? (
+                                        <div>{renderWithLineBreaks(caseItem.parties)}</div>
+                                      ) : (
+                                        '-'
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-3 text-sm text-gray-500">
+                                      {caseItem.advocate ? (
+                                        <div>{renderWithLineBreaks(caseItem.advocate)}</div>
+                                      ) : (
+                                        '-'
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
+                                      <button
+                                        onClick={() => handleAddCase(caseItem.cnr_no)}
+                                        className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
+                                      >
+                                        Add Case
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        {/* Pagination */}
+                        {totalPages > 1 && (
+                          <div className="flex items-center justify-between px-4 py-3 sm:px-6 mt-4">
+                            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                              <div>
+                                <p className="text-sm text-gray-700">
+                                  Showing{' '}
+                                  <span className="font-medium">{indexOfFirstCase + 1}</span> to{' '}
+                                  <span className="font-medium">
+                                    {Math.min(
+                                      indexOfLastCase,
+                                      advocateSearchResults.case_details.length
+                                    )}
+                                  </span>{' '}
+                                  of{' '}
+                                  <span className="font-medium">
+                                    {advocateSearchResults.case_details.length}
+                                  </span>{' '}
+                                  results
+                                </p>
+                              </div>
+                              <div>
+                                <nav className="isolate inline-flex" aria-label="Pagination">
+                                  <button
+                                    onClick={handlePreviousPage}
+                                    disabled={currentPage === 1}
+                                    className={`relative inline-flex items-center border-r-0 px-2 py-2 ${
+                                      currentPage === 1
+                                        ? 'text-gray-300 cursor-not-allowed'
+                                        : 'text-gray-500 hover:bg-gray-100'
+                                    } border border-gray-300`}
+                                  >
+                                    <span className="sr-only">Previous</span>
+                                    <svg
+                                      className="h-5 w-5"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                      aria-hidden="true"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z"
+                                        clipRule="evenodd"
+                                      />
+                                    </svg>
+                                  </button>
+                                  {generatePageNumbers().map((page, index) =>
+                                    page === 'ellipsis-start' || page === 'ellipsis-end' ? (
+                                      <span
+                                        key={`ellipsis-${index}`}
+                                        className="relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300"
+                                      >
+                                        &hellip;
+                                      </span>
+                                    ) : (
+                                      <button
+                                        key={`page-${index}`}
+                                        onClick={() => handlePageClick(page)}
+                                        className={`relative inline-flex items-center border-r-0 px-4 py-2 text-sm font-medium ${
+                                          currentPage === page
+                                            ? 'bg-blue-600 text-white border-blue-600 z-10'
+                                            : 'text-gray-900 border-gray-300 hover:bg-gray-100'
+                                        } border`}
+                                      >
+                                        {page}
+                                      </button>
+                                    )
+                                  )}
+                                  <button
+                                    onClick={handleNextPage}
+                                    disabled={currentPage === totalPages}
+                                    className={`relative inline-flex items-center px-2 py-2 ${
+                                      currentPage === totalPages
+                                        ? 'text-gray-300 cursor-not-allowed'
+                                        : 'text-gray-500 hover:bg-gray-100'
+                                    } border border-gray-300`}
+                                  >
+                                    <span className="sr-only">Next</span>
+                                    <svg
+                                      className="h-5 w-5"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                      aria-hidden="true"
+                                    >
+                                      <path
+                                        fillRule="evenodd"
+                                        d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
+                                        clipRule="evenodd"
+                                      />
+                                    </svg>
+                                  </button>
+                                </nav>
+                              </div>
+                            </div>
+                            <div className="flex flex-1 justify-between sm:hidden">
+                              <button
+                                onClick={handlePreviousPage}
+                                disabled={currentPage === 1}
+                                className={`relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
+                                  currentPage === 1
+                                    ? 'text-gray-300 cursor-not-allowed'
+                                    : 'text-gray-700 hover:bg-gray-50'
+                                }`}
+                              >
+                                Previous
+                              </button>
+                              <button
+                                onClick={handleNextPage}
+                                disabled={currentPage === totalPages}
+                                className={`relative ml-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium ${
+                                  currentPage === totalPages
+                                    ? 'text-gray-300 cursor-not-allowed'
+                                    : 'text-gray-700 hover:bg-gray-50'
+                                }`}
+                              >
+                                Next
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
 
+                    {/* Loading spinner */}
                     {isAdvocateSearchLoading && (
                       <div className="flex justify-center mt-8">
                         <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500"></div>
@@ -1022,11 +1416,11 @@ const SearchCases: NextPage = () => {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
-                      <select className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
-                        <option value="">Select Year</option>
-                        <option value="2023">2023</option>
-                        <option value="2022">2022</option>
-                      </select>
+                      <input
+                        type="text"
+                        className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Year"
+                      />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
