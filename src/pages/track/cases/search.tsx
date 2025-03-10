@@ -238,6 +238,19 @@ const SearchCases: NextPage = () => {
     }
   }
 
+  // Used by the pagination component
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      // Set the flag to prevent unwanted side effects
+      setIsPageChanging(true)
+      // Update page state
+      setCurrentPage((prev) => prev + 1)
+      // Reset the flag after a short delay
+      setTimeout(() => setIsPageChanging(false), 50)
+    }
+  }
+
   // Redirect to home if not authenticated
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
@@ -890,6 +903,24 @@ const SearchCases: NextPage = () => {
     return status ? status.charAt(0).toUpperCase() + status.slice(1) : 'In Queue'
   }
 
+  // Function to safely change page by updating URL
+  const changePage = (newPage: number) => {
+    if (newPage < 1) newPage = 1
+
+    // Update URL with the new page
+    router.push(
+      {
+        pathname: router.pathname,
+        query: {
+          ...router.query,
+          page: newPage
+        }
+      },
+      undefined,
+      { shallow: true }
+    )
+  }
+
   // Create a simple Pagination component that manages its own state
   const PaginationComponent = () => {
     // Define internal state for pagination
@@ -898,7 +929,8 @@ const SearchCases: NextPage = () => {
     // Update local page and propagate to main component
     const onPageChange = (page: number) => {
       setLocalPage(page)
-      setTimeout(() => setCurrentPage(page), 0)
+      // Use changePage to update URL and handle page change properly
+      changePage(page)
     }
 
     // Generate page buttons based on current configuration
