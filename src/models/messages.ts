@@ -19,6 +19,7 @@ export interface SimpleMessage {
 export interface BackendMessage {
   id: number
   content: string
+  case_content?: string
   conversation_id: number
   created_at: string
   updated_at: string

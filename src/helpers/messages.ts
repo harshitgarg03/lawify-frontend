@@ -22,7 +22,8 @@ export const convertBackendMessageToSimpleMessage = (
 ): SimpleMessage => {
   return {
     role: backendMessage.is_user_message ? 'user' : 'assistant',
-    content: backendMessage.content
+    content: backendMessage.content,
+    doc_content: backendMessage.case_content ?? ''
   }
 }
 

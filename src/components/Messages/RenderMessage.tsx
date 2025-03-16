@@ -1,17 +1,54 @@
 import ChatGPTPng from '@img/logos/chatgpt.png'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { SimpleMessage } from '@models/messages'
+import { useState } from 'react'
+import { FaTimes } from 'react-icons/fa'
+import { FaFileContract } from 'react-icons/fa6'
 
 interface RenderMessageProps {
   message: SimpleMessage
   isUser: boolean
 }
 
+// A wrapper for MarkdownRenderer with compact spacing
+const CompactMarkdown = ({ content }: { content: string }) => {
+  return (
+    <div className="compact-markdown [&_.prose]:!mb-0 [&_p]:!mb-1">
+      <MarkdownRenderer markdownContent={content} />
+    </div>
+  )
+}
+
 const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
+  console.log('message', message)
+  const [isDocumentOpen, setIsDocumentOpen] = useState(false)
   const justify = isUser ? 'justify-end' : 'justify-start'
   const messageBoxStyling = isUser
     ? 'bg-bg_color-messagebox max-w-[70%] mr-2 ml-auto px-6 py-4 rounded-3xl'
     : 'ml-2'
+
+  // Extract document title and short description from doc_content
+  const getDocumentPreview = () => {
+    const content = message?.doc_content ?? ''
+    const lines = content.split('\n').filter((line) => line.trim().length > 0)
+    const title = lines[0]?.replace(/^#+\s*/, '') || 'Document'
+
+    // Get first paragraph that's not a heading as description
+    let description = ''
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].startsWith('#')) {
+        description = lines[i]
+        break
+      }
+    }
+
+    if (description.length > 100) {
+      description = description.substring(0, 100) + '...'
+    }
+    return { title, description }
+  }
+
+  const { title, description } = getDocumentPreview()
 
   return (
     <div className={`fade-up mb-12 flex ${justify}`}>
@@ -26,18 +63,65 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
       <div className="flex flex-col">
         {/* the message box */}
         <div className={`${messageBoxStyling}`}>
-          {!isUser && <MarkdownRenderer markdownContent={message?.content as string} />}
-          {isUser && <>{(message?.content as string).trim()}</>}
+          {!isUser && <MarkdownRenderer markdownContent={message?.content || ''} />}
+          {isUser && <>{(message?.content ?? '').trim()}</>}
         </div>
 
-        {/* the case content */}
+        {/* Document Preview */}
         {!isUser && message?.doc_content && message?.doc_content.length > 0 && (
-          <div className="flex flex-col">
-            <div className="my-7">Here is the Case Content:</div>
-            <MarkdownRenderer markdownContent={message?.doc_content as string} />
+          <div className="mt-4">
+            <div
+              className="border border-border_color-primary rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+              onClick={() => setIsDocumentOpen(true)}
+            >
+              <div className="flex items-stretch gap-3">
+                <div className=" flex items-center">
+                  <FaFileContract size={24} />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium text-gray-800">
+                    <CompactMarkdown content={title} />
+                  </div>
+                  <div className="text-sm text-gray-600 mt-1">
+                    <CompactMarkdown content={description} />
+                  </div>
+                  <div className="mt-2 text-xs text-blue-600">Click to view document</div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
+
+      {/* Document Popup */}
+      {isDocumentOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
+            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="font-semibold text-lg">
+                <MarkdownRenderer markdownContent={title} />
+              </h3>
+              <button
+                onClick={() => setIsDocumentOpen(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                <FaTimes size={20} />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto flex-1">
+              <MarkdownRenderer markdownContent={message?.doc_content ?? ''} />
+            </div>
+            <div className="p-4 border-t border-gray-200 flex justify-end">
+              <button
+                onClick={() => setIsDocumentOpen(false)}
+                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-md text-gray-800 transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
