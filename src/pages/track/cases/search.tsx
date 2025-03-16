@@ -52,6 +52,7 @@ interface CourtEstablishment {
   courtestablishmentid: number
   courtestablishment: string
   courtcomplex_id: number
+  org_courtestablishment_id?: number // Add this field as optional
   isactive: boolean
 }
 
@@ -59,6 +60,18 @@ interface CourtEstablishment {
 interface SelectOption {
   value: number
   label: string
+}
+
+// Define types for the case type data
+interface CaseType {
+  casetypeid: number
+  org_state_id: number
+  org_district_id: number
+  org_courtcomplex_id: number
+  org_courtestablishment_id: number
+  org_casetype_id: string
+  casetype: string
+  isactive: boolean
 }
 
 // At the top of the file, add a constant for the API base URL with a fallback
@@ -214,6 +227,14 @@ const SearchCases: NextPage = () => {
   // We'll keep this but update it to be marked as intentionally unused
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isLoadingQueue, setIsLoadingQueue] = useState(false)
+
+  // Add state for case types
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [caseTypes, setCaseTypes] = useState<CaseType[]>([])
+  const [selectedCaseTypeId, setSelectedCaseTypeId] = useState<number | null>(null)
+  const [loadingCaseTypes, setLoadingCaseTypes] = useState(false)
+  const [caseTypeError, setCaseTypeError] = useState<string | null>(null)
+  const [caseTypeOptions, setCaseTypeOptions] = useState<SelectOption[]>([])
 
   // Add a ref to keep track of previous search results
   const prevSearchResultsRef = React.useRef<CaseDetail[]>([])
@@ -551,6 +572,92 @@ const SearchCases: NextPage = () => {
     }
     // We no longer need the else branch as safeSetCurrentPage already updates the ref
   }, [currentPage, isAdvocateSearchLoading, isPageChanging])
+
+  // Add this function before the return statement, alongside other fetch functions
+  const fetchCaseTypes = async () => {
+    if (selectedStateId && selectedDistrictId && selectedCourtComplexId) {
+      setLoadingCaseTypes(true)
+      setCaseTypeError(null)
+
+      try {
+        const apiUrl = API_BASE_URL
+
+        // Find the selected objects to get their org IDs
+        const selectedState = states.find((state) => state.stateid === selectedStateId)
+        const selectedDistrict = districts.find(
+          (district) => district.districtid === selectedDistrictId
+        )
+        const selectedComplex = courtComplexes.find(
+          (complex) => complex.courtcomplexid === selectedCourtComplexId
+        )
+
+        // Only proceed if we can find all the required objects
+        if (!selectedState || !selectedDistrict || !selectedComplex) {
+          setCaseTypeError('Could not find selected court information')
+          setLoadingCaseTypes(false)
+          return
+        }
+
+        // Build the query parameters using org IDs
+        const params = new URLSearchParams({
+          state_id: selectedState.org_state_id.toString(),
+          district_id: selectedDistrict.org_district_id.toString(),
+          court_complex_id: selectedComplex.org_courtcomplex_id.toString()
+        })
+
+        console.log('Fetching case types with params:', Object.fromEntries(params.entries()))
+
+        // Make the API call
+        const response = await axios.get(
+          `${apiUrl}/district-court-track/case-types/criteria?${params.toString()}`
+        )
+
+        if (response.data && response.data.case_types) {
+          console.log('API response received with', response.data.case_types.length, 'case types')
+          console.log('First few case types:', response.data.case_types.slice(0, 3))
+
+          setCaseTypes(response.data.case_types)
+          // Transform to react-select options
+          setCaseTypeOptions(
+            response.data.case_types.map((caseType: CaseType) => ({
+              value: caseType.casetypeid,
+              label: caseType.casetype
+            }))
+          )
+        } else {
+          setCaseTypeError('Invalid response format')
+        }
+      } catch (error) {
+        console.error('Error fetching case types:', error)
+        setCaseTypeError('Failed to fetch case types. Please try again.')
+      } finally {
+        setLoadingCaseTypes(false)
+      }
+    } else {
+      // Clear case types when required parameters are not selected
+      setCaseTypes([])
+      setCaseTypeOptions([])
+    }
+  }
+
+  // Add the effect to fetch case types when activeTab is 'case' and dependencies change
+  useEffect(() => {
+    if (activeTab === 'case') {
+      fetchCaseTypes()
+    }
+  }, [
+    activeTab,
+    selectedStateId,
+    selectedDistrictId,
+    selectedCourtComplexId,
+    selectedCourtEstablishmentId
+  ])
+
+  // Add a handler for case type selection
+  const handleCaseTypeChange = (option: SelectOption | null) => {
+    const caseTypeId = option ? option.value : null
+    setSelectedCaseTypeId(caseTypeId)
+  }
 
   if (!isLoaded || !isSignedIn) {
     return null
@@ -1386,17 +1493,41 @@ const SearchCases: NextPage = () => {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Case Type
+                        Case Type <span className="text-red-500">*</span>
                       </label>
-                      <select className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
-                        <option value="">Select Case Type</option>
-                        <option value="Civil">Civil</option>
-                        <option value="Criminal">Criminal</option>
-                      </select>
+                      <div>
+                        {loadingCaseTypes ? (
+                          <div className="flex items-center justify-center h-10 w-full border border-gray-300 rounded-md bg-gray-50">
+                            <span className="text-sm text-gray-500">Loading case types...</span>
+                          </div>
+                        ) : caseTypeError ? (
+                          <div className="flex items-center justify-center h-10 w-full border border-red-300 rounded-md bg-red-50">
+                            <span className="text-sm text-red-500">{caseTypeError}</span>
+                          </div>
+                        ) : (
+                          <Select
+                            options={caseTypeOptions}
+                            onChange={handleCaseTypeChange}
+                            value={
+                              caseTypeOptions.find(
+                                (option) => option.value === selectedCaseTypeId
+                              ) || null
+                            }
+                            placeholder="Select case type"
+                            isClearable
+                            isSearchable
+                            isDisabled={
+                              !selectedStateId || !selectedDistrictId || !selectedCourtComplexId
+                            }
+                            styles={customSelectStyles}
+                            className="text-sm"
+                          />
+                        )}
+                      </div>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Case Number
+                        Case Number <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="text"
@@ -1405,15 +1536,26 @@ const SearchCases: NextPage = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Year</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Year <span className="text-red-500">*</span>
+                      </label>
                       <select className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
                         <option value="">Select Year</option>
-                        <option value="2023">2023</option>
-                        <option value="2022">2022</option>
+                        {Array.from({ length: 10 }, (_, i) => {
+                          const year = new Date().getFullYear() - i
+                          return (
+                            <option key={year} value={year}>
+                              {year}
+                            </option>
+                          )
+                        })}
                       </select>
                     </div>
                     <div className="col-span-3">
-                      <button className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-md">
+                      <button
+                        className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-md"
+                        disabled={!selectedCaseTypeId}
+                      >
                         Submit
                       </button>
                     </div>
