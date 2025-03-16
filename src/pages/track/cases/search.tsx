@@ -62,7 +62,7 @@ interface SelectOption {
 }
 
 // At the top of the file, add a constant for the API base URL with a fallback
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
 
 // Add a new function to fetch cases by advocate name
 const fetchCasesByAdvocateName = async (data: {
@@ -75,9 +75,12 @@ const fetchCasesByAdvocateName = async (data: {
   courtComplexCode: string
 }) => {
   try {
-    const apiUrl = API_BASE_URL;
-    console.log('API URL for advocate search:', `${apiUrl}/district-court-track/fetch-by-advocate-name`);
-    
+    const apiUrl = API_BASE_URL
+    console.log(
+      'API URL for advocate search:',
+      `${apiUrl}/district-court-track/fetch-by-advocate-name`
+    )
+
     const response = await axios.post(
       `${apiUrl}/district-court-track/fetch-by-advocate-name`,
       data,
@@ -136,18 +139,21 @@ const SearchCases: NextPage = () => {
   const { isSignedIn, isLoaded } = useAuth()
   const { user } = useUser()
   const router = useRouter()
-  
+
   // Log environment variables for debugging
   useEffect(() => {
-    console.log('Environment variables check:');
-    console.log('NEXT_PUBLIC_API_BASE_URL:', process.env.NEXT_PUBLIC_API_BASE_URL || 'Not set');
-    console.log('Using API_BASE_URL:', API_BASE_URL);
-    
+    console.log('Environment variables check:')
+    console.log('NEXT_PUBLIC_API_BASE_URL:', process.env.NEXT_PUBLIC_API_BASE_URL || 'Not set')
+    console.log('Using API_BASE_URL:', API_BASE_URL)
+
     // If API base URL is not set, provide guidance
     if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
-      console.warn('NEXT_PUBLIC_API_BASE_URL is not set. Using fallback URL for development:', API_BASE_URL);
+      console.warn(
+        'NEXT_PUBLIC_API_BASE_URL is not set. Using fallback URL for development:',
+        API_BASE_URL
+      )
     }
-  }, []);
+  }, [])
 
   const [showCourtTypeModal, setShowCourtTypeModal] = useState(true)
   const [selectedCourtType, setSelectedCourtType] = useState<string | null>(null)
@@ -217,7 +223,7 @@ const SearchCases: NextPage = () => {
 
   // Track whether page is being changed intentionally
   const [isPageChanging, setIsPageChanging] = useState(false)
-  
+
   // Wrap safeSetCurrentPage in useCallback to make it stable for dependencies
   const safeSetCurrentPage = useCallback((page: number) => {
     lastSetPageRef.current = page
@@ -242,72 +248,50 @@ const SearchCases: NextPage = () => {
   // A unified method to change pages that handles all the state updates
   const changePage = (newPage: number) => {
     if (newPage < 1) newPage = 1
-    if (newPage > totalPages) newPage = totalPages;
+    if (newPage > totalPages) newPage = totalPages
 
     // Set the flag to prevent unwanted side effects
-    setIsPageChanging(true);
-    
+    setIsPageChanging(true)
+
     // Using safeSetCurrentPage to update both the state and ref
-    safeSetCurrentPage(newPage);
-    
+    safeSetCurrentPage(newPage)
+
     // Update URL with the new page
-    router.push(
-      {
-        pathname: router.pathname,
-        query: {
-          ...router.query,
-          page: newPage
-        }
-      },
-      undefined,
-      { shallow: true }
-    ).then(() => {
-      // Reset the flag after the router change is complete
-      setIsPageChanging(false);
-    }).catch(() => {
-      // Make sure to reset the flag even if there's an error
-      setIsPageChanging(false);
-    });
+    router
+      .push(
+        {
+          pathname: router.pathname,
+          query: {
+            ...router.query,
+            page: newPage
+          }
+        },
+        undefined,
+        { shallow: true }
+      )
+      .then(() => {
+        // Reset the flag after the router change is complete
+        setIsPageChanging(false)
+      })
+      .catch(() => {
+        // Make sure to reset the flag even if there's an error
+        setIsPageChanging(false)
+      })
   }
 
   // Sync URL with currentPage when needed
   useEffect(() => {
     // Skip URL updates during page changing operations
-    if (isPageChanging) return;
+    if (isPageChanging) return
 
     // When component mounts or URL changes, get the page from URL
-    const urlPage = getPageFromUrl();
-    
+    const urlPage = getPageFromUrl()
+
     // Only update the page state if it's different and we're not already changing pages
     if (urlPage !== currentPage && !isPageChanging) {
-      safeSetCurrentPage(urlPage);
+      safeSetCurrentPage(urlPage)
     }
-  }, [router.query.page, isPageChanging, currentPage, safeSetCurrentPage]); // Added missing dependencies
-
-  // Modified page handling functions that use the unified changePage method
-  const handlePageClick = (page: string | number) => {
-    // Skip ellipsis
-    if (page === 'ellipsis-start' || page === 'ellipsis-end') {
-      return;
-    }
-
-    const pageNumber = Number(page);
-    if (!isNaN(pageNumber) && pageNumber > 0 && pageNumber <= totalPages) {
-      changePage(pageNumber);
-    }
-  }
-
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      changePage(currentPage - 1);
-    }
-  }
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      changePage(currentPage + 1);
-    }
-  }
+  }, [router.query.page, isPageChanging, currentPage, safeSetCurrentPage]) // Added missing dependencies
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -324,10 +308,8 @@ const SearchCases: NextPage = () => {
         setStateError(null)
 
         try {
-          const apiUrl = API_BASE_URL;
-          const response = await axios.get(
-            `${apiUrl}/district-court-track/states?active_only=true`
-          )
+          const apiUrl = API_BASE_URL
+          const response = await axios.get(`${apiUrl}/district-court-track/states?active_only=true`)
           if (response.data && response.data.states) {
             setStates(response.data.states)
             // Transform to react-select options
@@ -360,7 +342,7 @@ const SearchCases: NextPage = () => {
         setDistrictError(null)
 
         try {
-          const apiUrl = API_BASE_URL;
+          const apiUrl = API_BASE_URL
           const response = await axios.get(
             `${apiUrl}/district-court-track/districts/state/${selectedStateId}`
           )
@@ -400,7 +382,7 @@ const SearchCases: NextPage = () => {
         setCourtComplexError(null)
 
         try {
-          const apiUrl = API_BASE_URL;
+          const apiUrl = API_BASE_URL
           const response = await axios.get(
             `${apiUrl}/district-court-track/court-complexes/district/${selectedDistrictId}?active_only=true`
           )
@@ -453,7 +435,7 @@ const SearchCases: NextPage = () => {
         setCourtEstablishmentError(null)
 
         try {
-          const apiUrl = API_BASE_URL;
+          const apiUrl = API_BASE_URL
           // Check already added in previous edit
           const response = await axios.get(
             `${apiUrl}/district-court-track/court-establishments/complex/${selectedCourtComplex.org_courtcomplex_id}?active_only=true`
@@ -506,12 +488,13 @@ const SearchCases: NextPage = () => {
     setIsLoadingQueue(true)
 
     try {
-      const apiUrl = API_BASE_URL;
-      console.log('API URL for fetching user queue:', `${apiUrl}/district-court-track/cnr-queue/user/${user.id}`);
-      
-      const response = await axios.get(
+      const apiUrl = API_BASE_URL
+      console.log(
+        'API URL for fetching user queue:',
         `${apiUrl}/district-court-track/cnr-queue/user/${user.id}`
       )
+
+      const response = await axios.get(`${apiUrl}/district-court-track/cnr-queue/user/${user.id}`)
 
       console.log('User case queue fetched')
 
@@ -735,7 +718,7 @@ const SearchCases: NextPage = () => {
       setAdvocateSearchError('Failed to fetch data. Please try again.')
     } finally {
       setIsAdvocateSearchLoading(false)
-      
+
       // Fetch the user's case queue after search completes
       // to ensure we have the latest queue status for any cases in the results
       if (isSignedIn && user) {
@@ -776,9 +759,9 @@ const SearchCases: NextPage = () => {
 
     try {
       // Use the current advocate name from the search
-      const apiUrl = API_BASE_URL;
-      console.log('API URL for adding cases:', `${apiUrl}/district-court-track/cnr-queue/add`);
-      
+      const apiUrl = API_BASE_URL
+      console.log('API URL for adding cases:', `${apiUrl}/district-court-track/cnr-queue/add`)
+
       const response = await axios.post(
         `${apiUrl}/district-court-track/cnr-queue/add`,
         {
@@ -982,7 +965,7 @@ const SearchCases: NextPage = () => {
   const PaginationComponent = () => {
     // Update local page and propagate to main component
     const onPageChange = (page: number) => {
-      changePage(page);
+      changePage(page)
     }
 
     // Generate page buttons based on current configuration

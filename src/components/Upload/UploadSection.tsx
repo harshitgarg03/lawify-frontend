@@ -40,6 +40,11 @@ const UploadSection = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
+  const truncateFileType = (fileType: string, maxLength = 20) => {
+    const type = fileType || 'application/octet-stream'
+    return type.length > maxLength ? `${type.substring(0, maxLength)}...` : type
+  }
+
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files
     if (files) {
@@ -217,7 +222,7 @@ const UploadSection = ({
                   <div className="flex items-center gap-2">
                     <FaFile className="text-gray-400" />
                     <span className="text-sm text-gray-600">
-                      {fileData.file.type || 'application/octet-stream'}
+                      {truncateFileType(fileData.file.type)}
                     </span>
                     <span className="text-sm text-gray-600">
                       ({formatFileSize(fileData.file.size)})
