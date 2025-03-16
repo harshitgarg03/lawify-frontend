@@ -1,4 +1,4 @@
-import ChatGPTPng from '@img/logos/chatgpt.png'
+import ChatGPTPng from '@img/logos/lexi.png'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { SimpleMessage } from '@models/messages'
 import { useState } from 'react'

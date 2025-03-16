@@ -1,7 +1,7 @@
 import OutlineButton from '@components/Button/OutlineButton'
 import Layout from '@components/Layout/Layout'
 import { useRouter } from 'next/router'
-import logo from '@img/logos/chatgpt.png'
+import logo from '@img/logos/lexi.png'
 import Image from 'next/image'
 import { NAVIGATION_ITEMS_WiTHOUT_HOME } from '@constants/pages.constants'
 
