@@ -4,6 +4,8 @@ import { SimpleMessage } from '@models/messages'
 import { useState } from 'react'
 import { FaTimes } from 'react-icons/fa'
 import { FaFileContract } from 'react-icons/fa6'
+import IconButton from '@components/Button/IconButton'
+import Button from '@components/Button/Button'
 
 interface RenderMessageProps {
   message: SimpleMessage
@@ -15,6 +17,46 @@ const CompactMarkdown = ({ content }: { content: string }) => {
   return (
     <div className="compact-markdown [&_.prose]:!mb-0 [&_p]:!mb-1">
       <MarkdownRenderer markdownContent={content} />
+    </div>
+  )
+}
+
+interface DocumentPopupProps {
+  isOpen: boolean
+  onClose: () => void
+  title: string
+  content: string
+}
+
+const DocumentPopup = ({ isOpen, onClose, title, content }: DocumentPopupProps) => {
+  if (!isOpen) return null
+
+  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only close if the click is directly on the overlay (not its children)
+    if (e.target === e.currentTarget) {
+      onClose()
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+      onClick={handleOverlayClick}
+    >
+      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
+        <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+          <h3 className="font-semibold text-lg">
+            <MarkdownRenderer markdownContent={title} />
+          </h3>
+          <IconButton icon={<FaTimes />} onClick={onClose} size={5} />
+        </div>
+        <div className="p-6 overflow-y-auto flex-1">
+          <MarkdownRenderer markdownContent={content} />
+        </div>
+        <div className="p-4 border-t border-gray-200 flex justify-end">
+          <Button text="Close" onClick={onClose} bg="white" overrideStyle="px-6" />
+        </div>
+      </div>
     </div>
   )
 }
@@ -94,34 +136,12 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
       </div>
 
       {/* Document Popup */}
-      {isDocumentOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-              <h3 className="font-semibold text-lg">
-                <MarkdownRenderer markdownContent={title} />
-              </h3>
-              <button
-                onClick={() => setIsDocumentOpen(false)}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <FaTimes size={20} />
-              </button>
-            </div>
-            <div className="p-6 overflow-y-auto flex-1">
-              <MarkdownRenderer markdownContent={message?.doc_content ?? ''} />
-            </div>
-            <div className="p-4 border-t border-gray-200 flex justify-end">
-              <button
-                onClick={() => setIsDocumentOpen(false)}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-md text-gray-800 transition-colors"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DocumentPopup
+        isOpen={isDocumentOpen}
+        onClose={() => setIsDocumentOpen(false)}
+        title={title}
+        content={message?.doc_content ?? ''}
+      />
     </div>
   )
 }
