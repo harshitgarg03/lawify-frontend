@@ -1447,11 +1447,17 @@ const SearchCases: NextPage = () => {
                 <div>
                   {caseNumberSearchResults.total_establishments && (
                     <p className="text-sm text-gray-600">
+                      <span className="font-medium">
+                        Total Number of Establishments in Court Complex:
+                      </span>{' '}
                       {caseNumberSearchResults.total_establishments}
                     </p>
                   )}
                   {caseNumberSearchResults.total_cases && (
-                    <p className="text-sm font-semibold">{caseNumberSearchResults.total_cases}</p>
+                    <p className="text-sm font-medium">
+                      <span className="font-medium">Total number of cases:</span>{' '}
+                      {caseNumberSearchResults.total_cases}
+                    </p>
                   )}
                 </div>
 
@@ -2059,11 +2065,15 @@ const SearchCases: NextPage = () => {
                             <div>
                               {caseNumberSearchResults.total_establishments && (
                                 <p className="text-sm text-gray-600">
+                                  <span className="font-medium">
+                                    Total Number of Establishments in Court Complex:
+                                  </span>{' '}
                                   {caseNumberSearchResults.total_establishments}
                                 </p>
                               )}
                               {caseNumberSearchResults.total_cases && (
-                                <p className="text-sm font-semibold">
+                                <p className="text-sm font-medium">
+                                  <span className="font-medium">Total number of cases:</span>{' '}
                                   {caseNumberSearchResults.total_cases}
                                 </p>
                               )}
@@ -2494,11 +2504,15 @@ const SearchCases: NextPage = () => {
                             <div>
                               {advocateSearchResults.total_establishments && (
                                 <p className="text-sm text-gray-600">
+                                  <span className="font-medium">
+                                    Total Number of Establishments in Court Complex:
+                                  </span>{' '}
                                   {advocateSearchResults.total_establishments}
                                 </p>
                               )}
                               {advocateSearchResults.total_cases && (
-                                <p className="text-sm font-semibold">
+                                <p className="text-sm font-medium">
+                                  <span className="font-medium">Total number of cases:</span>{' '}
                                   {advocateSearchResults.total_cases}
                                 </p>
                               )}
