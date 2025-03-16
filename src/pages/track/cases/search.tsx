@@ -1439,7 +1439,7 @@ const SearchCases: NextPage = () => {
         </div>
 
         {/* Case Number Search Results Section - Similar to Advocate Results */}
-        {caseNumberSearchResults.case_list.length > 0 && (
+        {caseNumberSearchResults.case_list && caseNumberSearchResults.case_list.length > 0 ? (
           <div className="mt-8">
             {/* Summary Information */}
             <div className="mb-4 p-4 bg-gray-50 rounded-lg">
@@ -1682,6 +1682,46 @@ const SearchCases: NextPage = () => {
               </div>
             </div>
           </div>
+        ) : (
+          /* Show this when API call completes but no cases are found */
+          !isCaseNumberSearchLoading &&
+          caseNumberSearchResults.case_list !== undefined &&
+          !caseNumberSearchError && (
+            <div className="mt-8 p-6 bg-gray-50 rounded-lg text-center">
+              <div className="flex flex-col items-center justify-center">
+                <div className="text-gray-400 mb-3">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-12 w-12"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-medium text-gray-700 mb-1">No Cases Found</h3>
+                <p className="text-gray-500 mb-4">
+                  We couldn&apos;t find any cases matching your search criteria. Please try with
+                  different parameters.
+                </p>
+                <div className="text-sm text-gray-600 bg-white p-3 rounded-md border border-gray-200 w-full max-w-lg">
+                  <div className="font-medium mb-1">Search tips:</div>
+                  <ul className="list-disc list-inside space-y-1">
+                    <li>Check if the case number is entered correctly</li>
+                    <li>Verify the case year</li>
+                    <li>Make sure you&apos;ve selected the correct case type</li>
+                    <li>Try searching in different court complexes</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )
         )}
 
         {/* Loading spinner */}
@@ -2057,7 +2097,8 @@ const SearchCases: NextPage = () => {
                     </div>
 
                     {/* Case Number Search Results Section - Similar to Advocate Results */}
-                    {caseNumberSearchResults.case_list.length > 0 && (
+                    {caseNumberSearchResults.case_list &&
+                    caseNumberSearchResults.case_list.length > 0 ? (
                       <div className="mt-8">
                         {/* Summary Information */}
                         <div className="mb-4 p-4 bg-gray-50 rounded-lg">
@@ -2320,6 +2361,48 @@ const SearchCases: NextPage = () => {
                           </div>
                         </div>
                       </div>
+                    ) : (
+                      /* Show this when API call completes but no cases are found */
+                      !isCaseNumberSearchLoading &&
+                      caseNumberSearchResults.case_list !== undefined &&
+                      !caseNumberSearchError && (
+                        <div className="mt-8 p-6 bg-gray-50 rounded-lg text-center">
+                          <div className="flex flex-col items-center justify-center">
+                            <div className="text-gray-400 mb-3">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-12 w-12"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={1.5}
+                                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                            </div>
+                            <h3 className="text-lg font-medium text-gray-700 mb-1">
+                              No Cases Found
+                            </h3>
+                            <p className="text-gray-500 mb-4">
+                              We couldn&apos;t find any cases matching your search criteria. Please
+                              try with different parameters.
+                            </p>
+                            <div className="text-sm text-gray-600 bg-white p-3 rounded-md border border-gray-200 w-full max-w-lg">
+                              <div className="font-medium mb-1">Search tips:</div>
+                              <ul className="list-disc list-inside space-y-1">
+                                <li>Check if the case number is entered correctly</li>
+                                <li>Verify the case year</li>
+                                <li>Make sure you&apos;ve selected the correct case type</li>
+                                <li>Try searching in different court complexes</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      )
                     )}
 
                     {/* Loading spinner */}
@@ -2496,7 +2579,7 @@ const SearchCases: NextPage = () => {
                     </div>
 
                     {/* Results Section */}
-                    {advocateSearchResults.case_details.length > 0 && (
+                    {advocateSearchResults.case_details.length > 0 ? (
                       <div className="mt-8">
                         {/* Summary Information */}
                         <div className="mb-4 p-4 bg-gray-50 rounded-lg">
@@ -2757,6 +2840,50 @@ const SearchCases: NextPage = () => {
                         {/* Pagination */}
                         {totalPages > 1 && <PaginationComponent />}
                       </div>
+                    ) : (
+                      /* Show this when API call completes but no advocate cases are found */
+                      !isAdvocateSearchLoading &&
+                      advocateSearchResults.case_details !== undefined &&
+                      !advocateSearchError && (
+                        <div className="mt-8 p-6 bg-gray-50 rounded-lg text-center">
+                          <div className="flex flex-col items-center justify-center">
+                            <div className="text-gray-400 mb-3">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-12 w-12"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={1.5}
+                                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                            </div>
+                            <h3 className="text-lg font-medium text-gray-700 mb-1">
+                              No Cases Found
+                            </h3>
+                            <p className="text-gray-500 mb-4">
+                              We couldn&apos;t find any cases for the specified advocate. Please try
+                              with different parameters.
+                            </p>
+                            <div className="text-sm text-gray-600 bg-white p-3 rounded-md border border-gray-200 w-full max-w-lg">
+                              <div className="font-medium mb-1">Search tips:</div>
+                              <ul className="list-disc list-inside space-y-1">
+                                <li>Verify the advocate name spelling</li>
+                                <li>Try using a different case status</li>
+                                <li>
+                                  Check if the advocate is registered in the selected court complex
+                                </li>
+                                <li>Try searching for a partial name instead of the full name</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      )
                     )}
 
                     {/* Loading spinner */}
