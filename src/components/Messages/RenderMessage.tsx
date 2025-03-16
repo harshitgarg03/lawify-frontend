@@ -3,9 +3,9 @@ import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { SimpleMessage } from '@models/messages'
 import { useState } from 'react'
 import { FaTimes } from 'react-icons/fa'
-import { FaFileContract } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
+import { FaRegFileAlt } from 'react-icons/fa'
 
 interface RenderMessageProps {
   message: SimpleMessage
@@ -61,13 +61,13 @@ const DocumentPopup = ({ isOpen, onClose, title, content }: DocumentPopupProps) 
   )
 }
 
-const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
-  console.log('message', message)
+interface MessageWithCaseContentProps {
+  message: SimpleMessage
+  messageContent: string
+}
+
+const MessageWithCaseContent = ({ message, messageContent }: MessageWithCaseContentProps) => {
   const [isDocumentOpen, setIsDocumentOpen] = useState(false)
-  const justify = isUser ? 'justify-end' : 'justify-start'
-  const messageBoxStyling = isUser
-    ? 'bg-bg_color-messagebox max-w-[70%] mr-2 ml-auto px-6 py-4 rounded-3xl'
-    : 'ml-2'
 
   // Extract document title and short description from doc_content
   const getDocumentPreview = () => {
@@ -93,46 +93,33 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
   const { title, description } = getDocumentPreview()
 
   return (
-    <div className={`fade-up mb-12 flex ${justify}`}>
-      {!isUser && (
-        <img
-          src={ChatGPTPng.src}
-          className="h-8 w-8 p-1 rounded-full border border-border_color-primary"
-          alt="avatar"
-        />
-      )}
+    <>
+      {/* Message content */}
+      <div className="ml-2">
+        <MarkdownRenderer markdownContent={messageContent} />
+      </div>
 
-      <div className="flex flex-col">
-        {/* the message box */}
-        <div className={`${messageBoxStyling}`}>
-          {!isUser && <MarkdownRenderer markdownContent={message?.content || ''} />}
-          {isUser && <>{(message?.content ?? '').trim()}</>}
-        </div>
-
-        {/* Document Preview */}
-        {!isUser && message?.doc_content && message?.doc_content.length > 0 && (
-          <div className="mt-4">
-            <div
-              className="border border-border_color-primary rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition-colors"
-              onClick={() => setIsDocumentOpen(true)}
-            >
-              <div className="flex items-stretch gap-3">
-                <div className=" flex items-center">
-                  <FaFileContract size={24} />
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium text-gray-800">
-                    <CompactMarkdown content={title} />
-                  </div>
-                  <div className="text-sm text-gray-600 mt-1">
-                    <CompactMarkdown content={description} />
-                  </div>
-                  <div className="mt-2 text-xs text-blue-600">Click to view document</div>
-                </div>
+      {/* Document Preview */}
+      <div className="mt-4">
+        <div
+          className="border border-border_color-primary rounded-lg p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+          onClick={() => setIsDocumentOpen(true)}
+        >
+          <div className="flex items-stretch gap-3">
+            <div className="flex items-center text-text_color-secondary mx-2">
+              <FaRegFileAlt size={24} className="h-full w-auto" />
+            </div>
+            <div className="flex-1">
+              <div className="font-medium text-gray-800">
+                <CompactMarkdown content={title} />
               </div>
+              <div className="text-sm text-gray-600 mt-1">
+                <CompactMarkdown content={description} />
+              </div>
+              <div className="mt-2 text-xs text-blue-600">Click to view document</div>
             </div>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Document Popup */}
@@ -142,6 +129,48 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
         title={title}
         content={message?.doc_content ?? ''}
       />
+    </>
+  )
+}
+
+const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
+  const justify = isUser ? 'justify-end' : 'justify-start'
+  const messageBoxStyling = isUser
+    ? 'bg-bg_color-messagebox mr-2 ml-auto px-6 py-4 rounded-3xl'
+    : 'ml-2'
+
+  return (
+    <div className={`fade-up mb-12 flex ${justify}`}>
+      {!isUser && (
+        <img
+          src={ChatGPTPng.src}
+          className="h-8 w-8 p-1 rounded-full border border-border_color-primary"
+          alt="avatar"
+        />
+      )}
+
+      <div className={`flex flex-col ${isUser ? 'max-w-[70%]' : ''}`}>
+        {(() => {
+          // User message
+          if (isUser) {
+            return <div className={`${messageBoxStyling}`}>{(message?.content ?? '').trim()}</div>
+          }
+
+          // AI message with case content
+          if (message?.doc_content && message.doc_content.length > 0) {
+            return (
+              <MessageWithCaseContent message={message} messageContent={message?.content || ''} />
+            )
+          }
+
+          // Regular AI message
+          return (
+            <div className={`${messageBoxStyling}`}>
+              <MarkdownRenderer markdownContent={message?.content || ''} />
+            </div>
+          )
+        })()}
+      </div>
     </div>
   )
 }
