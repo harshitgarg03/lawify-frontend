@@ -54,7 +54,7 @@
   "license": "MIT",
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged"
+      "pre-commit": "yarn format && lint-staged"
     }
   },
   "lint-staged": {
