@@ -1539,17 +1539,11 @@ const SearchCases: NextPage = () => {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Year <span className="text-red-500">*</span>
                       </label>
-                      <select className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 rounded-md">
-                        <option value="">Select Year</option>
-                        {Array.from({ length: 10 }, (_, i) => {
-                          const year = new Date().getFullYear() - i
-                          return (
-                            <option key={year} value={year}>
-                              {year}
-                            </option>
-                          )
-                        })}
-                      </select>
+                      <input
+                        type="text"
+                        className="block w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter Year"
+                      />
                     </div>
                     <div className="col-span-3">
                       <button
