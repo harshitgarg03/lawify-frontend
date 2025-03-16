@@ -2,10 +2,9 @@ import ChatGPTPng from '@img/logos/chatgpt.png'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { SimpleMessage } from '@models/messages'
 import { useState } from 'react'
-import { FaTimes } from 'react-icons/fa'
+import { FaTimes, FaRegFileAlt } from 'react-icons/fa'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
-import { FaRegFileAlt } from 'react-icons/fa'
 
 interface RenderMessageProps {
   message: SimpleMessage
