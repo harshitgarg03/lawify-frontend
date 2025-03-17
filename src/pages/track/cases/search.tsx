@@ -1927,15 +1927,37 @@ const SearchCases: NextPage = () => {
     setPartyNamePage(page)
   }
 
+  // Create a deduplication function to remove duplicate case list items based on cnr_number
+  const deduplicatePartyNameCases = (cases: CaseListItem[]): CaseListItem[] => {
+    const uniqueCasesMap = new Map<string, CaseListItem>()
+
+    // Keep only the first occurrence of each CNR number
+    cases.forEach((caseItem) => {
+      if (!uniqueCasesMap.has(caseItem.cnr_number)) {
+        uniqueCasesMap.set(caseItem.cnr_number, caseItem)
+      }
+    })
+
+    return Array.from(uniqueCasesMap.values())
+  }
+
+  // Create a deduplicated version of the case list
+  const deduplicated_party_name_cases = partyNameSearchResults.case_list
+    ? deduplicatePartyNameCases(partyNameSearchResults.case_list)
+    : []
+
   // Party name search pagination calculations
   const partyNameTotalPages = Math.ceil(
-    (partyNameSearchResults.case_list?.length || 0) / partyNameItemsPerPage
+    (deduplicated_party_name_cases.length || 0) / partyNameItemsPerPage
   )
   const partyNameStartIndex = (partyNamePage - 1) * partyNameItemsPerPage
   const partyNameEndIndex = partyNameStartIndex + partyNameItemsPerPage
-  const paginatedPartyNameCases = partyNameSearchResults.case_list
-    ? partyNameSearchResults.case_list.slice(partyNameStartIndex, partyNameEndIndex)
-    : []
+
+  // Use the deduplicated list for pagination
+  const paginatedPartyNameCases = deduplicated_party_name_cases.slice(
+    partyNameStartIndex,
+    partyNameEndIndex
+  )
 
   // Party Name Search Pagination Component
   const PartyNamePaginationComponent = () => {
@@ -2021,11 +2043,11 @@ const SearchCases: NextPage = () => {
         )}
 
         <div className="text-sm text-gray-600">
-          {partyNameSearchResults.case_list && partyNameSearchResults.case_list.length > 0
+          {deduplicated_party_name_cases.length > 0
             ? `Showing ${partyNameStartIndex + 1} to ${Math.min(
                 partyNameEndIndex,
-                partyNameSearchResults.case_list.length
-              )} of ${partyNameSearchResults.case_list.length} entries`
+                deduplicated_party_name_cases.length
+              )} of ${deduplicated_party_name_cases.length} entries`
             : 'No entries to show'}
         </div>
       </div>
@@ -3059,11 +3081,8 @@ const SearchCases: NextPage = () => {
                             <div className="flex items-center justify-between">
                               <div className="text-sm text-gray-700">
                                 Showing {partyNameStartIndex + 1} to{' '}
-                                {Math.min(
-                                  partyNameEndIndex,
-                                  partyNameSearchResults.case_list.length
-                                )}{' '}
-                                of {partyNameSearchResults.case_list.length} results
+                                {Math.min(partyNameEndIndex, deduplicated_party_name_cases.length)}{' '}
+                                of {deduplicated_party_name_cases.length} results
                               </div>
                               {partyNameTotalPages > 1 && <PartyNamePaginationComponent />}
                             </div>
