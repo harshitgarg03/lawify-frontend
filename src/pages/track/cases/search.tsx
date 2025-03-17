@@ -17,6 +17,9 @@ import {
 import axios from 'axios'
 import Select from 'react-select'
 import React from 'react'
+import AdvocateSearchResultsTable from '@components/Track/Search/AdvocateSearchResultsTable'
+import CaseNumberSearchResultsTable from '@components/Track/Search/CaseNumberSearchResultsTable'
+import PartyNameSearchResultsTable from '@components/Track/Search/PartyNameSearchResultsTable'
 
 // Define types for the state data
 interface State {
@@ -1498,248 +1501,22 @@ const SearchCases: NextPage = () => {
 
         {/* Case Number Search Results Section - Similar to Advocate Results */}
         {caseNumberSearchResults.case_list && caseNumberSearchResults.case_list.length > 0 ? (
-          <div className="mt-8">
-            {/* Summary Information */}
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                <div>
-                  {caseNumberSearchResults.total_establishments && (
-                    <p className="text-sm text-gray-600">
-                      <span className="font-medium">
-                        Total Number of Establishments in Court Complex:
-                      </span>{' '}
-                      {caseNumberSearchResults.total_establishments}
-                    </p>
-                  )}
-                  {caseNumberSearchResults.total_cases && (
-                    <p className="text-sm font-medium">
-                      <span className="font-medium">Total number of cases:</span>{' '}
-                      {caseNumberSearchResults.total_cases}
-                    </p>
-                  )}
-                </div>
-
-                {/* Add Case Success and Error Messages */}
-                <div className="flex-1 mx-4">
-                  {addCaseSuccess && (
-                    <div className="text-sm text-green-600 font-medium bg-green-50 py-1 px-3 rounded border border-green-200">
-                      ✓ {addCaseSuccess}
-                    </div>
-                  )}
-                  {addCaseError && (
-                    <div className="text-sm text-red-600 font-medium bg-red-50 py-1 px-3 rounded border border-red-200">
-                      ✗ {addCaseError}
-                    </div>
-                  )}
-                </div>
-
-                {selectedCaseListItems.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleAddSelectedCaseListItems}
-                    disabled={isAddingCase}
-                    className={`px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                      isAddingCase ? 'opacity-70 cursor-not-allowed' : ''
-                    }`}
-                  >
-                    {isAddingCase ? (
-                      <>
-                        <span className="inline-block mr-2 h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                        Adding...
-                      </>
-                    ) : (
-                      `Add Selected Cases (${selectedCaseListItems.length})`
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Controls */}
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-medium">Search Results</h3>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-hidden border border-gray-200 rounded-lg">
-              <div className="overflow-x-auto" style={{ maxHeight: '500px' }}>
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50 sticky top-0">
-                    <tr>
-                      <th className="px-3 py-3 text-left">
-                        <div className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={selectAllCaseList}
-                            onChange={handleSelectAllCaseListChange}
-                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                          />
-                        </div>
-                      </th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        #
-                      </th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Case Type/Number/Year
-                      </th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Petitioner Name versus Respondent Name
-                      </th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Court Name
-                      </th>
-                      <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {caseNumberSearchResults.case_list.map(
-                      (caseItem: CaseListItem, _index: number) => (
-                        <tr key={caseItem.cnr_number} className="hover:bg-gray-50">
-                          <td className="px-3 py-3 whitespace-nowrap">
-                            <div className="flex items-center">
-                              {isCaseInQueue(caseItem.cnr_number) ? (
-                                <span className="text-xs text-gray-500 italic">In Queue</span>
-                              ) : (
-                                <input
-                                  type="checkbox"
-                                  checked={selectedCaseListItems.includes(caseItem.cnr_number)}
-                                  onChange={() => toggleCaseListItemSelection(caseItem.cnr_number)}
-                                  className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                />
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                            {caseItem.sr_no}
-                          </td>
-                          <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                            {caseItem.case_number_type_year || '-'}
-                          </td>
-                          <td className="px-3 py-3 text-sm text-gray-500">
-                            {caseItem.petitioner_vs_respondent ? (
-                              <div>{renderWithLineBreaks(caseItem.petitioner_vs_respondent)}</div>
-                            ) : (
-                              '-'
-                            )}
-                          </td>
-                          <td className="px-3 py-3 text-sm text-gray-500">
-                            {caseItem.court_name ? (
-                              <div>{renderWithLineBreaks(caseItem.court_name)}</div>
-                            ) : (
-                              '-'
-                            )}
-                          </td>
-                          <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
-                            {isCaseInQueue(caseItem.cnr_number) ? (
-                              <span
-                                className={`inline-flex items-center px-3 py-1 rounded text-xs ${
-                                  getCaseQueueStatus(caseItem.cnr_number) === 'pending'
-                                    ? 'bg-yellow-100 text-yellow-800'
-                                    : getCaseQueueStatus(caseItem.cnr_number) === 'completed'
-                                    ? 'bg-green-100 text-green-800'
-                                    : getCaseQueueStatus(caseItem.cnr_number) === 'failed'
-                                    ? 'bg-red-100 text-red-800'
-                                    : 'bg-blue-100 text-blue-800' // processing
-                                }`}
-                              >
-                                {getCaseQueueStatus(caseItem.cnr_number) === 'pending' && (
-                                  <svg
-                                    className="h-3 w-3 mr-1 text-yellow-500"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                    />
-                                  </svg>
-                                )}
-                                {getCaseQueueStatus(caseItem.cnr_number) === 'completed' && (
-                                  <svg
-                                    className="h-3 w-3 mr-1 text-green-500"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M5 13l4 4L19 7"
-                                    />
-                                  </svg>
-                                )}
-                                {getCaseQueueStatus(caseItem.cnr_number) === 'failed' && (
-                                  <svg
-                                    className="h-3 w-3 mr-1 text-red-500"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M6 18L18 6M6 6l12 12"
-                                    />
-                                  </svg>
-                                )}
-                                {getCaseQueueStatus(caseItem.cnr_number) === 'processing' && (
-                                  <svg
-                                    className="h-3 w-3 mr-1 text-blue-500 animate-spin"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                    />
-                                  </svg>
-                                )}
-                                {getFormattedStatus(caseItem.cnr_number)}
-                              </span>
-                            ) : (
-                              <button
-                                onClick={() => handleAddCaseFromList(caseItem.cnr_number)}
-                                className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
-                                disabled={
-                                  isAddingCase ||
-                                  selectedCaseListItems.includes(caseItem.cnr_number)
-                                }
-                              >
-                                {isAddingCase &&
-                                selectedCaseListItems.length === 1 &&
-                                selectedCaseListItems[0] === caseItem.cnr_number ? (
-                                  <span className="inline-flex items-center">
-                                    <span className="h-3 w-3 mr-1 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                    Adding...
-                                  </span>
-                                ) : selectedCaseListItems.includes(caseItem.cnr_number) ? (
-                                  <span className="inline-flex items-center">
-                                    <span className="mr-1">✓</span> Selected
-                                  </span>
-                                ) : (
-                                  'Add Case'
-                                )}
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      )
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
+          <CaseNumberSearchResultsTable
+            caseNumberSearchResults={caseNumberSearchResults}
+            addCaseSuccess={addCaseSuccess}
+            addCaseError={addCaseError}
+            selectedCaseListItems={selectedCaseListItems}
+            handleAddSelectedCaseListItems={handleAddSelectedCaseListItems}
+            isAddingCase={isAddingCase}
+            selectAllCaseList={selectAllCaseList}
+            handleSelectAllCaseListChange={handleSelectAllCaseListChange}
+            isCaseInQueue={isCaseInQueue}
+            getCaseQueueStatus={getCaseQueueStatus}
+            renderWithLineBreaks={renderWithLineBreaks}
+            toggleCaseListItemSelection={toggleCaseListItemSelection}
+            handleAddCaseFromList={handleAddCaseFromList}
+            getFormattedStatus={getFormattedStatus}
+          />
         ) : (
           /* Show this when API call completes but no cases are found */
           !isCaseNumberSearchLoading &&
@@ -2092,7 +1869,7 @@ const SearchCases: NextPage = () => {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center mb-6">
             <FiFileText className="text-blue-600 h-8 w-8 mr-3" />
-            <h2 className="text-xl font-semibold">Search Case</h2>
+            <h2 className="text-xl font-semibold">Search Case3</h2>
           </div>
 
           {selectedCourtType === 'District Courts' && (
@@ -2419,268 +2196,22 @@ const SearchCases: NextPage = () => {
                     {/* Case Number Search Results Section - Similar to Advocate Results */}
                     {caseNumberSearchResults.case_list &&
                     caseNumberSearchResults.case_list.length > 0 ? (
-                      <div className="mt-8">
-                        {/* Summary Information */}
-                        <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                            <div>
-                              {caseNumberSearchResults.total_establishments && (
-                                <p className="text-sm text-gray-600">
-                                  <span className="font-medium">
-                                    Total Number of Establishments in Court Complex:
-                                  </span>{' '}
-                                  {caseNumberSearchResults.total_establishments}
-                                </p>
-                              )}
-                              {caseNumberSearchResults.total_cases && (
-                                <p className="text-sm font-medium">
-                                  <span className="font-medium">Total number of cases:</span>{' '}
-                                  {caseNumberSearchResults.total_cases}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* Add Case Success and Error Messages */}
-                            <div className="flex-1 mx-4">
-                              {addCaseSuccess && (
-                                <div className="text-sm text-green-600 font-medium bg-green-50 py-1 px-3 rounded border border-green-200">
-                                  ✓ {addCaseSuccess}
-                                </div>
-                              )}
-                              {addCaseError && (
-                                <div className="text-sm text-red-600 font-medium bg-red-50 py-1 px-3 rounded border border-red-200">
-                                  ✗ {addCaseError}
-                                </div>
-                              )}
-                            </div>
-
-                            {selectedCaseListItems.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={handleAddSelectedCaseListItems}
-                                disabled={isAddingCase}
-                                className={`px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                                  isAddingCase ? 'opacity-70 cursor-not-allowed' : ''
-                                }`}
-                              >
-                                {isAddingCase ? (
-                                  <>
-                                    <span className="inline-block mr-2 h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                    Adding...
-                                  </>
-                                ) : (
-                                  `Add Selected Cases (${selectedCaseListItems.length})`
-                                )}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Controls */}
-                        <div className="flex justify-between items-center mb-4">
-                          <h3 className="text-lg font-medium">Search Results</h3>
-                        </div>
-
-                        {/* Table */}
-                        <div className="overflow-hidden border border-gray-200 rounded-lg">
-                          <div className="overflow-x-auto" style={{ maxHeight: '500px' }}>
-                            <table className="min-w-full divide-y divide-gray-200">
-                              <thead className="bg-gray-50 sticky top-0">
-                                <tr>
-                                  <th className="px-3 py-3 text-left">
-                                    <div className="flex items-center">
-                                      <input
-                                        type="checkbox"
-                                        checked={selectAllCaseList}
-                                        onChange={handleSelectAllCaseListChange}
-                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                      />
-                                    </div>
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    #
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Case Type/Number/Year
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Petitioner Name versus Respondent Name
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Court Name
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Actions
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody className="bg-white divide-y divide-gray-200">
-                                {caseNumberSearchResults.case_list.map(
-                                  (caseItem: CaseListItem, _index: number) => (
-                                    <tr key={caseItem.cnr_number} className="hover:bg-gray-50">
-                                      <td className="px-3 py-3 whitespace-nowrap">
-                                        <div className="flex items-center">
-                                          {isCaseInQueue(caseItem.cnr_number) ? (
-                                            <span className="text-xs text-gray-500 italic">
-                                              In Queue
-                                            </span>
-                                          ) : (
-                                            <input
-                                              type="checkbox"
-                                              checked={selectedCaseListItems.includes(
-                                                caseItem.cnr_number
-                                              )}
-                                              onChange={() =>
-                                                toggleCaseListItemSelection(caseItem.cnr_number)
-                                              }
-                                              className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                            />
-                                          )}
-                                        </div>
-                                      </td>
-                                      <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                                        {caseItem.sr_no}
-                                      </td>
-                                      <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                                        {caseItem.case_number_type_year || '-'}
-                                      </td>
-                                      <td className="px-3 py-3 text-sm text-gray-500">
-                                        {caseItem.petitioner_vs_respondent ? (
-                                          <div>
-                                            {renderWithLineBreaks(
-                                              caseItem.petitioner_vs_respondent
-                                            )}
-                                          </div>
-                                        ) : (
-                                          '-'
-                                        )}
-                                      </td>
-                                      <td className="px-3 py-3 text-sm text-gray-500">
-                                        {caseItem.court_name ? (
-                                          <div>{renderWithLineBreaks(caseItem.court_name)}</div>
-                                        ) : (
-                                          '-'
-                                        )}
-                                      </td>
-                                      <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
-                                        {isCaseInQueue(caseItem.cnr_number) ? (
-                                          <span
-                                            className={`inline-flex items-center px-3 py-1 rounded text-xs ${
-                                              getCaseQueueStatus(caseItem.cnr_number) === 'pending'
-                                                ? 'bg-yellow-100 text-yellow-800'
-                                                : getCaseQueueStatus(caseItem.cnr_number) ===
-                                                  'completed'
-                                                ? 'bg-green-100 text-green-800'
-                                                : getCaseQueueStatus(caseItem.cnr_number) ===
-                                                  'failed'
-                                                ? 'bg-red-100 text-red-800'
-                                                : 'bg-blue-100 text-blue-800' // processing
-                                            }`}
-                                          >
-                                            {getCaseQueueStatus(caseItem.cnr_number) ===
-                                              'pending' && (
-                                              <svg
-                                                className="h-3 w-3 mr-1 text-yellow-500"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                              >
-                                                <path
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                  strokeWidth={2}
-                                                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                />
-                                              </svg>
-                                            )}
-                                            {getCaseQueueStatus(caseItem.cnr_number) ===
-                                              'completed' && (
-                                              <svg
-                                                className="h-3 w-3 mr-1 text-green-500"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                              >
-                                                <path
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                  strokeWidth={2}
-                                                  d="M5 13l4 4L19 7"
-                                                />
-                                              </svg>
-                                            )}
-                                            {getCaseQueueStatus(caseItem.cnr_number) ===
-                                              'failed' && (
-                                              <svg
-                                                className="h-3 w-3 mr-1 text-red-500"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                              >
-                                                <path
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                  strokeWidth={2}
-                                                  d="M6 18L18 6M6 6l12 12"
-                                                />
-                                              </svg>
-                                            )}
-                                            {getCaseQueueStatus(caseItem.cnr_number) ===
-                                              'processing' && (
-                                              <svg
-                                                className="h-3 w-3 mr-1 text-blue-500 animate-spin"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                              >
-                                                <path
-                                                  strokeLinecap="round"
-                                                  strokeLinejoin="round"
-                                                  strokeWidth={2}
-                                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                                />
-                                              </svg>
-                                            )}
-                                            {getFormattedStatus(caseItem.cnr_number)}
-                                          </span>
-                                        ) : (
-                                          <button
-                                            onClick={() =>
-                                              handleAddCaseFromList(caseItem.cnr_number)
-                                            }
-                                            className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
-                                            disabled={
-                                              isAddingCase ||
-                                              selectedCaseListItems.includes(caseItem.cnr_number)
-                                            }
-                                          >
-                                            {isAddingCase &&
-                                            selectedCaseListItems.length === 1 &&
-                                            selectedCaseListItems[0] === caseItem.cnr_number ? (
-                                              <span className="inline-flex items-center">
-                                                <span className="h-3 w-3 mr-1 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                                Adding...
-                                              </span>
-                                            ) : selectedCaseListItems.includes(
-                                                caseItem.cnr_number
-                                              ) ? (
-                                              <span className="inline-flex items-center">
-                                                <span className="mr-1">✓</span> Selected
-                                              </span>
-                                            ) : (
-                                              'Add Case'
-                                            )}
-                                          </button>
-                                        )}
-                                      </td>
-                                    </tr>
-                                  )
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      </div>
+                      <CaseNumberSearchResultsTable
+                        caseNumberSearchResults={caseNumberSearchResults}
+                        addCaseSuccess={addCaseSuccess}
+                        addCaseError={addCaseError}
+                        selectedCaseListItems={selectedCaseListItems}
+                        handleAddSelectedCaseListItems={handleAddSelectedCaseListItems}
+                        isAddingCase={isAddingCase}
+                        selectAllCaseList={selectAllCaseList}
+                        handleSelectAllCaseListChange={handleSelectAllCaseListChange}
+                        isCaseInQueue={isCaseInQueue}
+                        getCaseQueueStatus={getCaseQueueStatus}
+                        renderWithLineBreaks={renderWithLineBreaks}
+                        toggleCaseListItemSelection={toggleCaseListItemSelection}
+                        handleAddCaseFromList={handleAddCaseFromList}
+                        getFormattedStatus={getFormattedStatus}
+                      />
                     ) : (
                       /* Show this when API call completes but no cases are found */
                       !isCaseNumberSearchLoading &&
@@ -2799,296 +2330,31 @@ const SearchCases: NextPage = () => {
                     {/* Party Name Search Results Section */}
                     {partyNameSearchResults.case_list &&
                     partyNameSearchResults.case_list.length > 0 ? (
-                      <div className="mt-8">
-                        {/* Summary Information */}
-                        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden mb-6">
-                          <div className="p-4 border-b border-gray-200">
-                            <div className="flex flex-wrap justify-between items-center gap-3">
-                              <div>
-                                <h3 className="text-lg font-medium text-gray-900">
-                                  Search Results
-                                </h3>
-                                <div className="mt-1">
-                                  {partyNameSearchResults.total_establishments && (
-                                    <p className="text-sm text-gray-600">
-                                      <span className="font-medium">Court Establishments:</span>{' '}
-                                      {partyNameSearchResults.total_establishments}
-                                    </p>
-                                  )}
-                                  {partyNameSearchResults.total_cases && (
-                                    <p className="text-sm text-gray-600">
-                                      <span className="font-medium">Total Cases:</span>{' '}
-                                      {partyNameSearchResults.total_cases}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Add Case Success and Error Messages */}
-                              <div className="flex-1 mx-4">
-                                {addCaseSuccess && (
-                                  <div className="text-sm text-green-600 font-medium bg-green-50 py-1 px-3 rounded border border-green-200">
-                                    ✓ {addCaseSuccess}
-                                  </div>
-                                )}
-                                {addCaseError && (
-                                  <div className="text-sm text-red-600 font-medium bg-red-50 py-1 px-3 rounded border border-red-200">
-                                    ✗ {addCaseError}
-                                  </div>
-                                )}
-                              </div>
-
-                              {selectedPartyNameCaseItems.length > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={handleAddSelectedPartyNameCases}
-                                  disabled={isAddingCase}
-                                  className={`px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                                    isAddingCase ? 'opacity-70 cursor-not-allowed' : ''
-                                  }`}
-                                >
-                                  {isAddingCase ? (
-                                    <>
-                                      <span className="inline-block mr-2 h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                      Adding...
-                                    </>
-                                  ) : (
-                                    `Add Selected Cases (${selectedPartyNameCaseItems.length})`
-                                  )}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Controls */}
-                          <div className="flex justify-between items-center p-4 border-b border-gray-200">
-                            <h3 className="text-sm font-medium">Search Results</h3>
-                            <div className="flex items-center space-x-2">
-                              <label
-                                htmlFor="partyNameItemsPerPage"
-                                className="text-sm text-gray-600"
-                              >
-                                Show:
-                              </label>
-                              <select
-                                id="partyNameItemsPerPage"
-                                value={partyNameItemsPerPage}
-                                onChange={handlePartyNameItemsPerPageChange}
-                                className="text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                              >
-                                <option value={5}>5</option>
-                                <option value={10}>10</option>
-                                <option value={25}>25</option>
-                                <option value={50}>50</option>
-                              </select>
-                            </div>
-                          </div>
-
-                          {/* Table */}
-                          <div className="overflow-hidden border-gray-200">
-                            <div className="overflow-x-auto" style={{ maxHeight: '500px' }}>
-                              <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gray-50 sticky top-0">
-                                  <tr>
-                                    <th className="px-3 py-3 text-left">
-                                      <div className="flex items-center">
-                                        <input
-                                          type="checkbox"
-                                          checked={selectAllPartyNameCases}
-                                          onChange={handleSelectAllPartyNameCases}
-                                          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                        />
-                                      </div>
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                      #
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                      Case Number
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                      Petitioner
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                      Respondent
-                                    </th>
-                                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                      Actions
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
-                                  {paginatedPartyNameCases.map(
-                                    (caseItem: CaseListItem, _index: number) => (
-                                      <tr key={caseItem.cnr_number} className="hover:bg-gray-50">
-                                        <td className="px-3 py-3 whitespace-nowrap">
-                                          <div className="flex items-center">
-                                            {isCaseInQueue(caseItem.cnr_number) ? (
-                                              <span className="text-xs text-gray-500 italic">
-                                                In Queue
-                                              </span>
-                                            ) : (
-                                              <input
-                                                type="checkbox"
-                                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                                                checked={selectedPartyNameCaseItems.includes(
-                                                  caseItem.cnr_number
-                                                )}
-                                                onChange={() =>
-                                                  togglePartyNameCaseSelection(caseItem.cnr_number)
-                                                }
-                                              />
-                                            )}
-                                          </div>
-                                        </td>
-                                        <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                                          {caseItem.sr_no}
-                                        </td>
-                                        <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900">
-                                          {caseItem.case_number_type_year}
-                                        </td>
-                                        <td className="px-3 py-3 text-sm text-gray-500">
-                                          {caseItem.petitioner}
-                                        </td>
-                                        <td className="px-3 py-3 text-sm text-gray-500">
-                                          {caseItem.respondent}
-                                        </td>
-                                        <td className="px-3 py-3 whitespace-nowrap text-sm font-medium">
-                                          {isCaseInQueue(caseItem.cnr_number) ? (
-                                            <span
-                                              className={`inline-flex items-center px-3 py-1 rounded text-xs ${
-                                                getCaseQueueStatus(caseItem.cnr_number) ===
-                                                'pending'
-                                                  ? 'bg-yellow-100 text-yellow-800'
-                                                  : getCaseQueueStatus(caseItem.cnr_number) ===
-                                                    'completed'
-                                                  ? 'bg-green-100 text-green-800'
-                                                  : getCaseQueueStatus(caseItem.cnr_number) ===
-                                                    'failed'
-                                                  ? 'bg-red-100 text-red-800'
-                                                  : 'bg-blue-100 text-blue-800' // processing
-                                              }`}
-                                            >
-                                              {getCaseQueueStatus(caseItem.cnr_number) ===
-                                                'pending' && (
-                                                <svg
-                                                  className="h-3 w-3 mr-1 text-yellow-500"
-                                                  fill="none"
-                                                  viewBox="0 0 24 24"
-                                                  stroke="currentColor"
-                                                >
-                                                  <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                  />
-                                                </svg>
-                                              )}
-                                              {getCaseQueueStatus(caseItem.cnr_number) ===
-                                                'completed' && (
-                                                <svg
-                                                  className="h-3 w-3 mr-1 text-green-500"
-                                                  fill="none"
-                                                  viewBox="0 0 24 24"
-                                                  stroke="currentColor"
-                                                >
-                                                  <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M5 13l4 4L19 7"
-                                                  />
-                                                </svg>
-                                              )}
-                                              {getCaseQueueStatus(caseItem.cnr_number) ===
-                                                'failed' && (
-                                                <svg
-                                                  className="h-3 w-3 mr-1 text-red-500"
-                                                  fill="none"
-                                                  viewBox="0 0 24 24"
-                                                  stroke="currentColor"
-                                                >
-                                                  <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M6 18L18 6M6 6l12 12"
-                                                  />
-                                                </svg>
-                                              )}
-                                              {getCaseQueueStatus(caseItem.cnr_number) ===
-                                                'processing' && (
-                                                <svg
-                                                  className="h-3 w-3 mr-1 text-blue-500 animate-spin"
-                                                  fill="none"
-                                                  viewBox="0 0 24 24"
-                                                  stroke="currentColor"
-                                                >
-                                                  <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={2}
-                                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                                  />
-                                                </svg>
-                                              )}
-                                              {getFormattedStatus(caseItem.cnr_number)}
-                                            </span>
-                                          ) : (
-                                            <button
-                                              onClick={() =>
-                                                handleAddPartyNameCase(caseItem.cnr_number)
-                                              }
-                                              className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
-                                              disabled={
-                                                isAddingCase ||
-                                                selectedPartyNameCaseItems.includes(
-                                                  caseItem.cnr_number
-                                                )
-                                              }
-                                            >
-                                              {isAddingCase &&
-                                              selectedPartyNameCaseItems.length === 1 &&
-                                              selectedPartyNameCaseItems[0] ===
-                                                caseItem.cnr_number ? (
-                                                <span className="inline-flex items-center">
-                                                  <span className="h-3 w-3 mr-1 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                                  Adding...
-                                                </span>
-                                              ) : selectedPartyNameCaseItems.includes(
-                                                  caseItem.cnr_number
-                                                ) ? (
-                                                <span className="inline-flex items-center">
-                                                  <span className="mr-1">✓</span> Selected
-                                                </span>
-                                              ) : (
-                                                'Add Case'
-                                              )}
-                                            </button>
-                                          )}
-                                        </td>
-                                      </tr>
-                                    )
-                                  )}
-                                </tbody>
-                              </table>
-                            </div>
-                          </div>
-
-                          {/* Pagination Footer */}
-                          <div className="px-4 py-3 border-t border-gray-200 bg-gray-50">
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm text-gray-700">
-                                Showing {partyNameStartIndex + 1} to{' '}
-                                {Math.min(partyNameEndIndex, deduplicated_party_name_cases.length)}{' '}
-                                of {deduplicated_party_name_cases.length} results
-                              </div>
-                              {partyNameTotalPages > 1 && <PartyNamePaginationComponent />}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                      <PartyNameSearchResultsTable
+                        partyNameSearchResults={partyNameSearchResults}
+                        addCaseSuccess={addCaseSuccess}
+                        addCaseError={addCaseError}
+                        selectedPartyNameCaseItems={selectedPartyNameCaseItems}
+                        handleAddSelectedPartyNameCases={handleAddSelectedPartyNameCases}
+                        isAddingCase={isAddingCase}
+                        partyNameItemsPerPage={partyNameItemsPerPage}
+                        handlePartyNameItemsPerPageChange={handlePartyNameItemsPerPageChange}
+                        selectAllPartyNameCases={selectAllPartyNameCases}
+                        handleSelectAllPartyNameCases={handleSelectAllPartyNameCases}
+                        paginatedPartyNameCases={paginatedPartyNameCases}
+                        partyNameStartIndex={partyNameStartIndex}
+                        partyNameEndIndex={partyNameEndIndex}
+                        deduplicated_party_name_cases={deduplicated_party_name_cases}
+                        isCaseInQueue={isCaseInQueue}
+                        getCaseQueueStatus={getCaseQueueStatus}
+                        togglePartyNameCaseSelection={togglePartyNameCaseSelection}
+                        handleAddPartyNameCase={handleAddPartyNameCase}
+                        partyNameTotalPages={partyNameTotalPages}
+                        PartyNamePaginationComponent={PartyNamePaginationComponent}
+                        getFormattedStatus={getFormattedStatus}
+                        partyNamePage={partyNamePage}
+                        handlePartyNamePageChange={handlePartyNamePageChange}
+                      />
                     ) : (
                       /* Show this when API call completes but no cases are found */
                       !isPartyNameSearchLoading &&
@@ -3269,266 +2535,28 @@ const SearchCases: NextPage = () => {
 
                     {/* Results Section */}
                     {advocateSearchResults.case_details.length > 0 ? (
-                      <div className="mt-8">
-                        {/* Summary Information */}
-                        <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                            <div>
-                              {advocateSearchResults.total_establishments && (
-                                <p className="text-sm text-gray-600">
-                                  <span className="font-medium">
-                                    Total Number of Establishments in Court Complex:
-                                  </span>{' '}
-                                  {advocateSearchResults.total_establishments}
-                                </p>
-                              )}
-                              {advocateSearchResults.total_cases && (
-                                <p className="text-sm font-medium">
-                                  <span className="font-medium">Total number of cases:</span>{' '}
-                                  {advocateSearchResults.total_cases}
-                                </p>
-                              )}
-                            </div>
-
-                            {/* Add Case Success and Error Messages */}
-                            <div className="flex-1 mx-4">
-                              {addCaseSuccess && (
-                                <div className="text-sm text-green-600 font-medium bg-green-50 py-1 px-3 rounded border border-green-200">
-                                  ✓ {addCaseSuccess}
-                                </div>
-                              )}
-                              {addCaseError && (
-                                <div className="text-sm text-red-600 font-medium bg-red-50 py-1 px-3 rounded border border-red-200">
-                                  ✗ {addCaseError}
-                                </div>
-                              )}
-                            </div>
-
-                            {selectedCases.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={handleAddSelectedCases}
-                                disabled={isAddingCase}
-                                className={`px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                                  isAddingCase ? 'opacity-70 cursor-not-allowed' : ''
-                                }`}
-                              >
-                                {isAddingCase ? (
-                                  <>
-                                    <span className="inline-block mr-2 h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                    Adding...
-                                  </>
-                                ) : (
-                                  `Add Selected Cases (${selectedCases.length})`
-                                )}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Controls */}
-                        <div className="flex justify-between items-center mb-4">
-                          <h3 className="text-lg font-medium">Search Results</h3>
-                          <div className="flex items-center space-x-2">
-                            <label htmlFor="itemsPerPage" className="text-sm text-gray-600">
-                              Show:
-                            </label>
-                            <select
-                              id="itemsPerPage"
-                              value={itemsPerPage}
-                              onChange={handleItemsPerPageChange}
-                              className="text-sm border-gray-300 rounded-md shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
-                            >
-                              <option value={5}>5</option>
-                              <option value={10}>10</option>
-                              <option value={25}>25</option>
-                              <option value={50}>50</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        {/* Table */}
-                        <div className="overflow-hidden border border-gray-200 rounded-lg">
-                          <div className="overflow-x-auto" style={{ maxHeight: '500px' }}>
-                            <table className="min-w-full divide-y divide-gray-200">
-                              <thead className="bg-gray-50 sticky top-0">
-                                <tr>
-                                  <th className="px-3 py-3 text-left">
-                                    <div className="flex items-center">
-                                      <input
-                                        type="checkbox"
-                                        checked={selectAll}
-                                        onChange={handleSelectAllChange}
-                                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                      />
-                                    </div>
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    #
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Case Type/Number/Year
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Petitioner Name Vs Respondent Name
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Advocate
-                                  </th>
-                                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    View
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody className="bg-white divide-y divide-gray-200">
-                                {paginatedCases.map((caseItem: CaseDetail, index: number) => (
-                                  <tr key={caseItem.cnr_no} className="hover:bg-gray-50">
-                                    <td className="px-3 py-3 whitespace-nowrap">
-                                      <div className="flex items-center">
-                                        {isCaseInQueue(caseItem.cnr_no) ? (
-                                          <span className="text-xs text-gray-500 italic">
-                                            In Queue
-                                          </span>
-                                        ) : (
-                                          <input
-                                            type="checkbox"
-                                            checked={selectedCases.includes(caseItem.cnr_no)}
-                                            onChange={() => toggleCaseSelection(caseItem.cnr_no)}
-                                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                          />
-                                        )}
-                                      </div>
-                                    </td>
-                                    <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                                      {indexOfFirstCase + index + 1}
-                                    </td>
-                                    <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500">
-                                      {caseItem.case_type_number_year || '-'}
-                                    </td>
-                                    <td className="px-3 py-3 text-sm text-gray-500">
-                                      {caseItem.parties ? (
-                                        <div>{renderWithLineBreaks(caseItem.parties)}</div>
-                                      ) : (
-                                        '-'
-                                      )}
-                                    </td>
-                                    <td className="px-3 py-3 text-sm text-gray-500">
-                                      {caseItem.advocate ? (
-                                        <div>{renderWithLineBreaks(caseItem.advocate)}</div>
-                                      ) : (
-                                        '-'
-                                      )}
-                                    </td>
-                                    <td className="px-3 py-3 whitespace-nowrap text-right text-sm font-medium">
-                                      {isCaseInQueue(caseItem.cnr_no) ? (
-                                        <span
-                                          className={`inline-flex items-center px-3 py-1 rounded text-xs ${
-                                            getCaseQueueStatus(caseItem.cnr_no) === 'pending'
-                                              ? 'bg-yellow-100 text-yellow-800'
-                                              : getCaseQueueStatus(caseItem.cnr_no) === 'completed'
-                                              ? 'bg-green-100 text-green-800'
-                                              : getCaseQueueStatus(caseItem.cnr_no) === 'failed'
-                                              ? 'bg-red-100 text-red-800'
-                                              : 'bg-blue-100 text-blue-800' // processing
-                                          }`}
-                                        >
-                                          {getCaseQueueStatus(caseItem.cnr_no) === 'pending' && (
-                                            <svg
-                                              className="h-3 w-3 mr-1 text-yellow-500"
-                                              fill="none"
-                                              viewBox="0 0 24 24"
-                                              stroke="currentColor"
-                                            >
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                              />
-                                            </svg>
-                                          )}
-                                          {getCaseQueueStatus(caseItem.cnr_no) === 'completed' && (
-                                            <svg
-                                              className="h-3 w-3 mr-1 text-green-500"
-                                              fill="none"
-                                              viewBox="0 0 24 24"
-                                              stroke="currentColor"
-                                            >
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M5 13l4 4L19 7"
-                                              />
-                                            </svg>
-                                          )}
-                                          {getCaseQueueStatus(caseItem.cnr_no) === 'failed' && (
-                                            <svg
-                                              className="h-3 w-3 mr-1 text-red-500"
-                                              fill="none"
-                                              viewBox="0 0 24 24"
-                                              stroke="currentColor"
-                                            >
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M6 18L18 6M6 6l12 12"
-                                              />
-                                            </svg>
-                                          )}
-                                          {getCaseQueueStatus(caseItem.cnr_no) === 'processing' && (
-                                            <svg
-                                              className="h-3 w-3 mr-1 text-blue-500 animate-spin"
-                                              fill="none"
-                                              viewBox="0 0 24 24"
-                                              stroke="currentColor"
-                                            >
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                                              />
-                                            </svg>
-                                          )}
-                                          {getFormattedStatus(caseItem.cnr_no)}
-                                        </span>
-                                      ) : (
-                                        <button
-                                          onClick={() => handleAddCase(caseItem.cnr_no)}
-                                          className="text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs"
-                                          disabled={
-                                            isAddingCase || selectedCases.includes(caseItem.cnr_no)
-                                          }
-                                        >
-                                          {isAddingCase &&
-                                          selectedCases.length === 1 &&
-                                          selectedCases[0] === caseItem.cnr_no ? (
-                                            <span className="inline-flex items-center">
-                                              <span className="h-3 w-3 mr-1 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                                              Adding...
-                                            </span>
-                                          ) : selectedCases.includes(caseItem.cnr_no) ? (
-                                            <span className="inline-flex items-center">
-                                              <span className="mr-1">✓</span> Selected
-                                            </span>
-                                          ) : (
-                                            'Add Case'
-                                          )}
-                                        </button>
-                                      )}
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-
-                        {/* Pagination */}
-                        {totalPages > 1 && <PaginationComponent />}
-                      </div>
+                      <AdvocateSearchResultsTable
+                        advocateSearchResults={advocateSearchResults}
+                        addCaseSuccess={addCaseSuccess}
+                        addCaseError={addCaseError}
+                        selectedCases={selectedCases}
+                        handleAddSelectedCases={handleAddSelectedCases}
+                        isAddingCase={isAddingCase}
+                        itemsPerPage={itemsPerPage}
+                        handleItemsPerPageChange={handleItemsPerPageChange}
+                        selectAll={selectAll}
+                        handleSelectAllChange={handleSelectAllChange}
+                        paginatedCases={paginatedCases}
+                        indexOfFirstCase={indexOfFirstCase}
+                        isCaseInQueue={isCaseInQueue}
+                        getCaseQueueStatus={getCaseQueueStatus}
+                        renderWithLineBreaks={renderWithLineBreaks}
+                        toggleCaseSelection={toggleCaseSelection}
+                        handleAddCase={handleAddCase}
+                        totalPages={totalPages}
+                        PaginationComponent={PaginationComponent}
+                        getFormattedStatus={getFormattedStatus}
+                      />
                     ) : (
                       /* Show this when API call completes but no advocate cases are found */
                       !isAdvocateSearchLoading &&
@@ -3726,7 +2754,7 @@ const SearchCases: NextPage = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg max-w-lg w-full">
             <div className="flex justify-between items-center border-b border-gray-200 p-4">
-              <h2 className="text-xl font-semibold">Search Case</h2>
+              <h2 className="text-xl font-semibold">Search Case2</h2>
               <button
                 onClick={() => setShowCourtTypeModal(false)}
                 className="text-gray-400 hover:text-gray-500"
