@@ -1869,7 +1869,7 @@ const SearchCases: NextPage = () => {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center mb-6">
             <FiFileText className="text-blue-600 h-8 w-8 mr-3" />
-            <h2 className="text-xl font-semibold">Search Case3</h2>
+            <h2 className="text-xl font-semibold">Search Case</h2>
           </div>
 
           {selectedCourtType === 'District Courts' && (
