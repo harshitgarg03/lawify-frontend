@@ -18,22 +18,75 @@ import axios from 'axios'
 import Select from 'react-select'
 import React from 'react'
 
-// Import types from model files
-import { State, District, CourtComplex, CourtEstablishment } from '@models/court'
-import { CaseType, CaseDetail, CaseListItem, QueueItem } from '@models/case'
-import {
-  SelectOption,
-  AdvocateSearchResponse,
-  CaseNumberSearchResponse,
-  AdvocateSearchParams,
-  PartyNameSearchParams
-} from '@models/search'
+// Define types for the state data
+interface State {
+  stateid: number
+  org_state_id: number
+  state: string
+  isactive: boolean
+}
+
+// Define types for the district data
+interface District {
+  districtid: number
+  district: string
+  org_district_id: string
+  state_id: number
+  isactive: boolean
+}
+
+// Define types for the court complex data
+interface CourtComplex {
+  courtcomplexid: number
+  org_state_id: number
+  org_district_id: number
+  org_courtcomplex_id: number
+  courtcomplex: string
+  iscourtestablishmentexist: boolean
+  isactive: boolean
+  districtid: number
+}
+
+// Define types for the court establishment data
+interface CourtEstablishment {
+  courtestablishmentid: number
+  courtestablishment: string
+  courtcomplex_id: number
+  org_courtestablishment_id?: number // Add this field as optional
+  isactive: boolean
+}
+
+// Define types for react-select options
+interface SelectOption {
+  value: number
+  label: string
+}
+
+// Define types for the case type data
+interface CaseType {
+  casetypeid: number
+  org_state_id: number
+  org_district_id: number
+  org_courtcomplex_id: number
+  org_courtestablishment_id: number
+  org_casetype_id: string
+  casetype: string
+  isactive: boolean
+}
 
 // At the top of the file, add a constant for the API base URL with a fallback
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
 
 // Add a new function to fetch cases by advocate name
-const fetchCasesByAdvocateName = async (data: AdvocateSearchParams) => {
+const fetchCasesByAdvocateName = async (data: {
+  radAdvt: string
+  advocateName: string
+  caseStatus: string
+  caseListDate: string
+  stateCode: string
+  distCode: string
+  courtComplexCode: string
+}) => {
   try {
     const apiUrl = API_BASE_URL
     console.log(
@@ -66,8 +119,64 @@ const fetchCasesByAdvocateName = async (data: AdvocateSearchParams) => {
   }
 }
 
+interface CaseDetail {
+  case_number: string
+  case_type_number_year: string
+  parties: string
+  advocate: string
+  cnr_no: string
+}
+
+interface AdvocateSearchResponse {
+  total_establishments?: string
+  total_cases?: string
+  case_details: CaseDetail[]
+}
+
+// Add interface for queue item
+interface QueueItem {
+  id: number
+  cnr_number: string
+  user_id: string
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  added_at: string
+  processed_at: string | null
+  error_message: string | null
+  case_details: {
+    source: string
+    advocate_name: string
+  }
+}
+
+// First, add a new interface for the case list item structure
+interface CaseListItem {
+  sr_no: string
+  court_name: string
+  case_number_type_year: string
+  petitioner: string
+  respondent: string
+  petitioner_vs_respondent: string
+  cnr_number: string
+  est_id: string
+}
+
+interface CaseNumberSearchResponse {
+  total_establishments?: string | null
+  total_cases?: string | null
+  case_list: CaseListItem[]
+  error: string | null
+}
+
 // Add a new function to fetch cases by party name
-const fetchCasesByPartyName = async (data: PartyNameSearchParams) => {
+const fetchCasesByPartyName = async (data: {
+  petres_name: string
+  rgyearP: string
+  case_status: string
+  state_code: string
+  dist_code: string
+  court_complex_code: string
+  est_code: string | null
+}) => {
   try {
     const apiUrl = API_BASE_URL
     console.log(
