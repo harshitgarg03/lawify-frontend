@@ -1,0 +1,125 @@
+export interface State {
+  stateid: number
+  org_state_id: number
+  state: string
+  isactive: boolean
+}
+
+export interface District {
+  districtid: number
+  district: string
+  org_district_id: string
+  state_id: number
+  isactive: boolean
+}
+
+export interface CourtComplex {
+  courtcomplexid: number
+  org_state_id: number
+  org_district_id: number
+  org_courtcomplex_id: number
+  courtcomplex: string
+  iscourtestablishmentexist: boolean
+  isactive: boolean
+  districtid: number
+}
+
+export interface CourtEstablishment {
+  courtestablishmentid: number
+  courtestablishment: string
+  courtcomplex_id: number
+  org_courtestablishment_id?: number
+  isactive: boolean
+}
+
+export interface SelectOption {
+  value: number
+  label: string
+}
+
+export interface CaseType {
+  casetypeid: number
+  org_state_id: number
+  org_district_id: number
+  org_courtcomplex_id: number
+  org_courtestablishment_id: number
+  org_casetype_id: string
+  casetype: string
+  isactive: boolean
+}
+
+export interface CaseDetail {
+  case_number: string
+  case_type_number_year: string
+  parties: string
+  advocate: string
+  cnr_no: string
+}
+
+export interface AdvocateSearchResponse {
+  total_establishments?: string
+  total_cases?: string
+  case_details: CaseDetail[]
+}
+
+export interface QueueItem {
+  id: number
+  cnr_number: string
+  user_id: string
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  added_at: string
+  processed_at: string | null
+  error_message: string | null
+  case_details: {
+    source: string
+    advocate_name: string
+  }
+}
+
+export interface CaseListItem {
+  sr_no: string
+  court_name: string
+  case_number_type_year: string
+  petitioner: string
+  respondent: string
+  petitioner_vs_respondent: string
+  cnr_number: string
+  est_id: string
+}
+
+export interface CaseNumberSearchResponse {
+  total_establishments?: string | null
+  total_cases?: string | null
+  case_list: CaseListItem[]
+  error: string | null
+}
+
+export interface AdvocateSearchParams {
+  radAdvt: string
+  advocateName: string
+  caseStatus: string
+  caseListDate: string
+  stateCode: string
+  distCode: string
+  courtComplexCode: string
+}
+
+export interface PartyNameSearchParams {
+  petres_name: string
+  rgyearP: string
+  case_status: string
+  state_code: string
+  dist_code: string
+  court_complex_code: string
+  est_code: string | null
+}
+
+export interface CaseNumberSearchParams {
+  state_code: string
+  dist_code: string
+  court_complex_code: string
+  est_code: string
+  case_type: string
+  case_no: string
+  case_year: string
+}

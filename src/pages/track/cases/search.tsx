@@ -17,79 +17,31 @@ import {
 import axios from 'axios'
 import Select from 'react-select'
 import React from 'react'
-import AdvocateSearchResultsTable from '@components/Track/Search/AdvocateSearchResultsTable'
-import CaseNumberSearchResultsTable from '@components/Track/Search/CaseNumberSearchResultsTable'
-import PartyNameSearchResultsTable from '@components/Track/Search/PartyNameSearchResultsTable'
-
-// Define types for the state data
-interface State {
-  stateid: number
-  org_state_id: number
-  state: string
-  isactive: boolean
-}
-
-// Define types for the district data
-interface District {
-  districtid: number
-  district: string
-  org_district_id: string
-  state_id: number
-  isactive: boolean
-}
-
-// Define types for the court complex data
-interface CourtComplex {
-  courtcomplexid: number
-  org_state_id: number
-  org_district_id: number
-  org_courtcomplex_id: number
-  courtcomplex: string
-  iscourtestablishmentexist: boolean
-  isactive: boolean
-  districtid: number
-}
-
-// Define types for the court establishment data
-interface CourtEstablishment {
-  courtestablishmentid: number
-  courtestablishment: string
-  courtcomplex_id: number
-  org_courtestablishment_id?: number // Add this field as optional
-  isactive: boolean
-}
-
-// Define types for react-select options
-interface SelectOption {
-  value: number
-  label: string
-}
-
-// Define types for the case type data
-interface CaseType {
-  casetypeid: number
-  org_state_id: number
-  org_district_id: number
-  org_courtcomplex_id: number
-  org_courtestablishment_id: number
-  org_casetype_id: string
-  casetype: string
-  isactive: boolean
-}
+import AdvocateSearchResultsTable from '@components/Track/Search/District/AdvocateSearchResultsTable'
+import CaseNumberSearchResultsTable from '@components/Track/Search/District/CaseNumberSearchResultsTable'
+import PartyNameSearchResultsTable from '@components/Track/Search/District/PartyNameSearchResultsTable'
+import {
+  State,
+  District,
+  CourtComplex,
+  CourtEstablishment,
+  SelectOption,
+  CaseType,
+  CaseDetail,
+  AdvocateSearchResponse,
+  QueueItem,
+  CaseListItem,
+  CaseNumberSearchResponse,
+  AdvocateSearchParams,
+  PartyNameSearchParams,
+  CaseNumberSearchParams
+} from '../../../types/caseSearch'
 
 // At the top of the file, add a constant for the API base URL with a fallback
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
 
 // Add a new function to fetch cases by advocate name
-const fetchCasesByAdvocateName = async (data: {
-  radAdvt: string
-  advocateName: string
-  caseStatus: string
-  caseListDate: string
-  stateCode: string
-  distCode: string
-  courtComplexCode: string
-}) => {
+const fetchCasesByAdvocateName = async (data: AdvocateSearchParams) => {
   try {
     const apiUrl = API_BASE_URL
     console.log(
@@ -122,64 +74,8 @@ const fetchCasesByAdvocateName = async (data: {
   }
 }
 
-interface CaseDetail {
-  case_number: string
-  case_type_number_year: string
-  parties: string
-  advocate: string
-  cnr_no: string
-}
-
-interface AdvocateSearchResponse {
-  total_establishments?: string
-  total_cases?: string
-  case_details: CaseDetail[]
-}
-
-// Add interface for queue item
-interface QueueItem {
-  id: number
-  cnr_number: string
-  user_id: string
-  status: 'pending' | 'processing' | 'completed' | 'failed'
-  added_at: string
-  processed_at: string | null
-  error_message: string | null
-  case_details: {
-    source: string
-    advocate_name: string
-  }
-}
-
-// First, add a new interface for the case list item structure
-interface CaseListItem {
-  sr_no: string
-  court_name: string
-  case_number_type_year: string
-  petitioner: string
-  respondent: string
-  petitioner_vs_respondent: string
-  cnr_number: string
-  est_id: string
-}
-
-interface CaseNumberSearchResponse {
-  total_establishments?: string | null
-  total_cases?: string | null
-  case_list: CaseListItem[]
-  error: string | null
-}
-
 // Add a new function to fetch cases by party name
-const fetchCasesByPartyName = async (data: {
-  petres_name: string
-  rgyearP: string
-  case_status: string
-  state_code: string
-  dist_code: string
-  court_complex_code: string
-  est_code: string | null
-}) => {
+const fetchCasesByPartyName = async (data: PartyNameSearchParams) => {
   try {
     const apiUrl = API_BASE_URL
     console.log(
@@ -1335,16 +1231,25 @@ const SearchCases: NextPage = () => {
 
       console.log('Fetching cases with case number:', caseNumber, 'year:', caseYear)
 
+      const searchParams: CaseNumberSearchParams = {
+        case_type: selectedCaseType.org_casetype_id,
+        case_no: caseNumber,
+        case_year: caseYear,
+        state_code: selectedState.org_state_id.toString(),
+        dist_code: selectedDistrict.org_district_id.toString(),
+        court_complex_code: selectedComplex.org_courtcomplex_id.toString(),
+        est_code: selectedCourtEstablishmentId
+          ? courtEstablishments
+              .find((est) => est.courtestablishmentid === selectedCourtEstablishmentId)
+              ?.org_courtestablishment_id?.toString() || ''
+          : ''
+      }
+
       const response = await axios.post(
         `${apiUrl}/district-court-track/fetch-by-case-number`,
         {
-          case_type: selectedCaseType.org_casetype_id,
-          case_no: caseNumber,
-          rgyear: caseYear,
-          state_code: selectedState.org_state_id.toString(),
-          dist_code: selectedDistrict.org_district_id.toString(),
-          court_complex_code: selectedComplex.org_courtcomplex_id.toString(),
-          est_code: null // Not passing establishment code as per requirement
+          ...searchParams,
+          rgyear: searchParams.case_year // API expects rgyear but we've standardized on case_year in our interface
         },
         {
           headers: {
