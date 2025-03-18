@@ -191,7 +191,7 @@ const DataTable: React.FC<DataTableProps> = ({
             }
           >
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className={`${headerClassName} sticky top-0 z-10`}>
+              <thead className={`${headerClassName} sticky top-0`}>
                 <tr>
                   {columns.map((column) => (
                     <th
