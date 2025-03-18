@@ -42,26 +42,35 @@ const SearchNewCasePage: React.FC = () => {
 
   return (
     <Layout title="Search Cases" description="Search for new cases">
-      <div className="flex flex-col items-center p-6 max-w-2xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-8 text-text_color-primary">Search Cases</h1>
+      <div className="flex flex-col w-full h-full">
+        {/* Forum Selection */}
+        {currentStep == Step.FORUM_SELECTION && (
+          <div className="flex flex-col items-center p-6 max-w-2xl mx-auto">
+            <h1 className="text-2xl font-semibold mb-8 text-text_color-primary">Search Cases</h1>
 
-        {/* Progress indicator */}
-        <StepIndicator
-          steps={STEPS}
-          currentStepId={currentStep}
-          showLabel={false}
-          className="mb-8"
-        />
+            {/* Progress indicator */}
+            <StepIndicator
+              steps={STEPS}
+              currentStepId={currentStep}
+              showLabel={false}
+              className="mb-8"
+            />
 
-        {/* Render appropriate component based on current step */}
-        {currentStep === Step.FORUM_SELECTION ? (
-          <ForumSelection
-            onForumSelect={handleForumSelect}
-            onContinue={handleContinue}
-            selectedForum={selectedForum}
-          />
-        ) : (
-          <CaseSearch selectedForum={selectedForum} />
+            {/* Render appropriate component based on current step */}
+            <ForumSelection
+              onForumSelect={handleForumSelect}
+              onContinue={handleContinue}
+              selectedForum={selectedForum}
+            />
+          </div>
+        )}
+
+        {/* Case Search */}
+        {currentStep == Step.CASE_SEARCH && (
+          <div className="flex flex-col items-center p-6 max-w-2xl mx-auto">
+            <h1 className="text-2xl font-semibold mb-8 text-text_color-primary">Search Cases</h1>
+            <CaseSearch selectedForum={selectedForum} />
+          </div>
         )}
       </div>
     </Layout>
