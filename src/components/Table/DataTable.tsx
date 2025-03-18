@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io'
 import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
 
+// Maximum number of rows to display before enabling vertical scrolling
+const MAX_ROWS_BEFORE_SCROLL = 10
+
 export interface Column {
   key: string
   header: string
@@ -16,6 +19,7 @@ export interface DataTableProps {
   className?: string
   headerClassName?: string
   rowClassName?: (item: any, index: number) => string | undefined
+  tableHeight?: string // Custom height for the table
 
   // Simplified pagination props
   paginated?: boolean
@@ -37,6 +41,7 @@ const DataTable: React.FC<DataTableProps> = ({
   className = '',
   headerClassName = 'bg-gray-50',
   rowClassName = () => 'hover:bg-gray-50',
+  tableHeight = '500px',
   paginated = false,
   defaultItemsPerPage = 10,
   totalItems,
@@ -81,7 +86,13 @@ const DataTable: React.FC<DataTableProps> = ({
   const showPagination = paginated && totalPages > 1
 
   // Get current page data
-  const currentData = data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+  const currentData = paginated
+    ? data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+    : data
+
+  // Determine if vertical scrolling should be applied - now based on currentData.length instead of data.length
+  // and no longer depends on whether pagination is enabled
+  const shouldApplyVerticalScroll = currentData.length > MAX_ROWS_BEFORE_SCROLL
 
   // Generate page numbers for pagination
   const getPageNumbers = () => {
@@ -137,45 +148,54 @@ const DataTable: React.FC<DataTableProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="border rounded-md overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className={headerClassName}>
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                >
-                  {column.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {currentData.map((item, index) => (
-              <tr
-                key={keyExtractor ? keyExtractor(item, index) : index}
-                className={rowClassName(item, index)}
-              >
-                {columns.map((column) => (
-                  <td
-                    key={`${column.key}-${index}`}
-                    className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+        {/* Horizontal scroll container */}
+        <div className="overflow-x-auto w-full">
+          {/* Vertical scroll container (height is applied here) */}
+          <div
+            className={shouldApplyVerticalScroll ? 'overflow-y-auto border-b border-gray-200' : ''}
+            style={shouldApplyVerticalScroll ? { maxHeight: tableHeight, height: tableHeight } : {}}
+          >
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className={`${headerClassName} sticky top-0 z-10`}>
+                <tr>
+                  {columns.map((column) => (
+                    <th
+                      key={column.key}
+                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    >
+                      {column.header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {currentData.map((item, index) => (
+                  <tr
+                    key={keyExtractor ? keyExtractor(item, index) : index}
+                    className={rowClassName(item, index)}
                   >
-                    {(() => {
-                      if (column.render) {
-                        return column.render(item, index)
-                      } else if (item[column.key] !== undefined) {
-                        return item[column.key]
-                      } else {
-                        return 'N/A'
-                      }
-                    })()}
-                  </td>
+                    {columns.map((column) => (
+                      <td
+                        key={`${column.key}-${index}`}
+                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                      >
+                        {(() => {
+                          if (column.render) {
+                            return column.render(item, index)
+                          } else if (item[column.key] !== undefined) {
+                            return item[column.key]
+                          } else {
+                            return 'N/A'
+                          }
+                        })()}
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       {showPagination && (
@@ -212,7 +232,7 @@ const DataTable: React.FC<DataTableProps> = ({
               {getPageNumbers().map((page, index) =>
                 typeof page === 'number' ? (
                   <button
-                    key={page}
+                    key={index}
                     onClick={() => handlePageChange(page)}
                     className={`px-3 py-1 rounded-md mx-1 focus:outline-none focus:ring-2 focus:ring-primary-400 ${
                       currentPage === page
