@@ -24,7 +24,7 @@ interface CaseStatusDropdownProps
 const CaseStatusDropdown: React.FC<CaseStatusDropdownProps> = ({
   id = 'caseStatus',
   name = 'caseStatus',
-  value = { value: 'any', label: 'Any Status' },
+  value = { value: 'pending', label: 'Pending' },
   onChange,
   disabled = false,
   className = '',

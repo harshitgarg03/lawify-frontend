@@ -30,8 +30,8 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
 
   // State for the case status dropdown
   const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>({
-    value: 'any',
-    label: 'Any Status'
+    value: 'pending',
+    label: 'Pending'
   })
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
