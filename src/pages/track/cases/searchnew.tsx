@@ -3,11 +3,7 @@ import Layout from '@components/Layout/Layout'
 import ForumSelection from '@components/Dropdown/ForumSelection'
 import CaseSearch from '@components/CaseSearch/CaseSearch'
 import StepIndicator from '@components/StepIndicator/StepIndicator'
-
-interface Option {
-  value: string
-  label: string
-}
+import { Option } from '@models/forum'
 
 // Define enum for steps
 enum Step {

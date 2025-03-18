@@ -1,26 +1,44 @@
 import React from 'react'
-
-interface Option {
-  value: string
-  label: string
-}
+import DistrictCourtCaseSearch from './DistrictCourtCaseSearch'
+import HighCourtCaseSearch from './HighCourtCaseSearch'
+import SupremeCourtCaseSearch from './SupremeCourtCaseSearch'
+import { CourtForum, Option } from '@models/forum'
 
 interface CaseSearchProps {
   selectedForum: Option | null
 }
 
 const CaseSearch: React.FC<CaseSearchProps> = ({ selectedForum }) => {
-  return (
-    <div className="w-full">
-      <h2 className="text-xl font-medium mb-4 text-text_color-primary">Case Search</h2>
-      <p className="text-text_color-secondary mb-6">This component will be implemented later.</p>
-      {selectedForum && (
-        <div className="p-4 bg-slate-50 rounded-md">
-          <p>Selected forum: {selectedForum.label}</p>
+  if (!selectedForum) {
+    return (
+      <div className="w-full">
+        <p className="text-text_color-secondary">
+          No forum selected. Please go back and select a forum.
+        </p>
+      </div>
+    )
+  }
+
+  // Render the appropriate component based on the selected forum
+  switch (selectedForum.value) {
+    case CourtForum.DISTRICT_COURT:
+      return <DistrictCourtCaseSearch />
+
+    case CourtForum.HIGH_COURT:
+      return <HighCourtCaseSearch />
+
+    case CourtForum.SUPREME_COURT:
+      return <SupremeCourtCaseSearch />
+
+    default:
+      return (
+        <div className="w-full">
+          <p className="text-text_color-secondary">
+            Unknown forum type: {selectedForum.label}. Please select a valid forum.
+          </p>
         </div>
-      )}
-    </div>
-  )
+      )
+  }
 }
 
 export default CaseSearch
