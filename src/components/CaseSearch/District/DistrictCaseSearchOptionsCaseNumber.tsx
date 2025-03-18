@@ -5,12 +5,12 @@ import {
   CourtComplex,
   CourtEstablishment,
   CaseType,
-  CaseNumberSearchParams,
-  CaseListItem
+  CaseNumberSearchParams
 } from '@models/caseSearch'
 import { Option } from '@models/forum'
 import { useCaseTypes, useCaseNumberSearch } from '@api/caseSearch'
 import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
+import { DataTable, Column } from '@components/Table'
 
 interface DistrictCaseSearchOptionsCaseNumberProps {
   selectedState: State | null
@@ -40,6 +40,30 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
   const [selectedCaseType, setSelectedCaseType] = useState<Option | null>(null)
   const [searchParams, setSearchParams] = useState<CaseNumberSearchParams | null>(null)
   const [searchEnabled, setSearchEnabled] = useState(false)
+
+  // Define table columns
+  const caseColumns: Column[] = [
+    {
+      key: 'case_number_type_year',
+      header: 'Case Number'
+    },
+    {
+      key: 'court_name',
+      header: 'Court'
+    },
+    {
+      key: 'petitioner',
+      header: 'Petitioner'
+    },
+    {
+      key: 'respondent',
+      header: 'Respondent'
+    },
+    {
+      key: 'cnr_number',
+      header: 'CNR'
+    }
+  ]
 
   // Fetch case types based on selected location
   const { data: caseTypes, isLoading: isLoadingCaseTypes } = useCaseTypes(
@@ -136,50 +160,14 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
           <h3 className="text-lg font-medium mb-2">
             Search Results ({searchResults.case_list.length})
           </h3>
-          <div className="border rounded-md overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Case Number
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Court
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Petitioner
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Respondent
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    CNR
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {searchResults.case_list.map((caseItem: CaseListItem) => (
-                  <tr key={caseItem?.cnr_number} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {caseItem.case_number_type_year}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {caseItem.court_name}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {caseItem.petitioner}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {caseItem.respondent}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {caseItem.cnr_number}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={caseColumns}
+            data={searchResults.case_list}
+            keyExtractor={(item) =>
+              item.cnr_number || `${item.sr_no}-${item.case_number_type_year}`
+            }
+            noDataMessage="No cases found matching your search criteria."
+          />
         </div>
       )
     }
