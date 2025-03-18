@@ -25,9 +25,9 @@ export const useKeyboardShortcuts = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       shortcuts.forEach((shortcut) => {
         if (
-          event.key.toLowerCase() === shortcut.key.toLowerCase() &&
-          (!shortcut.metaKey || event.metaKey) &&
-          (!shortcut.ctrlKey || event.ctrlKey)
+          event?.key?.toLowerCase() === shortcut?.key?.toLowerCase() &&
+          (!shortcut?.metaKey || event?.metaKey) &&
+          (!shortcut?.ctrlKey || event?.ctrlKey)
         ) {
           event.preventDefault()
           shortcut.action()
