@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io'
 import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
 
@@ -19,7 +19,7 @@ export interface DataTableProps {
   className?: string
   headerClassName?: string
   rowClassName?: (item: any, index: number) => string | undefined
-  tableHeight?: string // Custom height for the table
+  tableHeight?: string // Custom height for the table (overrides automatic calculation)
 
   // Simplified pagination props
   paginated?: boolean
@@ -41,7 +41,7 @@ const DataTable: React.FC<DataTableProps> = ({
   className = '',
   headerClassName = 'bg-gray-50',
   rowClassName = () => 'hover:bg-gray-50',
-  tableHeight = '500px',
+  tableHeight, // Now optional, will calculate dynamically if not provided
   paginated = false,
   defaultItemsPerPage = 10,
   totalItems,
@@ -61,10 +61,9 @@ const DataTable: React.FC<DataTableProps> = ({
     return defaultOption || itemsPerPageOptions[0]
   })
 
-  // Reset to page 1 when data or itemsPerPage changes
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [data, itemsPerPage])
+  // References for height calculation
+  const tableRef = useRef<HTMLDivElement>(null)
+  const [calculatedHeight, setCalculatedHeight] = useState<string | null>(null)
 
   // Handle pagination
   const handlePageChange = (page: number) => {
@@ -81,7 +80,7 @@ const DataTable: React.FC<DataTableProps> = ({
   }
 
   // Calculate pagination values
-  const actualTotalItems = totalItems || data.length
+  const actualTotalItems = totalItems ?? data.length
   const totalPages = Math.ceil(actualTotalItems / itemsPerPage)
   const showPagination = paginated && totalPages > 1
 
@@ -90,9 +89,40 @@ const DataTable: React.FC<DataTableProps> = ({
     ? data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
     : data
 
-  // Determine if vertical scrolling should be applied - now based on currentData.length instead of data.length
-  // and no longer depends on whether pagination is enabled
+  // Determine if vertical scrolling should be applied - now based on currentData.length
   const shouldApplyVerticalScroll = currentData.length > MAX_ROWS_BEFORE_SCROLL
+
+  // Determine the height to use - custom prop or calculated
+  const effectiveHeight = tableHeight ?? calculatedHeight ?? '500px'
+
+  // Reset to page 1 when data or itemsPerPage changes
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [data, itemsPerPage])
+
+  // Calculate height based on the first MAX_ROWS_BEFORE_SCROLL rows
+  useEffect(() => {
+    if (tableRef.current && currentData.length > MAX_ROWS_BEFORE_SCROLL && !tableHeight) {
+      // Get all rows including header
+      const rows = tableRef.current.querySelectorAll('tr')
+      const headerHeight = rows[0]?.offsetHeight || 0
+
+      // Collect heights of rows (excluding header)
+      const heights: number[] = []
+      for (let i = 1; i <= Math.min(MAX_ROWS_BEFORE_SCROLL, rows.length - 1); i++) {
+        if (rows[i]) {
+          heights.push(rows[i].offsetHeight)
+        }
+      }
+
+      if (heights.length > 0) {
+        // Calculate total height of MAX_ROWS_BEFORE_SCROLL rows plus header
+        const totalHeight = headerHeight + heights.reduce((sum, height) => sum + height, 0)
+        // Add a small buffer (2px) for borders
+        setCalculatedHeight(`${totalHeight + 2}px`)
+      }
+    }
+  }, [currentData, tableHeight])
 
   // Generate page numbers for pagination
   const getPageNumbers = () => {
@@ -152,8 +182,13 @@ const DataTable: React.FC<DataTableProps> = ({
         <div className="overflow-x-auto w-full">
           {/* Vertical scroll container (height is applied here) */}
           <div
+            ref={tableRef}
             className={shouldApplyVerticalScroll ? 'overflow-y-auto border-b border-gray-200' : ''}
-            style={shouldApplyVerticalScroll ? { maxHeight: tableHeight, height: tableHeight } : {}}
+            style={
+              shouldApplyVerticalScroll
+                ? { maxHeight: effectiveHeight, height: effectiveHeight }
+                : {}
+            }
           >
             <table className="min-w-full divide-y divide-gray-200">
               <thead className={`${headerClassName} sticky top-0 z-10`}>
@@ -229,10 +264,10 @@ const DataTable: React.FC<DataTableProps> = ({
             </button>
 
             <div className="flex items-center mx-2">
-              {getPageNumbers().map((page, index) =>
+              {getPageNumbers().map((page) =>
                 typeof page === 'number' ? (
                   <button
-                    key={index}
+                    key={page}
                     onClick={() => handlePageChange(page)}
                     className={`px-3 py-1 rounded-md mx-1 focus:outline-none focus:ring-2 focus:ring-primary-400 ${
                       currentPage === page
@@ -243,7 +278,7 @@ const DataTable: React.FC<DataTableProps> = ({
                     {page}
                   </button>
                 ) : (
-                  <span key={index} className="px-2 mx-1">
+                  <span key={page} className="px-2 mx-1">
                     {page}
                   </span>
                 )
