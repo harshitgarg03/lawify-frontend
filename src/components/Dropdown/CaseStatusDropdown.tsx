@@ -3,7 +3,7 @@ import SearchableDropdown from './SearchableDropdown'
 
 // Default case status options
 const DEFAULT_CASE_STATUS_OPTIONS = [
-  { value: 'any', label: 'Any Status' },
+  { value: 'both', label: 'Any Status' },
   { value: 'pending', label: 'Pending' },
   { value: 'disposed', label: 'Disposed' }
 ]
