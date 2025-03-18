@@ -1,5 +1,5 @@
 import React from 'react'
-import DistrictCourtCaseSearch from './DistrictCourtCaseSearch'
+import DistrictCourtCaseSearch from './District/DistrictCourtCaseSearch'
 import HighCourtCaseSearch from './HighCourtCaseSearch'
 import SupremeCourtCaseSearch from './SupremeCourtCaseSearch'
 import { CourtForum, Option } from '@models/forum'
