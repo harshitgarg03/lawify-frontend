@@ -177,10 +177,6 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
     }
   }
 
-  // Determine if the court establishment dropdown should be shown
-  const showEstablishmentDropdown =
-    selectedCourtComplex && selectedCourtComplex.iscourtestablishmentexist
-
   return (
     <div className="w-full ">
       <h2 className="text-xl font-medium mb-4 text-text_color-primary">
@@ -194,7 +190,7 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
         {/* Horizontal layout for all dropdowns */}
         <div className="flex flex-row gap-4 flex-wrap">
           {/* State Dropdown */}
-          <div className={`${showEstablishmentDropdown ? 'w-1/4' : 'flex-1'}`}>
+          <div className="w-1/5">
             <label
               htmlFor="state"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -215,7 +211,7 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
           </div>
 
           {/* District Dropdown - Disabled until state is selected */}
-          <div className={`${showEstablishmentDropdown ? 'w-1/4' : 'flex-1'}`}>
+          <div className="w-1/5">
             <label
               htmlFor="district"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -236,7 +232,7 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
           </div>
 
           {/* Court Complex Dropdown - Disabled until district is selected */}
-          <div className={`${showEstablishmentDropdown ? 'w-1/4' : 'flex-1'}`}>
+          <div className="w-1/5">
             <label
               htmlFor="courtComplex"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -256,28 +252,29 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
             )}
           </div>
 
-          {/* Court Establishment Dropdown - Only show if court complex has establishments */}
-          {showEstablishmentDropdown && (
-            <div className="w-1/4">
-              <label
-                htmlFor="courtEstablishment"
-                className="block text-sm font-medium text-text_color-secondary mb-1"
-              >
-                Court Establishment
-              </label>
-              <SearchableDropdown
-                id="courtEstablishment"
-                options={establishmentOptions}
-                placeholder="Select a Court Establishment"
-                onChange={handleEstablishmentChange}
-                value={selectedEstablishmentOption}
-                disabled={establishmentsLoading}
-              />
-              {establishmentsLoading && (
-                <p className="text-sm text-text_color-secondary mt-1">Loading establishments...</p>
-              )}
-            </div>
-          )}
+          {/* Court Establishment Dropdown - Always visible but disabled if needed */}
+          <div className="w-1/5">
+            <label
+              htmlFor="courtEstablishment"
+              className="block text-sm font-medium text-text_color-secondary mb-1"
+            >
+              Court Establishment
+            </label>
+            <SearchableDropdown
+              id="courtEstablishment"
+              options={establishmentOptions}
+              placeholder="Select a Court Establishment"
+              onChange={handleEstablishmentChange}
+              value={selectedEstablishmentOption}
+              disabled={!selectedCourtComplex || !hasEstablishments || establishmentsLoading}
+            />
+            {hasEstablishments && selectedCourtComplex && establishmentsLoading && (
+              <p className="text-sm text-text_color-secondary mt-1">Loading establishments...</p>
+            )}
+            {selectedCourtComplex && !hasEstablishments && (
+              <p className="text-sm text-text_color-secondary mt-1">No establishments available</p>
+            )}
+          </div>
         </div>
 
         {/* Display selected location information */}
