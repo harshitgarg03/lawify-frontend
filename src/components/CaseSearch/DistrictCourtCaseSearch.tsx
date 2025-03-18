@@ -3,6 +3,7 @@ import { Option as ForumOption } from '@models/forum'
 import { useStates, useDistricts, useCourtComplexes, useCourtEstablishments } from '@api/caseSearch'
 import { State, District, CourtComplex, CourtEstablishment } from '@models/caseSearch'
 import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
+import DistrictCaseSearchOptions from './DistrictCaseSearchOptions'
 
 interface DistrictCourtCaseSearchProps {
   selectedForum?: ForumOption
@@ -177,6 +178,14 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
     }
   }
 
+  // Check if location selection is complete
+  const isEstablishmentRequired = selectedCourtComplex?.iscourtestablishmentexist || false
+  const isLocationSelectionComplete =
+    selectedState &&
+    selectedDistrict &&
+    selectedCourtComplex &&
+    (!isEstablishmentRequired || (isEstablishmentRequired && selectedCourtEstablishment))
+
   return (
     <div className="w-full">
       <div className="bg-white rounded-lg shadow-md border border-border_color-secondary mb-6">
@@ -277,31 +286,14 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
             </div>
           </div>
 
-          {/* Display selected location information */}
-          {(selectedCourtComplex || selectedCourtEstablishment) && (
-            <div className="bg-bg_color-page rounded-md border border-border_color-secondary p-4">
-              <h3 className="font-medium text-base mb-2 text-text_color-primary">
-                Selected Location
-              </h3>
-              <div className="space-y-1">
-                <p className="text-sm text-text_color-secondary">
-                  <span className="font-medium">State:</span> {selectedState?.state}
-                </p>
-                <p className="text-sm text-text_color-secondary">
-                  <span className="font-medium">District:</span> {selectedDistrict?.district}
-                </p>
-                <p className="text-sm text-text_color-secondary">
-                  <span className="font-medium">Court Complex:</span>{' '}
-                  {selectedCourtComplex?.courtcomplex}
-                </p>
-                {selectedCourtEstablishment && (
-                  <p className="text-sm text-text_color-secondary">
-                    <span className="font-medium">Court Establishment:</span>{' '}
-                    {selectedCourtEstablishment.courtestablishment}
-                  </p>
-                )}
-              </div>
-            </div>
+          {/* Show search options when location selection is complete */}
+          {isLocationSelectionComplete && (
+            <DistrictCaseSearchOptions
+              selectedState={selectedState}
+              selectedDistrict={selectedDistrict}
+              selectedCourtComplex={selectedCourtComplex}
+              selectedCourtEstablishment={selectedCourtEstablishment}
+            />
           )}
         </div>
       </div>
