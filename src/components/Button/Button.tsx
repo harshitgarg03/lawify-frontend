@@ -7,28 +7,49 @@ type Props = {
 }
 
 const Button = ({ text, onClick, bg, overrideStyle, disabled = false }: Props) => {
-  const bgClass = disabled
-    ? 'bg-gray-400'
-    : bg === 'white'
-    ? 'bg-bg_color-button-secondary'
-    : 'bg-bg_color-button-primary'
-  const textClass = bg === 'white' ? 'text-text_color-primary' : 'text-text_color-inverted'
-  const hoverClass = disabled
-    ? ''
-    : bg === 'white'
-    ? 'hover:bg-bg_color-button-secondary-hover'
-    : 'hover:bg-bg_color-button-primary-hover'
-  const borderClass = disabled
-    ? 'border-gray-400'
-    : bg === 'white'
-    ? 'border-border_color-secondary'
-    : 'border-border_color-inverted'
-  const cursorClass = disabled ? 'cursor-not-allowed' : 'hover:cursor-pointer'
+  // Background class
+  let bgClass = 'bg-bg_color-button-primary'
+  if (disabled) {
+    bgClass = 'bg-gray-400'
+  } else if (bg === 'white') {
+    bgClass = 'bg-bg_color-button-secondary'
+  }
+
+  // Text color class
+  let textClass = 'text-text_color-inverted'
+  if (bg === 'white') {
+    textClass = 'text-text_color-primary'
+  }
+
+  // Hover class
+  let hoverClass = 'hover:bg-bg_color-button-primary-hover'
+  if (disabled) {
+    hoverClass = ''
+  } else if (bg === 'white') {
+    hoverClass = 'hover:bg-bg_color-button-secondary-hover'
+  }
+
+  // Border class
+  let borderClass = 'border-border_color-inverted'
+  if (disabled) {
+    borderClass = 'border-gray-400'
+  } else if (bg === 'white') {
+    borderClass = 'border-border_color-secondary'
+  }
+
+  // Cursor class
+  let cursorClass = 'hover:cursor-pointer'
+  if (disabled) {
+    cursorClass = 'cursor-not-allowed'
+  }
+
+  // Click handler
+  const handleClick = disabled ? undefined : onClick
 
   return (
     <div
-      className={`${bgClass} ${textClass} ${hoverClass} border-2 ${borderClass} rounded-full p-2 px-4 ${cursorClass} ${overrideStyle}`}
-      onClick={!disabled ? onClick : undefined}
+      className={`${bgClass} ${textClass} ${hoverClass} border-2 ${borderClass} rounded-full p-2 px-4 ${cursorClass} ${overrideStyle} text-center`}
+      onClick={handleClick}
     >
       {text}
     </div>
