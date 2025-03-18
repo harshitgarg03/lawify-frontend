@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io'
+import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
 
 export interface Column {
   key: string
@@ -16,16 +17,12 @@ export interface DataTableProps {
   headerClassName?: string
   rowClassName?: (item: any, index: number) => string | undefined
 
-  // Pagination props
+  // Simplified pagination props
   paginated?: boolean
-  itemsPerPage?: number
-  currentPage?: number
-  onPageChange?: (page: number) => void
-  onItemsPerPageChange?: (itemsPerPage: number) => void
-  paginationControlled?: boolean // If true, parent component controls pagination state
+  defaultItemsPerPage?: number
   totalItems?: number // For server-side pagination
   paginationClassName?: string
-  itemsPerPageOptions?: number[] // Options for items per page dropdown
+  itemsPerPageOptions?: { value: string; label: string }[]
 }
 
 /**
@@ -41,49 +38,40 @@ const DataTable: React.FC<DataTableProps> = ({
   headerClassName = 'bg-gray-50',
   rowClassName = () => 'hover:bg-gray-50',
   paginated = false,
-  itemsPerPage: externalItemsPerPage = 10,
-  currentPage: externalCurrentPage = 1,
-  onPageChange,
-  onItemsPerPageChange,
-  paginationControlled = false,
+  defaultItemsPerPage = 10,
   totalItems,
   paginationClassName = '',
-  itemsPerPageOptions = [10, 25, 50, 100]
+  itemsPerPageOptions = [10, 25, 50, 100].map((num) => ({
+    value: num.toString(),
+    label: num.toString()
+  }))
 }) => {
-  // Internal pagination state (used if paginationControlled is false)
-  const [currentPage, setCurrentPage] = useState(externalCurrentPage)
-  const [itemsPerPage, setItemsPerPage] = useState(externalItemsPerPage)
+  // Internal pagination state
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(defaultItemsPerPage)
+  const [selectedItemsPerPageOption, setSelectedItemsPerPageOption] = useState(() => {
+    const defaultOption = itemsPerPageOptions.find(
+      (option) => parseInt(option.value) === defaultItemsPerPage
+    )
+    return defaultOption || itemsPerPageOptions[0]
+  })
 
   // Reset to page 1 when data or itemsPerPage changes
   useEffect(() => {
-    if (!paginationControlled) {
-      setCurrentPage(1)
-    }
-  }, [data, itemsPerPage, paginationControlled])
-
-  // Update internal state when external props change
-  useEffect(() => {
-    if (paginationControlled) {
-      setCurrentPage(externalCurrentPage)
-      setItemsPerPage(externalItemsPerPage)
-    }
-  }, [externalCurrentPage, externalItemsPerPage, paginationControlled])
+    setCurrentPage(1)
+  }, [data, itemsPerPage])
 
   // Handle pagination
   const handlePageChange = (page: number) => {
-    if (paginationControlled) {
-      onPageChange?.(page)
-    } else {
-      setCurrentPage(page)
-    }
+    setCurrentPage(page)
   }
 
-  const handleItemsPerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newItemsPerPage = parseInt(e.target.value, 10)
-    if (paginationControlled) {
-      onItemsPerPageChange?.(newItemsPerPage)
-    } else {
+  const handleItemsPerPageChange = (option: { value: string; label: string } | null) => {
+    if (option) {
+      const newItemsPerPage = parseInt(option.value, 10)
       setItemsPerPage(newItemsPerPage)
+      setSelectedItemsPerPageOption(option)
+      setCurrentPage(1) // Reset to first page when changing items per page
     }
   }
 
@@ -93,9 +81,7 @@ const DataTable: React.FC<DataTableProps> = ({
   const showPagination = paginated && totalPages > 1
 
   // Get current page data
-  const currentData = paginationControlled
-    ? data // If controlled, assume data is already paginated
-    : data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+  const currentData = data.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
 
   // Generate page numbers for pagination
   const getPageNumbers = () => {
@@ -198,17 +184,14 @@ const DataTable: React.FC<DataTableProps> = ({
         >
           <div className="flex items-center mb-4 sm:mb-0">
             <span className="text-gray-600 mr-2">Rows per page:</span>
-            <select
-              value={itemsPerPage}
-              onChange={handleItemsPerPageChange}
-              className="border border-gray-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary-400"
-            >
-              {itemsPerPageOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            <div className="w-24">
+              <SearchableDropdown
+                options={itemsPerPageOptions}
+                value={selectedItemsPerPageOption}
+                onChange={handleItemsPerPageChange}
+                placeholder="Rows"
+              />
+            </div>
             <span className="ml-4 text-gray-600">
               Showing {Math.min((currentPage - 1) * itemsPerPage + 1, actualTotalItems)} -{' '}
               {Math.min(currentPage * itemsPerPage, actualTotalItems)} of {actualTotalItems}
@@ -229,7 +212,7 @@ const DataTable: React.FC<DataTableProps> = ({
               {getPageNumbers().map((page, index) =>
                 typeof page === 'number' ? (
                   <button
-                    key={index}
+                    key={page}
                     onClick={() => handlePageChange(page)}
                     className={`px-3 py-1 rounded-md mx-1 focus:outline-none focus:ring-2 focus:ring-primary-400 ${
                       currentPage === page

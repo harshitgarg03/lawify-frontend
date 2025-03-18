@@ -39,10 +39,6 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   const [searchParams, setSearchParams] = useState<PartyNameSearchParams | null>(null)
   const [searchEnabled, setSearchEnabled] = useState(false)
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1)
-  const [itemsPerPage, setItemsPerPage] = useState(10)
-
   // State for the case status dropdown
   const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>(
     DEFAULT_CASE_STATUS
@@ -91,23 +87,11 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     setFormData((prev) => ({ ...prev, caseStatus: option?.value ?? CASE_STATUS.PENDING }))
   }
 
-  // Handle pagination
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page)
-  }
-
-  const handleItemsPerPageChange = (itemsCount: number) => {
-    setItemsPerPage(itemsCount)
-    setCurrentPage(1) // Reset to first page when changing items per page
-  }
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.partyName.trim()) return
 
     setIsSearching(true)
-    // Reset pagination when performing a new search
-    setCurrentPage(1)
 
     // Prepare search parameters
     const params: PartyNameSearchParams = {
@@ -165,10 +149,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
             }
             noDataMessage="No cases found matching your search criteria."
             paginated={true}
-            currentPage={currentPage}
-            itemsPerPage={itemsPerPage}
-            onPageChange={handlePageChange}
-            onItemsPerPageChange={handleItemsPerPageChange}
+            defaultItemsPerPage={10}
             paginationClassName="mt-4"
           />
         </div>
