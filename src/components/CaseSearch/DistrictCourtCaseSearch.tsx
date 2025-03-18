@@ -187,17 +187,18 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
     (!isEstablishmentRequired || (isEstablishmentRequired && selectedCourtEstablishment))
 
   return (
-    <div className="w-full">
-      <div className="bg-white rounded-lg shadow-md border border-border_color-secondary mb-6">
+    <div className="w-full space-y-6">
+      {/* Location Selection Card */}
+      <div className="bg-white rounded-lg shadow-md border border-border_color-secondary">
         <div className="p-6">
           <h2 className="text-xl font-medium mb-2 text-text_color-primary">
-            District Court Case Search
+            Select Court Location
           </h2>
           <p className="text-text_color-secondary mb-6">
-            Search for cases in District Court. Please select the location details below.
+            Please select the court location details to begin your search.
           </p>
 
-          <div className="flex flex-row gap-4 flex-wrap mb-6">
+          <div className="flex flex-row gap-4 flex-wrap mb-4">
             {/* State Dropdown */}
             <div className="w-1/5">
               <label
@@ -285,18 +286,29 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
               )}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Show search options when location selection is complete */}
-          {isLocationSelectionComplete && (
+      {/* Search Options Card - Only shown when location selection is complete */}
+      {isLocationSelectionComplete && (
+        <div className="bg-white rounded-lg shadow-md border border-border_color-secondary">
+          <div className="p-6">
+            <h2 className="text-xl font-medium mb-2 text-text_color-primary">
+              District Court Case Search
+            </h2>
+            <p className="text-text_color-secondary mb-8">
+              Select one of the search methods below to find cases in the selected court.
+            </p>
+
             <DistrictCaseSearchOptions
               selectedState={selectedState}
               selectedDistrict={selectedDistrict}
               selectedCourtComplex={selectedCourtComplex}
               selectedCourtEstablishment={selectedCourtEstablishment}
             />
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
