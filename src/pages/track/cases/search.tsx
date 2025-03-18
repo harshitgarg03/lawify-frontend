@@ -35,7 +35,7 @@ import {
   AdvocateSearchParams,
   PartyNameSearchParams,
   CaseNumberSearchParams
-} from '../../../types/caseSearch'
+} from '@models/caseSearch'
 
 // At the top of the file, add a constant for the API base URL with a fallback
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'

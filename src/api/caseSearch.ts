@@ -1,0 +1,342 @@
+import axios from 'axios'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { getAPIBaseURL } from '@constants/env.constants'
+
+import {
+  AdvocateSearchParams,
+  AdvocateSearchResponse,
+  PartyNameSearchParams,
+  CaseNumberSearchParams,
+  CaseNumberSearchResponse,
+  State,
+  District,
+  CourtComplex,
+  CourtEstablishment,
+  CaseType,
+  QueueItem
+} from '@models/caseSearch'
+
+const API_BASE_URL = getAPIBaseURL()
+
+// Advocate Search API Functions
+export const fetchCasesByAdvocateName = async (
+  data: AdvocateSearchParams
+): Promise<AdvocateSearchResponse> => {
+  try {
+    const response = await axios.post<AdvocateSearchResponse>(
+      `${API_BASE_URL}/district-court-track/fetch-by-advocate-name`,
+      data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching cases by advocate name:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('Advocate search error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const useAdvocateSearch = (data: AdvocateSearchParams | null, enabled = false) => {
+  return useQuery({
+    queryKey: ['advocateSearch', data],
+    queryFn: () => fetchCasesByAdvocateName(data as AdvocateSearchParams),
+    enabled: !!data && enabled
+  })
+}
+
+// Party Name Search API Functions
+export const fetchCasesByPartyName = async (
+  data: PartyNameSearchParams
+): Promise<CaseNumberSearchResponse> => {
+  try {
+    const response = await axios.post<CaseNumberSearchResponse>(
+      `${API_BASE_URL}/district-court-track/fetch-by-party-name`,
+      data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching cases by party name:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('Party name search error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const usePartyNameSearch = (data: PartyNameSearchParams | null, enabled = false) => {
+  return useQuery({
+    queryKey: ['partyNameSearch', data],
+    queryFn: () => fetchCasesByPartyName(data as PartyNameSearchParams),
+    enabled: !!data && enabled
+  })
+}
+
+// Case Number Search API Functions
+export const fetchCasesByCaseNumber = async (
+  data: CaseNumberSearchParams
+): Promise<CaseNumberSearchResponse> => {
+  try {
+    const response = await axios.post<CaseNumberSearchResponse>(
+      `${API_BASE_URL}/district-court-track/fetch-by-case-number`,
+      {
+        ...data,
+        rgyear: data.case_year // API expects rgyear but we've standardized on case_year in our interface
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching cases by case number:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('Case number search error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const useCaseNumberSearch = (data: CaseNumberSearchParams | null, enabled = false) => {
+  return useQuery({
+    queryKey: ['caseNumberSearch', data],
+    queryFn: () => fetchCasesByCaseNumber(data as CaseNumberSearchParams),
+    enabled: !!data && enabled
+  })
+}
+
+// States API Functions
+export const fetchStates = async (activeOnly = true): Promise<State[]> => {
+  try {
+    const response = await axios.get<{ states: State[] }>(
+      `${API_BASE_URL}/district-court-track/states?active_only=${activeOnly}`
+    )
+    return response.data.states || []
+  } catch (error) {
+    console.error('Error fetching states:', error)
+    return []
+  }
+}
+
+export const useStates = (activeOnly = true, courtType: string | null = null) => {
+  return useQuery({
+    queryKey: ['states', activeOnly],
+    queryFn: () => fetchStates(activeOnly),
+    enabled: courtType === 'District Courts'
+  })
+}
+
+// Districts API Functions
+export const fetchDistricts = async (stateId: number): Promise<District[]> => {
+  try {
+    const response = await axios.get<{ districts: District[] }>(
+      `${API_BASE_URL}/district-court-track/districts/state/${stateId}`
+    )
+    return response.data.districts || []
+  } catch (error) {
+    console.error('Error fetching districts:', error)
+    return []
+  }
+}
+
+export const useDistricts = (stateId: number | null) => {
+  return useQuery({
+    queryKey: ['districts', stateId],
+    queryFn: () => fetchDistricts(stateId as number),
+    enabled: !!stateId
+  })
+}
+
+// Court Complexes API Functions
+export const fetchCourtComplexes = async (districtId: number): Promise<CourtComplex[]> => {
+  try {
+    const response = await axios.get<{ court_complexes: CourtComplex[] } | CourtComplex[]>(
+      `${API_BASE_URL}/district-court-track/court-complexes/district/${districtId}?active_only=true`
+    )
+
+    // Handle different response formats
+    if (response.data && Array.isArray(response.data)) {
+      return response.data
+    } else if (response.data && response.data.court_complexes) {
+      return response.data.court_complexes
+    }
+    return []
+  } catch (error) {
+    console.error('Error fetching court complexes:', error)
+    return []
+  }
+}
+
+export const useCourtComplexes = (districtId: number | null) => {
+  return useQuery({
+    queryKey: ['courtComplexes', districtId],
+    queryFn: () => fetchCourtComplexes(districtId as number),
+    enabled: !!districtId
+  })
+}
+
+// Court Establishments API Functions
+export const fetchCourtEstablishments = async (
+  complexOrgId: number
+): Promise<CourtEstablishment[]> => {
+  try {
+    const response = await axios.get<
+      { court_establishments: CourtEstablishment[] } | CourtEstablishment[]
+    >(
+      `${API_BASE_URL}/district-court-track/court-establishments/complex/${complexOrgId}?active_only=true`
+    )
+
+    // Handle different response formats
+    if (response.data && Array.isArray(response.data)) {
+      return response.data
+    } else if (response.data && response.data.court_establishments) {
+      return response.data.court_establishments
+    }
+    return []
+  } catch (error) {
+    console.error('Error fetching court establishments:', error)
+    return []
+  }
+}
+
+export const useCourtEstablishments = (complexOrgId: number | null, hasEstablishments = false) => {
+  return useQuery({
+    queryKey: ['courtEstablishments', complexOrgId],
+    queryFn: () => fetchCourtEstablishments(complexOrgId as number),
+    enabled: !!complexOrgId && hasEstablishments
+  })
+}
+
+// Case Types API Functions
+export const fetchCaseTypes = async (
+  stateOrgId: number,
+  districtOrgId: number,
+  complexOrgId: number
+): Promise<CaseType[]> => {
+  try {
+    const params = new URLSearchParams({
+      state_id: stateOrgId.toString(),
+      district_id: districtOrgId.toString(),
+      court_complex_id: complexOrgId.toString()
+    })
+
+    const response = await axios.get<{ case_types: CaseType[] }>(
+      `${API_BASE_URL}/district-court-track/case-types/criteria?${params.toString()}`
+    )
+
+    return response.data.case_types || []
+  } catch (error) {
+    console.error('Error fetching case types:', error)
+    return []
+  }
+}
+
+export const useCaseTypes = (
+  stateOrgId: number | null,
+  districtOrgId: number | null,
+  complexOrgId: number | null,
+  activeTab: string | null
+) => {
+  return useQuery({
+    queryKey: ['caseTypes', stateOrgId, districtOrgId, complexOrgId],
+    queryFn: () =>
+      fetchCaseTypes(stateOrgId as number, districtOrgId as number, complexOrgId as number),
+    enabled: !!stateOrgId && !!districtOrgId && !!complexOrgId && activeTab === 'case'
+  })
+}
+
+// Case Queue API Functions
+export const fetchUserCaseQueue = async (userId: number): Promise<QueueItem[]> => {
+  try {
+    const response = await axios.get<{ queue_items: QueueItem[] }>(
+      `${API_BASE_URL}/district-court-track/cnr-queue/user/${userId}`
+    )
+    return response.data.queue_items || []
+  } catch (error) {
+    console.error('Error fetching user case queue:', error)
+    return []
+  }
+}
+
+export const useUserCaseQueue = (userId: number | null) => {
+  return useQuery({
+    queryKey: ['userCaseQueue', userId],
+    queryFn: () => fetchUserCaseQueue(userId as number),
+    enabled: !!userId
+  })
+}
+
+// Add Cases to Queue
+interface AddCasesToQueueParams {
+  cnr_numbers: string[]
+  user_id: number
+  case_details: {
+    source: string
+    advocate_name?: string
+  }
+}
+
+export const addCasesToQueue = async (params: AddCasesToQueueParams) => {
+  try {
+    const response = await axios.post(
+      `${API_BASE_URL}/district-court-track/cnr-queue/add`,
+      params,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error adding cases to queue:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('API Error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const useAddCasesToQueue = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (params: AddCasesToQueueParams) => addCasesToQueue(params),
+    onSuccess: (_, variables) => {
+      // Invalidate the user's case queue to refresh it after adding new cases
+      queryClient.invalidateQueries({ queryKey: ['userCaseQueue', variables.user_id] })
+    }
+  })
+}
