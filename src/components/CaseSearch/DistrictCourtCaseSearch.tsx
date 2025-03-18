@@ -178,117 +178,132 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
   }
 
   return (
-    <div className="w-full ">
-      <h2 className="text-xl font-medium mb-4 text-text_color-primary">
-        District Court Case Search
-      </h2>
-      <p className="text-text_color-secondary mb-6">
-        Search for cases in District Court. Please select the location details below.
-      </p>
+    <div className="w-full">
+      <div className="bg-white rounded-lg shadow-md border border-border_color-secondary mb-6">
+        <div className="p-6">
+          <h2 className="text-xl font-medium mb-2 text-text_color-primary">
+            District Court Case Search
+          </h2>
+          <p className="text-text_color-secondary mb-6">
+            Search for cases in District Court. Please select the location details below.
+          </p>
 
-      <div className="flex flex-col space-y-6">
-        {/* Horizontal layout for all dropdowns */}
-        <div className="flex flex-row gap-4 flex-wrap">
-          {/* State Dropdown */}
-          <div className="w-1/5">
-            <label
-              htmlFor="state"
-              className="block text-sm font-medium text-text_color-secondary mb-1"
-            >
-              State
-            </label>
-            <SearchableDropdown
-              id="state"
-              options={stateOptions}
-              placeholder="Select a State"
-              onChange={handleStateChange}
-              value={selectedStateOption}
-              disabled={statesLoading}
-            />
-            {statesLoading && (
-              <p className="text-sm text-text_color-secondary mt-1">Loading states...</p>
-            )}
+          <div className="flex flex-row gap-4 flex-wrap mb-6">
+            {/* State Dropdown */}
+            <div className="w-1/5">
+              <label
+                htmlFor="state"
+                className="block text-sm font-medium text-text_color-secondary mb-1"
+              >
+                State
+              </label>
+              <SearchableDropdown
+                id="state"
+                options={stateOptions}
+                placeholder="Select a State"
+                onChange={handleStateChange}
+                value={selectedStateOption}
+                disabled={statesLoading}
+              />
+              {statesLoading && (
+                <p className="text-xs text-text_color-tertiary mt-1">Loading states...</p>
+              )}
+            </div>
+
+            {/* District Dropdown - Disabled until state is selected */}
+            <div className="w-1/5">
+              <label
+                htmlFor="district"
+                className="block text-sm font-medium text-text_color-secondary mb-1"
+              >
+                District
+              </label>
+              <SearchableDropdown
+                id="district"
+                options={districtOptions}
+                placeholder="Select a District"
+                onChange={handleDistrictChange}
+                value={selectedDistrictOption}
+                disabled={!selectedState || districtsLoading}
+              />
+              {selectedState && districtsLoading && (
+                <p className="text-xs text-text_color-tertiary mt-1">Loading districts...</p>
+              )}
+            </div>
+
+            {/* Court Complex Dropdown - Disabled until district is selected */}
+            <div className="w-1/5">
+              <label
+                htmlFor="courtComplex"
+                className="block text-sm font-medium text-text_color-secondary mb-1"
+              >
+                Court Complex
+              </label>
+              <SearchableDropdown
+                id="courtComplex"
+                options={complexOptions}
+                placeholder="Select a Court Complex"
+                onChange={handleComplexChange}
+                value={selectedComplexOption}
+                disabled={!selectedDistrict || courtComplexesLoading}
+              />
+              {selectedDistrict && courtComplexesLoading && (
+                <p className="text-xs text-text_color-tertiary mt-1">Loading court complexes...</p>
+              )}
+            </div>
+
+            {/* Court Establishment Dropdown - Always visible but disabled if needed */}
+            <div className="w-1/5">
+              <label
+                htmlFor="courtEstablishment"
+                className="block text-sm font-medium text-text_color-secondary mb-1"
+              >
+                Court Establishment
+              </label>
+              <SearchableDropdown
+                id="courtEstablishment"
+                options={establishmentOptions}
+                placeholder="Select a Court Establishment"
+                onChange={handleEstablishmentChange}
+                value={selectedEstablishmentOption}
+                disabled={!selectedCourtComplex || !hasEstablishments || establishmentsLoading}
+              />
+              {hasEstablishments && selectedCourtComplex && establishmentsLoading && (
+                <p className="text-xs text-text_color-tertiary mt-1">Loading establishments...</p>
+              )}
+              {selectedCourtComplex && !hasEstablishments && (
+                <p className="text-xs text-text_color-tertiary mt-1">No establishments available</p>
+              )}
+            </div>
           </div>
 
-          {/* District Dropdown - Disabled until state is selected */}
-          <div className="w-1/5">
-            <label
-              htmlFor="district"
-              className="block text-sm font-medium text-text_color-secondary mb-1"
-            >
-              District
-            </label>
-            <SearchableDropdown
-              id="district"
-              options={districtOptions}
-              placeholder="Select a District"
-              onChange={handleDistrictChange}
-              value={selectedDistrictOption}
-              disabled={!selectedState || districtsLoading}
-            />
-            {selectedState && districtsLoading && (
-              <p className="text-sm text-text_color-secondary mt-1">Loading districts...</p>
-            )}
-          </div>
-
-          {/* Court Complex Dropdown - Disabled until district is selected */}
-          <div className="w-1/5">
-            <label
-              htmlFor="courtComplex"
-              className="block text-sm font-medium text-text_color-secondary mb-1"
-            >
-              Court Complex
-            </label>
-            <SearchableDropdown
-              id="courtComplex"
-              options={complexOptions}
-              placeholder="Select a Court Complex"
-              onChange={handleComplexChange}
-              value={selectedComplexOption}
-              disabled={!selectedDistrict || courtComplexesLoading}
-            />
-            {selectedDistrict && courtComplexesLoading && (
-              <p className="text-sm text-text_color-secondary mt-1">Loading court complexes...</p>
-            )}
-          </div>
-
-          {/* Court Establishment Dropdown - Always visible but disabled if needed */}
-          <div className="w-1/5">
-            <label
-              htmlFor="courtEstablishment"
-              className="block text-sm font-medium text-text_color-secondary mb-1"
-            >
-              Court Establishment
-            </label>
-            <SearchableDropdown
-              id="courtEstablishment"
-              options={establishmentOptions}
-              placeholder="Select a Court Establishment"
-              onChange={handleEstablishmentChange}
-              value={selectedEstablishmentOption}
-              disabled={!selectedCourtComplex || !hasEstablishments || establishmentsLoading}
-            />
-            {hasEstablishments && selectedCourtComplex && establishmentsLoading && (
-              <p className="text-sm text-text_color-secondary mt-1">Loading establishments...</p>
-            )}
-            {selectedCourtComplex && !hasEstablishments && (
-              <p className="text-sm text-text_color-secondary mt-1">No establishments available</p>
-            )}
-          </div>
+          {/* Display selected location information */}
+          {(selectedCourtComplex || selectedCourtEstablishment) && (
+            <div className="bg-bg_color-page rounded-md border border-border_color-secondary p-4">
+              <h3 className="font-medium text-base mb-2 text-text_color-primary">
+                Selected Location
+              </h3>
+              <div className="space-y-1">
+                <p className="text-sm text-text_color-secondary">
+                  <span className="font-medium">State:</span> {selectedState?.state}
+                </p>
+                <p className="text-sm text-text_color-secondary">
+                  <span className="font-medium">District:</span> {selectedDistrict?.district}
+                </p>
+                <p className="text-sm text-text_color-secondary">
+                  <span className="font-medium">Court Complex:</span>{' '}
+                  {selectedCourtComplex?.courtcomplex}
+                </p>
+                {selectedCourtEstablishment && (
+                  <p className="text-sm text-text_color-secondary">
+                    <span className="font-medium">Court Establishment:</span>{' '}
+                    {selectedCourtEstablishment.courtestablishment}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-
-        {/* Display selected location information */}
-        {(selectedCourtComplex || selectedCourtEstablishment) && (
-          <div className="p-4 bg-slate-50 rounded-md border border-border_color-secondary">
-            <h3 className="font-medium mb-2">Selected Location</h3>
-            <p>State: {selectedState?.state}</p>
-            <p>District: {selectedDistrict?.district}</p>
-            <p>Court Complex: {selectedCourtComplex?.courtcomplex}</p>
-            {selectedCourtEstablishment && (
-              <p>Court Establishment: {selectedCourtEstablishment.courtestablishment}</p>
-            )}
-          </div>
-        )}
       </div>
     </div>
   )

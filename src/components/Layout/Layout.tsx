@@ -47,7 +47,7 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
       {/* Main content */}
       <div
         className={`flex flex-col flex-grow ${
-          isSidebarOpen ? 'hidden md:flex md:w-4/5' : 'w-screen'
+          isSidebarOpen ? 'hidden md:flex md:w-4/5 mx-4' : 'w-screen'
         } max-h-screen overflow-y-auto`}
       >
         <Header />
