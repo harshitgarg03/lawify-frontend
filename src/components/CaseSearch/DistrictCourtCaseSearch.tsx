@@ -131,7 +131,7 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full ">
       <h2 className="text-xl font-medium mb-4 text-text_color-primary">
         District Court Case Search
       </h2>
@@ -139,31 +139,32 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
         Search for cases in District Court. Please select the location details below.
       </p>
 
-      <div className="space-y-4">
-        {/* State Dropdown */}
-        <div>
-          <label
-            htmlFor="state"
-            className="block text-sm font-medium text-text_color-secondary mb-1"
-          >
-            State
-          </label>
-          <SearchableDropdown
-            id="state"
-            options={stateOptions}
-            placeholder="Select a State"
-            onChange={handleStateChange}
-            value={selectedStateOption}
-            disabled={statesLoading}
-          />
-          {statesLoading && (
-            <p className="text-sm text-text_color-secondary mt-1">Loading states...</p>
-          )}
-        </div>
+      <div className="flex flex-col space-y-6">
+        {/* Horizontal layout for all three dropdowns */}
+        <div className="flex flex-row gap-4">
+          {/* State Dropdown */}
+          <div className="flex-1">
+            <label
+              htmlFor="state"
+              className="block text-sm font-medium text-text_color-secondary mb-1"
+            >
+              State
+            </label>
+            <SearchableDropdown
+              id="state"
+              options={stateOptions}
+              placeholder="Select a State"
+              onChange={handleStateChange}
+              value={selectedStateOption}
+              disabled={statesLoading}
+            />
+            {statesLoading && (
+              <p className="text-sm text-text_color-secondary mt-1">Loading states...</p>
+            )}
+          </div>
 
-        {/* District Dropdown - Only show if state is selected */}
-        {selectedState && (
-          <div>
+          {/* District Dropdown - Disabled until state is selected */}
+          <div className="flex-1">
             <label
               htmlFor="district"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -176,17 +177,15 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
               placeholder="Select a District"
               onChange={handleDistrictChange}
               value={selectedDistrictOption}
-              disabled={districtsLoading}
+              disabled={!selectedState || districtsLoading}
             />
-            {districtsLoading && (
+            {selectedState && districtsLoading && (
               <p className="text-sm text-text_color-secondary mt-1">Loading districts...</p>
             )}
           </div>
-        )}
 
-        {/* Court Complex Dropdown - Only show if district is selected */}
-        {selectedDistrict && (
-          <div>
+          {/* Court Complex Dropdown - Disabled until district is selected */}
+          <div className="flex-1">
             <label
               htmlFor="courtComplex"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -199,17 +198,17 @@ const DistrictCourtCaseSearch: React.FC<DistrictCourtCaseSearchProps> = () => {
               placeholder="Select a Court Complex"
               onChange={handleComplexChange}
               value={selectedComplexOption}
-              disabled={courtComplexesLoading}
+              disabled={!selectedDistrict || courtComplexesLoading}
             />
-            {courtComplexesLoading && (
+            {selectedDistrict && courtComplexesLoading && (
               <p className="text-sm text-text_color-secondary mt-1">Loading court complexes...</p>
             )}
           </div>
-        )}
+        </div>
 
         {/* Display selected location information */}
         {selectedCourtComplex && (
-          <div className="mt-4 p-4 bg-slate-50 rounded-md border border-border_color-secondary">
+          <div className="p-4 bg-slate-50 rounded-md border border-border_color-secondary">
             <h3 className="font-medium mb-2">Selected Location</h3>
             <p>State: {selectedState?.state}</p>
             <p>District: {selectedDistrict?.district}</p>

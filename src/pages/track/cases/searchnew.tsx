@@ -63,8 +63,7 @@ const SearchNewCasePage: React.FC = () => {
 
         {/* Case Search */}
         {currentStep == Step.CASE_SEARCH && (
-          <div className="flex flex-col items-center p-6 max-w-2xl mx-auto">
-            <h1 className="text-2xl font-semibold mb-8 text-text_color-primary">Search Cases</h1>
+          <div className="flex flex-col items-center p-6 w-full mx-auto">
             <CaseSearch selectedForum={selectedForum} />
           </div>
         )}
