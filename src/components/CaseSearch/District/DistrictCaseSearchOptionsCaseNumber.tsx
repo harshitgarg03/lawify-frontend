@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { State, District, CourtComplex, CourtEstablishment, CaseType } from '@models/caseSearch'
+import { Option } from '@models/forum'
 import { useCaseTypes } from '@api/caseSearch'
+import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
 
 interface DistrictCaseSearchOptionsCaseNumberProps {
   selectedState: State | null
@@ -27,18 +29,36 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
     caseYear: new Date().getFullYear().toString()
   })
   const [isSearching, setIsSearching] = useState(false)
+  const [selectedCaseType, setSelectedCaseType] = useState<Option | null>(null)
 
   // Fetch case types based on selected location
   const { data: caseTypes, isLoading: isLoadingCaseTypes } = useCaseTypes(
     selectedState ? selectedState.org_state_id : null,
-    selectedDistrict ? selectedDistrict.districtid : null,
+    selectedDistrict ? parseInt(selectedDistrict?.org_district_id || '0') : null,
     selectedCourtComplex ? selectedCourtComplex.org_courtcomplex_id : null,
     'case'
   )
 
+  // Format case types for the dropdown
+  const caseTypeOptions = caseTypes
+    ? caseTypes.map((caseType: CaseType) => ({
+        value: caseType.org_casetype_id,
+        label: caseType.casetype
+      }))
+    : []
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  // Handle case type selection from the dropdown
+  const handleCaseTypeChange = (option: Option | null) => {
+    setSelectedCaseType(option)
+    setFormData((prev) => ({
+      ...prev,
+      caseType: option ? option.value : ''
+    }))
   }
 
   const handleSearch = (e: React.FormEvent) => {
@@ -73,22 +93,16 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
             >
               Case Type
             </label>
-            <select
+            <SearchableDropdown
               id="caseType"
               name="caseType"
-              value={formData.caseType}
-              onChange={handleInputChange}
-              className="w-full p-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-primary-400"
+              options={caseTypeOptions}
+              value={selectedCaseType}
+              onChange={handleCaseTypeChange}
+              placeholder="Select Case Type"
               disabled={isLoadingCaseTypes}
-              required
-            >
-              <option value="">Select Case Type</option>
-              {caseTypes?.map((caseType: CaseType) => (
-                <option key={caseType.casetypeid} value={caseType.org_casetype_id}>
-                  {caseType.casetype}
-                </option>
-              ))}
-            </select>
+              required={true}
+            />
             {isLoadingCaseTypes && (
               <p className="mt-1 text-xs text-text_color-tertiary">Loading case types...</p>
             )}
