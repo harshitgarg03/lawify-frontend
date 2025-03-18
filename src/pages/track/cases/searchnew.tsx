@@ -71,9 +71,9 @@ const SearchNewCasePage: React.FC = () => {
   }
 
   return (
-    <Layout title="Search New Case" description="Search for a new case">
+    <Layout title="Search Cases" description="Search for new cases">
       <div className="flex flex-col items-center p-6 max-w-2xl mx-auto">
-        <h1 className="text-2xl font-semibold mb-8 text-text_color-primary">Search New Case</h1>
+        <h1 className="text-2xl font-semibold mb-8 text-text_color-primary">Search Cases</h1>
 
         {/* Progress indicator */}
         <div className="w-full mb-8">
