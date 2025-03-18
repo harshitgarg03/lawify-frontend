@@ -1,7 +1,7 @@
+import { useEffect, useState, FormEvent, useCallback } from 'react'
 import { NextPage } from 'next'
 import { useAuth, useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/router'
-import { useEffect, useState, FormEvent, useCallback } from 'react'
 import Link from 'next/link'
 import TrackLayout from '@components/Track/TrackLayout'
 import {
@@ -36,6 +36,7 @@ import {
   PartyNameSearchParams,
   CaseNumberSearchParams
 } from '@models/caseSearch'
+import { SEARCH_CASE_STATUS } from '@constants/search.constants'
 
 // At the top of the file, add a constant for the API base URL with a fallback
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
@@ -2213,9 +2214,13 @@ const SearchCases: NextPage = () => {
                           <option value="" disabled>
                             Select Status
                           </option>
-                          <option value="Pending">Pending</option>
-                          <option value="Disposed">Disposed</option>
-                          <option value="Both">Both</option>
+                          <option value={SEARCH_CASE_STATUS.PENDING}>
+                            {SEARCH_CASE_STATUS.PENDING}
+                          </option>
+                          <option value={SEARCH_CASE_STATUS.DISPOSED}>
+                            {SEARCH_CASE_STATUS.DISPOSED}
+                          </option>
+                          <option value={SEARCH_CASE_STATUS.BOTH}>{SEARCH_CASE_STATUS.BOTH}</option>
                         </select>
                       </div>
                       <div className="col-span-3">

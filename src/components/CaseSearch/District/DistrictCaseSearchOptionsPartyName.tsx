@@ -1,6 +1,15 @@
 import React, { useState } from 'react'
-import { State, District, CourtComplex, CourtEstablishment } from '@models/caseSearch'
+import {
+  State,
+  District,
+  CourtComplex,
+  CourtEstablishment,
+  PartyNameSearchParams
+} from '@models/caseSearch'
+import { usePartyNameSearch } from '@api/caseSearch'
 import CaseStatusDropdown from '@components/Dropdown/CaseStatusDropdown'
+import { DataTable, Column } from '@components/Table'
+import { CASE_STATUS, DEFAULT_CASE_STATUS } from '@constants/caseStatus.constants'
 
 interface DistrictCaseSearchOptionsPartyNameProps {
   selectedState: State | null
@@ -24,15 +33,48 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsPart
   const [formData, setFormData] = useState<PartyNameFormData>({
     partyName: '',
     caseYear: new Date().getFullYear().toString(),
-    caseStatus: 'any'
+    caseStatus: CASE_STATUS.PENDING
   })
   const [isSearching, setIsSearching] = useState(false)
+  const [searchParams, setSearchParams] = useState<PartyNameSearchParams | null>(null)
+  const [searchEnabled, setSearchEnabled] = useState(false)
 
   // State for the case status dropdown
-  const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>({
-    value: 'pending',
-    label: 'Pending'
-  })
+  const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>(
+    DEFAULT_CASE_STATUS
+  )
+
+  // Define table columns
+  const caseColumns: Column[] = [
+    {
+      key: 'case_number_type_year',
+      header: 'Case Number'
+    },
+    {
+      key: 'court_name',
+      header: 'Court'
+    },
+    {
+      key: 'petitioner',
+      header: 'Petitioner'
+    },
+    {
+      key: 'respondent',
+      header: 'Respondent'
+    },
+    {
+      key: 'cnr_number',
+      header: 'CNR'
+    }
+  ]
+
+  // Case party name search query
+  const {
+    data: searchResults,
+    isLoading: isLoadingResults,
+    isError: isSearchError,
+    error: searchError
+  } = usePartyNameSearch(searchParams, searchEnabled)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -41,8 +83,8 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsPart
 
   // Handle case status change
   const handleCaseStatusChange = (option: { value: string; label: string } | null) => {
-    setSelectedCaseStatus(option || { value: 'any', label: 'Any Status' })
-    setFormData((prev) => ({ ...prev, caseStatus: option?.value || 'any' }))
+    setSelectedCaseStatus(option || DEFAULT_CASE_STATUS)
+    setFormData((prev) => ({ ...prev, caseStatus: option?.value ?? CASE_STATUS.PENDING }))
   }
 
   const handleSearch = (e: React.FormEvent) => {
@@ -50,18 +92,76 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsPart
     if (!formData.partyName.trim()) return
 
     setIsSearching(true)
-    // TODO: Implement actual API call with the selected location data and party name details
-    console.log('Searching for Party Name:', formData, {
-      state: selectedState?.state,
-      district: selectedDistrict?.district,
-      courtComplex: selectedCourtComplex?.courtcomplex,
-      courtEstablishment: selectedCourtEstablishment?.courtestablishment
-    })
 
-    // Simulate API call
-    setTimeout(() => {
+    // Prepare search parameters
+    const params: PartyNameSearchParams = {
+      petres_name: formData.partyName.trim(),
+      rgyearP: formData.caseYear || '',
+      case_status: formData.caseStatus,
+      state_code: selectedState?.org_state_id?.toString() ?? '',
+      dist_code: selectedDistrict?.org_district_id?.toString() ?? '',
+      court_complex_code: selectedCourtComplex?.org_courtcomplex_id?.toString() ?? '',
+      est_code: selectedCourtEstablishment?.org_courtestablishment_id?.toString() ?? ''
+    }
+
+    // Set search parameters and enable the query
+    setSearchParams(params)
+    setSearchEnabled(true)
+
+    console.log('Searching for Party Name with params:', params)
+  }
+
+  // Disable loading state when results arrive or error occurs
+  React.useEffect(() => {
+    if (searchResults || isSearchError) {
       setIsSearching(false)
-    }, 1000)
+    }
+  }, [searchResults, isSearchError])
+
+  // Function to render the search results
+  const renderSearchResults = () => {
+    if (!searchEnabled) return null
+
+    if (isLoadingResults) {
+      return <div className="p-4 text-center">Loading search results...</div>
+    }
+
+    if (isSearchError) {
+      return (
+        <div className="p-4 text-center text-red-600">
+          Error fetching results:{' '}
+          {searchError instanceof Error ? searchError.message : 'Unknown error'}
+        </div>
+      )
+    }
+
+    if (searchResults?.case_list?.length && searchResults.case_list.length > 0) {
+      return (
+        <div className="mt-4">
+          <h3 className="text-lg font-medium mb-2">
+            Search Results ({searchResults.case_list.length})
+          </h3>
+          <DataTable
+            columns={caseColumns}
+            data={searchResults.case_list}
+            keyExtractor={(item) =>
+              item.cnr_number || `${item.sr_no}-${item.case_number_type_year}`
+            }
+            noDataMessage="No cases found matching your search criteria."
+          />
+        </div>
+      )
+    }
+
+    if (searchResults && (!searchResults.case_list || searchResults.case_list.length === 0)) {
+      return (
+        <div className="p-4 text-center text-gray-500">
+          No cases found matching your search criteria.
+        </div>
+      )
+    }
+
+    return null
   }
 
   return (
@@ -141,8 +241,8 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsPart
         </div>
       </form>
 
-      {/* Results will be displayed here */}
-      <div className="mt-6">{/* Placeholder for search results */}</div>
+      {/* Results display */}
+      <div className="mt-6">{renderSearchResults()}</div>
     </div>
   )
 }

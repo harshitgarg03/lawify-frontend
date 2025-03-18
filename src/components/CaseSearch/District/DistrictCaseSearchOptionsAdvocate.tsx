@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { State, District, CourtComplex, CourtEstablishment } from '@models/caseSearch'
 import CaseStatusDropdown from '@components/Dropdown/CaseStatusDropdown'
+import { CASE_STATUS, DEFAULT_CASE_STATUS } from '@constants/caseStatus.constants'
 
 interface DistrictCaseSearchOptionsAdvocateProps {
   selectedState: State | null
@@ -23,16 +24,15 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
 }) => {
   const [formData, setFormData] = useState<AdvocateFormData>({
     advocateName: '',
-    caseStatus: 'any',
+    caseStatus: CASE_STATUS.PENDING,
     caseListDate: ''
   })
   const [isSearching, setIsSearching] = useState(false)
 
   // State for the case status dropdown
-  const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>({
-    value: 'pending',
-    label: 'Pending'
-  })
+  const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>(
+    DEFAULT_CASE_STATUS
+  )
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -41,8 +41,8 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
 
   // Handle case status change
   const handleCaseStatusChange = (option: { value: string; label: string } | null) => {
-    setSelectedCaseStatus(option || { value: 'any', label: 'Any Status' })
-    setFormData((prev) => ({ ...prev, caseStatus: option?.value || 'any' }))
+    setSelectedCaseStatus(option || DEFAULT_CASE_STATUS)
+    setFormData((prev) => ({ ...prev, caseStatus: option?.value || CASE_STATUS.BOTH }))
   }
 
   const handleSearch = (e: React.FormEvent) => {

@@ -1,12 +1,6 @@
 import React from 'react'
 import SearchableDropdown from './SearchableDropdown'
-
-// Default case status options
-const DEFAULT_CASE_STATUS_OPTIONS = [
-  { value: 'both', label: 'Any Status' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'disposed', label: 'Disposed' }
-]
+import { CASE_STATUS_OPTIONS, DEFAULT_CASE_STATUS } from '@constants/caseStatus.constants'
 
 // Extend the SearchableDropdown props to create our specialized component
 interface CaseStatusDropdownProps
@@ -24,7 +18,7 @@ interface CaseStatusDropdownProps
 const CaseStatusDropdown: React.FC<CaseStatusDropdownProps> = ({
   id = 'caseStatus',
   name = 'caseStatus',
-  value = { value: 'pending', label: 'Pending' },
+  value = DEFAULT_CASE_STATUS,
   onChange,
   disabled = false,
   className = '',
@@ -33,7 +27,7 @@ const CaseStatusDropdown: React.FC<CaseStatusDropdownProps> = ({
   ...restProps
 }) => {
   // Use custom options if provided, otherwise use default options
-  const options = customOptions || DEFAULT_CASE_STATUS_OPTIONS
+  const options = customOptions || CASE_STATUS_OPTIONS
 
   return (
     <SearchableDropdown
