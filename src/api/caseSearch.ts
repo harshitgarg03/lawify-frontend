@@ -184,7 +184,7 @@ export const fetchCourtComplexes = async (districtId: number): Promise<CourtComp
     // Handle different response formats
     if (response.data && Array.isArray(response.data)) {
       return response.data
-    } else if (response.data && response.data.court_complexes) {
+    } else if (response?.data?.court_complexes) {
       return response.data.court_complexes
     }
     return []
@@ -216,7 +216,7 @@ export const fetchCourtEstablishments = async (
     // Handle different response formats
     if (response.data && Array.isArray(response.data)) {
       return response.data
-    } else if (response.data && response.data.court_establishments) {
+    } else if (response?.data?.court_establishments) {
       return response.data.court_establishments
     }
     return []
