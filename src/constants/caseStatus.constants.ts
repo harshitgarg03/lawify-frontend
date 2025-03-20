@@ -6,14 +6,14 @@
 export const CASE_STATUS = {
   PENDING: 'Pending',
   DISPOSED: 'Disposed',
-  BOTH: 'Any Status' // Represents "Any Status"
+  BOTH: 'Both' // Represents "Any Status"
 }
 
 // Case status labels
 export const CASE_STATUS_LABELS = {
   [CASE_STATUS.PENDING]: 'Pending',
   [CASE_STATUS.DISPOSED]: 'Disposed',
-  [CASE_STATUS.BOTH]: 'Any Status'
+  [CASE_STATUS.BOTH]: 'Both'
 }
 
 // Case status options for dropdowns

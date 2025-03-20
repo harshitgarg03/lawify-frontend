@@ -246,7 +246,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
       <form onSubmit={handleSearch}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           {/* Party Name Input */}
-          <div className="md:col-span-2">
+          <div className="col-span-1">
             <label
               htmlFor="partyName"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -269,7 +269,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
           </div>
 
           {/* Case Year Input */}
-          <div>
+          <div className="col-span-1">
             <label
               htmlFor="caseYear"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -292,7 +292,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
           </div>
 
           {/* Case Status Dropdown */}
-          <div>
+          <div className="col-span-1">
             <label
               htmlFor="caseStatus"
               className="block text-sm font-medium text-text_color-secondary mb-1"

@@ -76,6 +76,14 @@ export interface QueueItem {
   }
 }
 
+/**
+ * Response from the user CNR queue status API
+ */
+export interface UserCaseQueueStatusResponse {
+  queueItems: QueueItem[]
+  cnrStatusMap: Map<string, string>
+}
+
 export interface CaseListItem {
   sr_no: string
   court_name: string

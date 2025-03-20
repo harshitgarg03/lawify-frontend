@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAPIBaseURL } from '@constants/env.constants'
+import { createCnrStatusMap } from '@helpers/caseQueue'
 
 import {
   AdvocateSearchParams,
@@ -13,7 +14,8 @@ import {
   CourtComplex,
   CourtEstablishment,
   CaseType,
-  QueueItem
+  QueueItem,
+  UserCaseQueueStatusResponse
 } from '@models/caseSearch'
 
 const API_BASE_URL = getAPIBaseURL()
@@ -293,6 +295,65 @@ export const useUserCaseQueue = (userId: number | null) => {
   })
 }
 
+// New API function: Fetch CNR Queue Status
+/**
+ * Fetches the status of CNR numbers in the user's queue
+ * @param userId - The user ID to fetch the queue for
+ * @returns A response containing queue items with CNR numbers and their statuses
+ */
+export const fetchUserCnrQueueStatus = async (
+  userId: string
+): Promise<UserCaseQueueStatusResponse> => {
+  try {
+    const response = await axios.get<{ queue_items: QueueItem[] }>(
+      `${API_BASE_URL}/district-court-track/cnr-queue/user/${userId}`,
+      {
+        headers: {
+          Accept: 'application/json, text/plain, */*',
+          'Content-Type': 'application/json'
+        }
+      }
+    )
+
+    // Create a map of CNR numbers to statuses
+    const cnrStatusMap = createCnrStatusMap(response.data.queue_items || [])
+
+    return {
+      queueItems: response.data.queue_items || [],
+      cnrStatusMap
+    }
+  } catch (error) {
+    console.error('Error fetching user CNR queue status:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('API Error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    // Return empty results
+    return {
+      queueItems: [],
+      cnrStatusMap: new Map<string, string>()
+    }
+  }
+}
+
+/**
+ * React Query hook to fetch the user's CNR queue status
+ * @param userId - The user ID to fetch the queue for
+ * @returns A query result with the user's CNR queue status
+ */
+export const useUserCnrQueueStatus = (userId: string | null) => {
+  return useQuery({
+    queryKey: ['userCnrQueueStatus', userId],
+    queryFn: () => fetchUserCnrQueueStatus(userId as string),
+    enabled: !!userId,
+    // Refresh data every 30 seconds (30000 ms) to keep the status up-to-date
+    refetchInterval: 30000
+  })
+}
+
 // Add Cases to Queue
 interface AddCasesToQueueParams {
   cnr_numbers: string[]
@@ -337,6 +398,8 @@ export const useAddCasesToQueue = () => {
     onSuccess: (_, variables) => {
       // Invalidate the user's case queue to refresh it after adding new cases
       queryClient.invalidateQueries({ queryKey: ['userCaseQueue', variables.user_id] })
+      // Also invalidate the CNR queue status query
+      queryClient.invalidateQueries({ queryKey: ['userCnrQueueStatus', variables.user_id] })
     }
   })
 }
