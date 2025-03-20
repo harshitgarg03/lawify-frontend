@@ -7,7 +7,7 @@ const MAX_ROWS_BEFORE_SCROLL = 10
 
 export interface Column {
   key: string
-  header: string
+  header: string | (() => React.ReactNode)
   render?: (item: any, index: number) => React.ReactNode
 }
 
@@ -198,7 +198,7 @@ const DataTable: React.FC<DataTableProps> = ({
                       key={column.key}
                       className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      {column.header}
+                      {typeof column.header === 'function' ? column.header() : column.header}
                     </th>
                   ))}
                 </tr>

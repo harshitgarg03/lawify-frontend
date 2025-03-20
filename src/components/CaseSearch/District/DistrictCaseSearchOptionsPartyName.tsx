@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useMultiCaseSelection } from '@hooks/useMultiCaseSelection'
 import CaseSelectionCheckbox from '@components/CaseSearch/CaseSelectionCheckbox'
+import SelectAllCheckbox from '@components/CaseSearch/SelectAllCheckbox'
 import AddSelectedCasesButton from '@components/CaseSearch/AddSelectedCasesButton'
 
 interface DistrictCaseSearchOptionsCaseNumberProps {
@@ -56,7 +57,9 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     isCaseBeingAdded,
     addSelectedCasesToQueue,
     addSingleCaseToQueue,
-    hasSelectedCases
+    hasSelectedCases,
+    areAllCasesSelected,
+    toggleAllCasesSelection
   } = useMultiCaseSelection({
     userId,
     sourceType: 'party_name_search',
@@ -74,7 +77,17 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   const caseColumns: Column[] = [
     {
       key: 'selection',
-      header: '',
+      header: () => (
+        <SelectAllCheckbox
+          isAllSelected={
+            searchResults?.case_list ? areAllCasesSelected(searchResults.case_list) : false
+          }
+          onChange={() =>
+            searchResults?.case_list && toggleAllCasesSelection(searchResults.case_list)
+          }
+          isDisabled={!searchResults?.case_list || searchResults.case_list.length === 0}
+        />
+      ),
       render: (item) => (
         <CaseSelectionCheckbox
           isSelected={isCaseSelected(item)}

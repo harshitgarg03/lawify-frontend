@@ -44,6 +44,64 @@ export const useMultiCaseSelection = ({
     })
   }, [])
 
+  // Select all cases on the current page
+  const selectAllCases = useCallback((cases: Case[]) => {
+    setSelectedCases((prev) => {
+      const newSet = new Set(prev)
+      cases.forEach((caseItem) => {
+        const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
+        if (cnrNumber) {
+          newSet.add(cnrNumber)
+        }
+      })
+      return newSet
+    })
+  }, [])
+
+  // Deselect all cases on the current page
+  const deselectAllCases = useCallback((cases: Case[]) => {
+    setSelectedCases((prev) => {
+      const newSet = new Set(prev)
+      cases.forEach((caseItem) => {
+        const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
+        if (cnrNumber) {
+          newSet.delete(cnrNumber)
+        }
+      })
+      return newSet
+    })
+  }, [])
+
+  // Check if all selectable cases on the current page are selected
+  const areAllCasesSelected = useCallback(
+    (cases: Case[]) => {
+      const selectableCases = cases.filter((caseItem) => {
+        const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
+        return !!cnrNumber
+      })
+
+      if (selectableCases.length === 0) return false
+
+      return selectableCases.every((caseItem) => {
+        const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
+        return selectedCases.has(cnrNumber)
+      })
+    },
+    [selectedCases]
+  )
+
+  // Toggle selection for all cases on the current page
+  const toggleAllCasesSelection = useCallback(
+    (cases: Case[]) => {
+      if (areAllCasesSelected(cases)) {
+        deselectAllCases(cases)
+      } else {
+        selectAllCases(cases)
+      }
+    },
+    [areAllCasesSelected, deselectAllCases, selectAllCases]
+  )
+
   // Check if a case is selected
   const isCaseSelected = useCallback(
     (caseItem: Case) => {
@@ -207,6 +265,10 @@ export const useMultiCaseSelection = ({
     addSingleCaseToQueue,
     hasSelectedCases,
     clearSelection,
-    getCaseNumber
+    getCaseNumber,
+    selectAllCases,
+    deselectAllCases,
+    areAllCasesSelected,
+    toggleAllCasesSelection
   }
 }
