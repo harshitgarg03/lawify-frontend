@@ -8,13 +8,14 @@ import {
   CaseNumberSearchParams
 } from '@models/caseSearch'
 import { Option } from '@models/forum'
-import { useCaseTypes, useCaseNumberSearch, useAddCasesToQueue } from '@api/caseSearch'
+import { useCaseTypes, useCaseNumberSearch } from '@api/caseSearch'
 import SearchableDropdown from '@components/Dropdown/SearchableDropdown'
 import { DataTable, Column } from '@components/Table'
-import { createSuccessToast, createErrorToast } from '@helpers/toast'
-import { useToast } from '@apideck/components'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { useMultiCaseSelection } from '@hooks/useMultiCaseSelection'
+import CaseSelectionCheckbox from '@components/CaseSearch/CaseSelectionCheckbox'
+import AddSelectedCasesButton from '@components/CaseSearch/AddSelectedCasesButton'
 
 interface DistrictCaseSearchOptionsCaseNumberProps {
   selectedState: State | null
@@ -44,17 +45,41 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
   const [selectedCaseType, setSelectedCaseType] = useState<Option | null>(null)
   const [searchParams, setSearchParams] = useState<CaseNumberSearchParams | null>(null)
   const [searchEnabled, setSearchEnabled] = useState(false)
-  const [addingCaseIds, setAddingCaseIds] = useState<Set<string>>(new Set())
-  const { addToast } = useToast()
 
   // Get user ID from Redux store
   const { id: userId } = useSelector((state: RootState) => state.user)
 
-  // Add cases to queue mutation
-  const { mutate: addCasesToQueue, isPending: isAddingToQueue } = useAddCasesToQueue()
+  // Case selection and queue functionality
+  const {
+    selectedCases,
+    isAddingToQueue,
+    toggleCaseSelection,
+    isCaseSelected,
+    isCaseBeingAdded,
+    addSelectedCasesToQueue,
+    addSingleCaseToQueue,
+    hasSelectedCases
+  } = useMultiCaseSelection({
+    userId,
+    sourceType: 'case_number_search',
+    additionalParams: {
+      case_type: selectedCaseType?.label || ''
+    }
+  })
 
   // Define table columns
   const caseColumns: Column[] = [
+    {
+      key: 'selection',
+      header: '',
+      render: (item) => (
+        <CaseSelectionCheckbox
+          isSelected={isCaseSelected(item)}
+          isDisabled={!item.cnr_number || isCaseBeingAdded(item)}
+          onChange={() => toggleCaseSelection(item)}
+        />
+      )
+    },
     {
       key: 'case_number_type_year',
       header: 'Case Number'
@@ -81,10 +106,10 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
       render: (item) => (
         <button
           className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
-          onClick={() => handleAddCaseToQueue(item)}
-          disabled={!item.cnr_number || addingCaseIds.has(item.cnr_number) || isAddingToQueue}
+          onClick={() => addSingleCaseToQueue(item)}
+          disabled={!item.cnr_number || isCaseBeingAdded(item) || isAddingToQueue}
         >
-          {addingCaseIds.has(item.cnr_number || '') ? 'Adding...' : 'Add Case'}
+          {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
         </button>
       )
     }
@@ -153,61 +178,6 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
     console.log('Searching for Case Number with params:', params)
   }
 
-  // Handle adding a case to the queue
-  const handleAddCaseToQueue = (caseDetail: any) => {
-    if (!caseDetail.cnr_number) {
-      createErrorToast(addToast, 'Case has no CNR number and cannot be added to the queue.')
-      return
-    }
-
-    if (!userId) {
-      createErrorToast(addToast, 'User ID not found. Please log in again.')
-      return
-    }
-
-    // Update UI to show the case is being added
-    setAddingCaseIds((prev) => new Set(prev).add(caseDetail.cnr_number))
-
-    // Prepare params for adding to queue
-    const params = {
-      cnr_numbers: [caseDetail.cnr_number],
-      user_id: String(userId),
-      case_details: {
-        source: 'case_number_search',
-        // Include selected case type name if available
-        case_type: selectedCaseType?.label || ''
-      }
-    }
-
-    // Call the mutation
-    addCasesToQueue(params, {
-      onSuccess: () => {
-        createSuccessToast(
-          addToast,
-          `Case ${caseDetail.case_number_type_year} added to your queue.`
-        )
-        // Remove from loading state
-        setAddingCaseIds((prev) => {
-          const newSet = new Set(prev)
-          newSet.delete(caseDetail.cnr_number)
-          return newSet
-        })
-      },
-      onError: (error) => {
-        createErrorToast(
-          addToast,
-          `Failed to add case to queue: ${error instanceof Error ? error.message : 'Unknown error'}`
-        )
-        // Remove from loading state
-        setAddingCaseIds((prev) => {
-          const newSet = new Set(prev)
-          newSet.delete(caseDetail.cnr_number)
-          return newSet
-        })
-      }
-    })
-  }
-
   // Disable loading state when results arrive or error occurs
   React.useEffect(() => {
     if (searchResults || isSearchError) {
@@ -237,9 +207,17 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
     if (searchResults?.case_list?.length && searchResults.case_list.length > 0) {
       return (
         <div className="mt-4">
-          <h3 className="text-lg font-medium mb-2">
-            Search Results ({searchResults.case_list.length})
-          </h3>
+          <div className="flex justify-between items-center mb-2">
+            <h3 className="text-lg font-medium">
+              Search Results ({searchResults.case_list.length})
+            </h3>
+            <AddSelectedCasesButton
+              hasSelectedCases={hasSelectedCases}
+              selectedCount={selectedCases.size}
+              isAddingToQueue={isAddingToQueue}
+              onClick={addSelectedCasesToQueue}
+            />
+          </div>
           <DataTable
             columns={caseColumns}
             data={searchResults.case_list}
