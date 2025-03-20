@@ -296,7 +296,7 @@ export const useUserCaseQueue = (userId: number | null) => {
 // Add Cases to Queue
 interface AddCasesToQueueParams {
   cnr_numbers: string[]
-  user_id: number
+  user_id: number | string
   case_details: {
     source: string
     advocate_name?: string

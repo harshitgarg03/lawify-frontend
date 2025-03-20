@@ -6,10 +6,14 @@ import {
   CourtEstablishment,
   PartyNameSearchParams
 } from '@models/caseSearch'
-import { usePartyNameSearch } from '@api/caseSearch'
+import { usePartyNameSearch, useAddCasesToQueue } from '@api/caseSearch'
 import CaseStatusDropdown from '@components/Dropdown/CaseStatusDropdown'
 import { DataTable, Column } from '@components/Table'
 import { CASE_STATUS, DEFAULT_CASE_STATUS } from '@constants/caseStatus.constants'
+import { createSuccessToast, createErrorToast } from '@helpers/toast'
+import { useToast } from '@apideck/components'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 interface DistrictCaseSearchOptionsCaseNumberProps {
   selectedState: State | null
@@ -38,11 +42,19 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   const [isSearching, setIsSearching] = useState(false)
   const [searchParams, setSearchParams] = useState<PartyNameSearchParams | null>(null)
   const [searchEnabled, setSearchEnabled] = useState(false)
+  const [addingCaseIds, setAddingCaseIds] = useState<Set<string>>(new Set())
+  const { addToast } = useToast()
+
+  // Get user ID from Redux store
+  const { id: userId } = useSelector((state: RootState) => state.user)
 
   // State for the case status dropdown
   const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>(
     DEFAULT_CASE_STATUS
   )
+
+  // Add cases to queue mutation
+  const { mutate: addCasesToQueue, isPending: isAddingToQueue } = useAddCasesToQueue()
 
   // Define table columns
   const caseColumns: Column[] = [
@@ -65,6 +77,19 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     {
       key: 'cnr_number',
       header: 'CNR'
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (item) => (
+        <button
+          className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
+          onClick={() => handleAddCaseToQueue(item)}
+          disabled={!item.cnr_number || addingCaseIds.has(item.cnr_number) || isAddingToQueue}
+        >
+          {addingCaseIds.has(item.cnr_number || '') ? 'Adding...' : 'Add Case'}
+        </button>
+      )
     }
   ]
 
@@ -109,6 +134,60 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     setSearchEnabled(true)
 
     console.log('Searching for Party Name with params:', params)
+  }
+
+  // Handle adding a case to the queue
+  const handleAddCaseToQueue = (caseDetail: any) => {
+    if (!caseDetail.cnr_number) {
+      createErrorToast(addToast, 'Case has no CNR number and cannot be added to the queue.')
+      return
+    }
+
+    if (!userId) {
+      createErrorToast(addToast, 'User ID not found. Please log in again.')
+      return
+    }
+
+    // Update UI to show the case is being added
+    setAddingCaseIds((prev) => new Set(prev).add(caseDetail.cnr_number))
+
+    // Prepare params for adding to queue
+    const params = {
+      cnr_numbers: [caseDetail.cnr_number],
+      user_id: String(userId),
+      case_details: {
+        source: 'party_name_search'
+        // No advocate_name needed for party name search
+      }
+    }
+
+    // Call the mutation
+    addCasesToQueue(params, {
+      onSuccess: () => {
+        createSuccessToast(
+          addToast,
+          `Case ${caseDetail.case_number_type_year} added to your queue.`
+        )
+        // Remove from loading state
+        setAddingCaseIds((prev) => {
+          const newSet = new Set(prev)
+          newSet.delete(caseDetail.cnr_number)
+          return newSet
+        })
+      },
+      onError: (error) => {
+        createErrorToast(
+          addToast,
+          `Failed to add case to queue: ${error instanceof Error ? error.message : 'Unknown error'}`
+        )
+        // Remove from loading state
+        setAddingCaseIds((prev) => {
+          const newSet = new Set(prev)
+          newSet.delete(caseDetail.cnr_number)
+          return newSet
+        })
+      }
+    })
   }
 
   // Disable loading state when results arrive or error occurs
