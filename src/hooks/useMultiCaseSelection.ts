@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react'
-import { useAddCasesToQueue } from '@api/caseSearch'
+import { useAddCasesToQueue, useUserCnrQueueStatus } from '@api/caseSearch'
 import { createSuccessToast, createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
+import { isCnrInQueue } from '@helpers/caseQueue'
 
 interface Case {
   cnr_no?: string
@@ -25,6 +26,18 @@ export const useMultiCaseSelection = ({
   const [addingCaseIds, setAddingCaseIds] = useState<Set<string>>(new Set())
   const { addToast } = useToast()
 
+  // Get CNR queue status to check if cases are already in the queue
+  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId?.toString() || null)
+
+  // Check if a case is already in the queue
+  const isCaseInQueue = useCallback(
+    (cnrNumber: string) => {
+      if (!cnrQueueStatusData || !cnrQueueStatusData.cnrStatusMap) return false
+      return isCnrInQueue(cnrQueueStatusData.cnrStatusMap, cnrNumber)
+    },
+    [cnrQueueStatusData]
+  )
+
   // Add cases to queue mutation
   const { mutate: addCasesToQueue, isPending: isAddingToQueue } = useAddCasesToQueue()
 
@@ -44,19 +57,23 @@ export const useMultiCaseSelection = ({
     })
   }, [])
 
-  // Select all cases on the current page
-  const selectAllCases = useCallback((cases: Case[]) => {
-    setSelectedCases((prev) => {
-      const newSet = new Set(prev)
-      cases.forEach((caseItem) => {
-        const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
-        if (cnrNumber) {
-          newSet.add(cnrNumber)
-        }
+  // Select all cases on the current page that are not already in the queue
+  const selectAllCases = useCallback(
+    (cases: Case[]) => {
+      setSelectedCases((prev) => {
+        const newSet = new Set(prev)
+        cases.forEach((caseItem) => {
+          const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
+          // Only add to selection if it has a CNR number and is not already in the queue
+          if (cnrNumber && !isCaseInQueue(cnrNumber)) {
+            newSet.add(cnrNumber)
+          }
+        })
+        return newSet
       })
-      return newSet
-    })
-  }, [])
+    },
+    [isCaseInQueue]
+  )
 
   // Deselect all cases on the current page
   const deselectAllCases = useCallback((cases: Case[]) => {
@@ -75,9 +92,10 @@ export const useMultiCaseSelection = ({
   // Check if all selectable cases on the current page are selected
   const areAllCasesSelected = useCallback(
     (cases: Case[]) => {
+      // Filter cases that have CNR numbers and are not already in the queue
       const selectableCases = cases.filter((caseItem) => {
         const cnrNumber = caseItem.cnr_no || caseItem.cnr_number || ''
-        return !!cnrNumber
+        return !!cnrNumber && !isCaseInQueue(cnrNumber)
       })
 
       if (selectableCases.length === 0) return false
@@ -87,7 +105,7 @@ export const useMultiCaseSelection = ({
         return selectedCases.has(cnrNumber)
       })
     },
-    [selectedCases]
+    [selectedCases, isCaseInQueue]
   )
 
   // Toggle selection for all cases on the current page

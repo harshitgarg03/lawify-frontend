@@ -102,13 +102,24 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
           isDisabled={!searchResults?.case_list || searchResults.case_list.length === 0}
         />
       ),
-      render: (item) => (
-        <CaseSelectionCheckbox
-          isSelected={isCaseSelected(item)}
-          isDisabled={!item.cnr_number || isCaseBeingAdded(item)}
-          onChange={() => toggleCaseSelection(item)}
-        />
-      )
+      render: (item) => {
+        // Disable checkbox if case is already in the queue
+        const cnrNumber = item.cnr_number
+        const isInQueue = cnrNumber ? isCaseInQueue(cnrNumber) : false
+
+        return (
+          <CaseSelectionCheckbox
+            isSelected={isCaseSelected(item)}
+            isDisabled={!cnrNumber || isCaseBeingAdded(item) || isInQueue}
+            onChange={() => {
+              // Don't toggle selection if case is already in the queue
+              if (!isInQueue) {
+                toggleCaseSelection(item)
+              }
+            }}
+          />
+        )
+      }
     },
     {
       key: 'case_number_type_year',

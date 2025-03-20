@@ -105,13 +105,22 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
           isDisabled={!searchResults?.case_list || searchResults.case_list.length === 0}
         />
       ),
-      render: (item) => (
-        <CaseSelectionCheckbox
-          isSelected={isCaseSelected(item)}
-          isDisabled={!item.cnr_number || isCaseBeingAdded(item)}
-          onChange={() => toggleCaseSelection(item)}
-        />
-      )
+      render: (item) => {
+        // Disable checkbox if case is already in the queue
+        const isInQueue = item.cnr_number ? isCaseInQueue(item.cnr_number) : false
+        return (
+          <CaseSelectionCheckbox
+            isSelected={isCaseSelected(item)}
+            isDisabled={!item.cnr_number || isCaseBeingAdded(item) || isInQueue}
+            onChange={() => {
+              // Don't toggle selection if case is already in the queue
+              if (!isInQueue) {
+                toggleCaseSelection(item)
+              }
+            }}
+          />
+        )
+      }
     },
     {
       key: 'case_number_type_year',
