@@ -123,19 +123,23 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
     },
     {
       key: 'case_type_number_year',
-      header: 'Case Number'
+      header: 'Case Number',
+      maxWidth: '180px'
     },
     {
       key: 'parties',
-      header: 'Parties'
+      header: 'Parties',
+      maxWidth: '300px'
     },
     {
       key: 'advocate',
-      header: 'Advocate'
+      header: 'Advocate',
+      maxWidth: '200px'
     },
     {
       key: 'cnr_no',
-      header: 'CNR'
+      header: 'CNR',
+      maxWidth: '180px'
     },
     {
       key: 'actions',

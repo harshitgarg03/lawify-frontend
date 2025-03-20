@@ -123,23 +123,28 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
     },
     {
       key: 'case_number_type_year',
-      header: 'Case Number'
+      header: 'Case Number',
+      maxWidth: '180px'
     },
     {
       key: 'court_name',
-      header: 'Court'
+      header: 'Court',
+      maxWidth: '200px'
     },
     {
       key: 'petitioner',
-      header: 'Petitioner'
+      header: 'Petitioner',
+      maxWidth: '250px'
     },
     {
       key: 'respondent',
-      header: 'Respondent'
+      header: 'Respondent',
+      maxWidth: '250px'
     },
     {
       key: 'cnr_number',
-      header: 'CNR'
+      header: 'CNR',
+      maxWidth: '180px'
     },
     {
       key: 'actions',

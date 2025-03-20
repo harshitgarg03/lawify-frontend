@@ -9,6 +9,8 @@ export interface Column {
   key: string
   header: string | (() => React.ReactNode)
   render?: (item: any, index: number) => React.ReactNode
+  maxWidth?: string // Optional max width for the column
+  noWrap?: boolean // Whether to prevent text wrapping (default true)
 }
 
 export interface DataTableProps {
@@ -20,6 +22,7 @@ export interface DataTableProps {
   headerClassName?: string
   rowClassName?: (item: any, index: number) => string | undefined
   tableHeight?: string // Custom height for the table (overrides automatic calculation)
+  defaultMaxColumnWidth?: string // Default max width for columns if not specified
 
   // Simplified pagination props
   paginated?: boolean
@@ -42,6 +45,7 @@ const DataTable: React.FC<DataTableProps> = ({
   headerClassName = 'bg-gray-50',
   rowClassName = () => 'hover:bg-gray-50',
   tableHeight, // Now optional, will calculate dynamically if not provided
+  defaultMaxColumnWidth = '200px', // Default max width for columns
   paginated = false,
   defaultItemsPerPage = 10,
   totalItems,
@@ -199,6 +203,15 @@ const DataTable: React.FC<DataTableProps> = ({
                       className={`px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider ${
                         column.key === 'selection' ? 'w-14 text-center' : ''
                       } ${column.key === 'actions' ? 'w-28 text-center' : ''}`}
+                      style={{
+                        maxWidth: column.maxWidth || defaultMaxColumnWidth,
+                        width:
+                          column.key === 'selection'
+                            ? '56px'
+                            : column.key === 'actions'
+                            ? '112px'
+                            : undefined
+                      }}
                     >
                       {typeof column.header === 'function' ? column.header() : column.header}
                     </th>
@@ -214,9 +227,21 @@ const DataTable: React.FC<DataTableProps> = ({
                     {columns.map((column) => (
                       <td
                         key={`${column.key}-${index}`}
-                        className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${
+                        className={`px-6 py-4 text-sm text-gray-900 ${
                           column.key === 'selection' ? 'w-14 text-center' : ''
                         } ${column.key === 'actions' ? 'w-28 text-center' : ''}`}
+                        style={{
+                          maxWidth: column.maxWidth || defaultMaxColumnWidth,
+                          width:
+                            column.key === 'selection'
+                              ? '56px'
+                              : column.key === 'actions'
+                              ? '112px'
+                              : undefined,
+                          whiteSpace: column.noWrap !== false ? 'nowrap' : 'normal',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
                       >
                         {(() => {
                           if (column.render) {

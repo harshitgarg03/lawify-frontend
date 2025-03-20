@@ -122,17 +122,20 @@ const DistrictCaseSearchOptionsCNR = () => {
     },
     {
       key: 'case_number',
-      header: 'Case Number'
+      header: 'Case Number',
+      maxWidth: '180px'
     },
     {
       key: 'case_type',
-      header: 'Case Type'
+      header: 'Case Type',
+      maxWidth: '150px'
     },
     {
       key: 'petitioner_names',
       header: 'Petitioner(s)',
+      maxWidth: '250px',
       render: (item) => (
-        <div className="truncate max-w-md" title={item.petitioner_names}>
+        <div className="truncate" title={item.petitioner_names}>
           {item.petitioner_names}
         </div>
       )
@@ -140,19 +143,22 @@ const DistrictCaseSearchOptionsCNR = () => {
     {
       key: 'respondent_names',
       header: 'Respondent(s)',
+      maxWidth: '250px',
       render: (item) => (
-        <div className="truncate max-w-md" title={item.respondent_names}>
+        <div className="truncate" title={item.respondent_names}>
           {item.respondent_names}
         </div>
       )
     },
     {
       key: 'case_status',
-      header: 'Status'
+      header: 'Status',
+      maxWidth: '120px'
     },
     {
       key: 'cnr_number',
-      header: 'CNR'
+      header: 'CNR',
+      maxWidth: '180px'
     },
     {
       key: 'actions',
