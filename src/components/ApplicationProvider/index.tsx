@@ -22,7 +22,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useVaultFiles(id, accessToken || undefined)
   useScanSheets(id, accessToken || undefined)
   useUserCalls(id, accessToken || undefined)
-  useUserCnrQueueStatus(id.toString())
+  useUserCnrQueueStatus(id?.toString() || '')
   return <>{children}</>
 }
 

@@ -6,7 +6,7 @@ import {
   CourtEstablishment,
   PartyNameSearchParams
 } from '@models/caseSearch'
-import { usePartyNameSearch } from '@api/caseSearch'
+import { usePartyNameSearch, useUserCnrQueueStatus } from '@api/caseSearch'
 import CaseStatusDropdown from '@components/Dropdown/CaseStatusDropdown'
 import { DataTable, Column } from '@components/Table'
 import { CASE_STATUS, DEFAULT_CASE_STATUS } from '@constants/caseStatus.constants'
@@ -16,6 +16,8 @@ import { useMultiCaseSelection } from '@hooks/useMultiCaseSelection'
 import CaseSelectionCheckbox from '@components/CaseSearch/CaseSelectionCheckbox'
 import SelectAllCheckbox from '@components/CaseSearch/SelectAllCheckbox'
 import AddSelectedCasesButton from '@components/CaseSearch/AddSelectedCasesButton'
+import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
+import { isCnrInQueue, getCnrStatus } from '@helpers/caseQueue'
 
 interface DistrictCaseSearchOptionsCaseNumberProps {
   selectedState: State | null
@@ -48,6 +50,9 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   // Get user ID from Redux store
   const { id: userId } = useSelector((state: RootState) => state.user)
 
+  // Fetch CNR queue status
+  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId?.toString() || null)
+
   // Case selection and queue functionality
   const {
     selectedCases,
@@ -72,6 +77,18 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>(
     DEFAULT_CASE_STATUS
   )
+
+  // Check if a case is in the queue
+  const isCaseInQueue = (cnrNumber: string) => {
+    if (!cnrQueueStatusData || !cnrQueueStatusData.cnrStatusMap) return false
+    return isCnrInQueue(cnrQueueStatusData.cnrStatusMap, cnrNumber)
+  }
+
+  // Get the status of a case in the queue
+  const getCaseQueueStatus = (cnrNumber: string) => {
+    if (!cnrQueueStatusData || !cnrQueueStatusData.cnrStatusMap) return undefined
+    return getCnrStatus(cnrQueueStatusData.cnrStatusMap, cnrNumber)
+  }
 
   // Define table columns
   const caseColumns: Column[] = [
@@ -119,15 +136,26 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     {
       key: 'actions',
       header: 'Actions',
-      render: (item) => (
-        <button
-          className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
-          onClick={() => addSingleCaseToQueue(item)}
-          disabled={!item.cnr_number || isCaseBeingAdded(item) || isAddingToQueue}
-        >
-          {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
-        </button>
-      )
+      render: (item) => {
+        const cnrNumber = item.cnr_number
+
+        // If the case is in the queue, show its status
+        if (cnrNumber && isCaseInQueue(cnrNumber)) {
+          const status = getCaseQueueStatus(cnrNumber)
+          return status ? <CaseQueueStatusBadge status={status} /> : null
+        }
+
+        // Otherwise, show the "Add Case" button
+        return (
+          <button
+            className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
+            onClick={() => addSingleCaseToQueue(item)}
+            disabled={!item.cnr_number || isCaseBeingAdded(item) || isAddingToQueue}
+          >
+            {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
+          </button>
+        )
+      }
     }
   ]
 
