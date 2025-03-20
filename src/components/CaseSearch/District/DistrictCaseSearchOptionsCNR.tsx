@@ -1,39 +1,258 @@
 import React, { useState } from 'react'
-import { State, District, CourtComplex, CourtEstablishment } from '@models/caseSearch'
+import { CnrSearchParams } from '@models/caseSearch'
+import { useCnrSearch, useUserCnrQueueStatus } from '@api/caseSearch'
+import { DataTable, Column } from '@components/Table'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
+import { useMultiCaseSelection } from '@hooks/useMultiCaseSelection'
+import CaseSelectionCheckbox from '@components/CaseSearch/CaseSelectionCheckbox'
+import SelectAllCheckbox from '@components/CaseSearch/SelectAllCheckbox'
+import AddSelectedCasesButton from '@components/CaseSearch/AddSelectedCasesButton'
+import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
+import { isCnrInQueue, getCnrStatus } from '@helpers/caseQueue'
 
-interface DistrictCaseSearchOptionsCNRProps {
-  selectedState: State | null
-  selectedDistrict: District | null
-  selectedCourtComplex: CourtComplex | null
-  selectedCourtEstablishment: CourtEstablishment | null
-}
-
-const DistrictCaseSearchOptionsCNR: React.FC<DistrictCaseSearchOptionsCNRProps> = ({
-  selectedState,
-  selectedDistrict,
-  selectedCourtComplex,
-  selectedCourtEstablishment
-}) => {
+const DistrictCaseSearchOptionsCNR = () => {
   const [cnrNumber, setCnrNumber] = useState('')
   const [isSearching, setIsSearching] = useState(false)
+  const [searchParams, setSearchParams] = useState<CnrSearchParams | null>(null)
+  const [searchEnabled, setSearchEnabled] = useState(false)
+
+  // Get user ID from Redux store
+  const { id: userId } = useSelector((state: RootState) => state.user)
+
+  // Fetch CNR queue status
+  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId?.toString() || null)
+
+  // Case selection and queue functionality
+  const {
+    selectedCases,
+    isAddingToQueue,
+    toggleCaseSelection,
+    isCaseSelected,
+    isCaseBeingAdded,
+    addSelectedCasesToQueue,
+    addSingleCaseToQueue,
+    hasSelectedCases,
+    areAllCasesSelected,
+    toggleAllCasesSelection
+  } = useMultiCaseSelection({
+    userId,
+    sourceType: 'cnr_search',
+    additionalParams: {
+      cnr_number: cnrNumber.trim()
+    }
+  })
+
+  // Check if a case is in the queue
+  const isCaseInQueue = (cnrNumber: string) => {
+    if (!cnrQueueStatusData?.cnrStatusMap) return false
+    return isCnrInQueue(cnrQueueStatusData.cnrStatusMap, cnrNumber)
+  }
+
+  // Get the status of a case in the queue
+  const getCaseQueueStatus = (cnrNumber: string) => {
+    if (!cnrQueueStatusData?.cnrStatusMap) return undefined
+    return getCnrStatus(cnrQueueStatusData.cnrStatusMap, cnrNumber)
+  }
+
+  // CNR search query
+  const {
+    data: searchResult,
+    isLoading: isLoadingResult,
+    isError: isSearchError,
+    error: searchError
+  } = useCnrSearch(searchParams, searchEnabled)
+
+  // Format search result for table if available
+  const formattedSearchResult = searchResult
+    ? [
+        {
+          ...searchResult,
+          // Map the properties to consistent keys for the table
+          case_number: `${searchResult['Case Type']} - ${searchResult['Registration Number']}`,
+          case_type: searchResult['Case Type'],
+          court_name: 'Court', // The API doesn't seem to return court name
+          petitioner_names: searchResult['Petitioner/Applicant Details']
+            ?.map((p) => p.Petitioner)
+            .join(', '),
+          respondent_names: searchResult['Respondent/Defendant Details']
+            ?.map((r) => r.Respondent)
+            .join(', '),
+          case_status: searchResult['Case Stage'],
+          cnr_number: searchResult['CNR Number'],
+          filing_date: searchResult['Filing Date'],
+          registration_date: searchResult['Registration Date']
+        }
+      ]
+    : []
+
+  // Define table columns
+  const caseColumns: Column[] = [
+    {
+      key: 'selection',
+      header: () => (
+        <SelectAllCheckbox
+          isAllSelected={
+            formattedSearchResult.length > 0 ? areAllCasesSelected(formattedSearchResult) : false
+          }
+          onChange={() =>
+            formattedSearchResult.length > 0 && toggleAllCasesSelection(formattedSearchResult)
+          }
+          isDisabled={formattedSearchResult.length === 0}
+        />
+      ),
+      render: (item) => {
+        // Disable checkbox if case is already in the queue
+        const cnrNumberValue = item.cnr_number
+        const isInQueue = cnrNumberValue ? isCaseInQueue(cnrNumberValue) : false
+
+        return (
+          <CaseSelectionCheckbox
+            isSelected={isCaseSelected(item)}
+            isDisabled={!cnrNumberValue || isCaseBeingAdded(item) || isInQueue}
+            onChange={() => {
+              // Don't toggle selection if case is already in the queue
+              if (!isInQueue) {
+                toggleCaseSelection(item)
+              }
+            }}
+          />
+        )
+      }
+    },
+    {
+      key: 'case_number',
+      header: 'Case Number'
+    },
+    {
+      key: 'case_type',
+      header: 'Case Type'
+    },
+    {
+      key: 'petitioner_names',
+      header: 'Petitioner(s)',
+      render: (item) => (
+        <div className="truncate max-w-md" title={item.petitioner_names}>
+          {item.petitioner_names}
+        </div>
+      )
+    },
+    {
+      key: 'respondent_names',
+      header: 'Respondent(s)',
+      render: (item) => (
+        <div className="truncate max-w-md" title={item.respondent_names}>
+          {item.respondent_names}
+        </div>
+      )
+    },
+    {
+      key: 'case_status',
+      header: 'Status'
+    },
+    {
+      key: 'cnr_number',
+      header: 'CNR'
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (item) => {
+        const cnrNumberValue = item.cnr_number
+
+        // If the case is in the queue, show its status
+        if (cnrNumberValue && isCaseInQueue(cnrNumberValue)) {
+          const status = getCaseQueueStatus(cnrNumberValue)
+          return status ? <CaseQueueStatusBadge status={status} /> : null
+        }
+
+        // Otherwise, show the "Add Case" button
+        return (
+          <button
+            className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
+            onClick={() => addSingleCaseToQueue(item)}
+            disabled={!cnrNumberValue || isCaseBeingAdded(item) || isAddingToQueue}
+          >
+            {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
+          </button>
+        )
+      }
+    }
+  ]
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (!cnrNumber.trim()) return
 
     setIsSearching(true)
-    // TODO: Implement actual API call with the selected location data and CNR number
-    console.log('Searching for CNR:', cnrNumber, {
-      state: selectedState?.state,
-      district: selectedDistrict?.district,
-      courtComplex: selectedCourtComplex?.courtcomplex,
-      courtEstablishment: selectedCourtEstablishment?.courtestablishment
-    })
+    setSearchEnabled(false)
 
-    // Simulate API call
-    setTimeout(() => {
+    // Prepare search parameters
+    const params: CnrSearchParams = {
+      cnr_number: cnrNumber.trim()
+    }
+
+    // Set search parameters and enable the query
+    setSearchParams(params)
+    setSearchEnabled(true)
+
+    console.log('Searching for CNR:', cnrNumber.trim())
+  }
+
+  // Disable loading state when results arrive or error occurs
+  React.useEffect(() => {
+    if (searchResult || isSearchError) {
       setIsSearching(false)
-    }, 1000)
+    }
+  }, [searchResult, isSearchError])
+
+  // Function to render the search results
+  const renderSearchResults = () => {
+    if (!searchEnabled) return null
+
+    if (isLoadingResult) {
+      return <div className="p-4 text-center">Loading search results...</div>
+    }
+
+    if (isSearchError) {
+      return (
+        <div className="p-4 text-center text-red-600">
+          Error fetching results:{' '}
+          {searchError instanceof Error ? searchError.message : 'Unknown error'}
+        </div>
+      )
+    }
+
+    if (searchResult) {
+      return (
+        <div className="mt-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+            <div>
+              <h3 className="text-lg font-medium text-gray-800">Search Results</h3>
+              <span className="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md mt-1 inline-block">
+                1 case found
+              </span>
+            </div>
+            <AddSelectedCasesButton
+              hasSelectedCases={hasSelectedCases}
+              selectedCount={selectedCases.size}
+              isAddingToQueue={isAddingToQueue}
+              onClick={addSelectedCasesToQueue}
+            />
+          </div>
+
+          <DataTable
+            columns={caseColumns}
+            data={formattedSearchResult}
+            keyExtractor={(item) => item.cnr_number}
+            noDataMessage="No case found matching your search criteria."
+            paginated={false}
+          />
+        </div>
+      )
+    }
+
+    return null
   }
 
   return (
@@ -70,8 +289,8 @@ const DistrictCaseSearchOptionsCNR: React.FC<DistrictCaseSearchOptionsCNRProps> 
         </div>
       </form>
 
-      {/* Results will be displayed here */}
-      <div className="mt-6">{/* Placeholder for search results */}</div>
+      {/* Results display */}
+      <div className="mt-6">{renderSearchResults()}</div>
     </div>
   )
 }

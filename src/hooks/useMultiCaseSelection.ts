@@ -13,7 +13,7 @@ interface Case {
 
 interface UseMultiCaseSelectionProps {
   userId: number | null
-  sourceType: 'advocate_search' | 'party_name_search' | 'case_number_search'
+  sourceType: 'advocate_search' | 'party_name_search' | 'case_number_search' | 'cnr_search'
   additionalParams?: Record<string, string>
 }
 

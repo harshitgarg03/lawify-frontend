@@ -15,7 +15,9 @@ import {
   CourtEstablishment,
   CaseType,
   QueueItem,
-  UserCaseQueueStatusResponse
+  UserCaseQueueStatusResponse,
+  CnrSearchParams,
+  CnrSearchResponse
 } from '@models/caseSearch'
 
 const API_BASE_URL = getAPIBaseURL()
@@ -401,5 +403,40 @@ export const useAddCasesToQueue = () => {
       // Also invalidate the CNR queue status query
       queryClient.invalidateQueries({ queryKey: ['userCnrQueueStatus', variables.user_id] })
     }
+  })
+}
+
+// CNR Search API Functions
+export const fetchCaseByCnr = async (data: CnrSearchParams): Promise<CnrSearchResponse> => {
+  try {
+    const response = await axios.post<CnrSearchResponse>(
+      `${API_BASE_URL}/district-court-track/basic-info-by-cnr`,
+      data,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching case by CNR number:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('CNR search error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const useCnrSearch = (data: CnrSearchParams | null, enabled = false) => {
+  return useQuery({
+    queryKey: ['cnrSearch', data],
+    queryFn: () => fetchCaseByCnr(data as CnrSearchParams),
+    enabled: !!data && enabled
   })
 }

@@ -89,7 +89,7 @@ const DistrictCaseSearchOptions: React.FC<DistrictCaseSearchOptionsProps> = ({
 
       {/* Tab Content */}
       <div className="tab-content">
-        {activeTab === 'cnr' && <DistrictCaseSearchOptionsCNR {...locationProps} />}
+        {activeTab === 'cnr' && <DistrictCaseSearchOptionsCNR />}
         {activeTab === 'caseNumber' && <DistrictCaseSearchOptionsCaseNumber {...locationProps} />}
         {activeTab === 'partyName' && <DistrictCaseSearchOptionsPartyName {...locationProps} />}
         {activeTab === 'advocate' && <DistrictCaseSearchOptionsAdvocate {...locationProps} />}

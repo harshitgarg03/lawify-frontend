@@ -131,3 +131,27 @@ export interface CaseNumberSearchParams {
   case_no: string
   case_year: string
 }
+
+export interface CnrSearchParams {
+  cnr_number: string
+}
+
+export interface Petitioner {
+  Petitioner: string
+}
+
+export interface Respondent {
+  Respondent: string
+}
+
+export interface CnrSearchResponse {
+  'Case Type': string
+  'Filing Number': string
+  'Filing Date': string
+  'Registration Number': string
+  'Registration Date': string
+  'CNR Number': string
+  'Case Stage': string
+  'Petitioner/Applicant Details': Petitioner[]
+  'Respondent/Defendant Details': Respondent[]
+}
