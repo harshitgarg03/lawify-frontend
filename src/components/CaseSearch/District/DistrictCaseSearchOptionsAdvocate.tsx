@@ -1,6 +1,15 @@
 import React, { useState } from 'react'
-import { State, District, CourtComplex, CourtEstablishment } from '@models/caseSearch'
+import {
+  State,
+  District,
+  CourtComplex,
+  CourtEstablishment,
+  AdvocateSearchParams,
+  CaseDetail
+} from '@models/caseSearch'
+import { useAdvocateSearch } from '@api/caseSearch'
 import CaseStatusDropdown from '@components/Dropdown/CaseStatusDropdown'
+import { DataTable, Column } from '@components/Table'
 import { CASE_STATUS, DEFAULT_CASE_STATUS } from '@constants/caseStatus.constants'
 
 interface DistrictCaseSearchOptionsAdvocateProps {
@@ -13,26 +22,54 @@ interface DistrictCaseSearchOptionsAdvocateProps {
 interface AdvocateFormData {
   advocateName: string
   caseStatus: string
-  caseListDate: string
 }
 
 const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvocateProps> = ({
   selectedState,
   selectedDistrict,
   selectedCourtComplex,
-  selectedCourtEstablishment
+  selectedCourtEstablishment: _selectedCourtEstablishment
 }) => {
   const [formData, setFormData] = useState<AdvocateFormData>({
     advocateName: '',
-    caseStatus: CASE_STATUS.PENDING,
-    caseListDate: ''
+    caseStatus: CASE_STATUS.PENDING
   })
   const [isSearching, setIsSearching] = useState(false)
+  const [searchParams, setSearchParams] = useState<AdvocateSearchParams | null>(null)
+  const [searchEnabled, setSearchEnabled] = useState(false)
 
   // State for the case status dropdown
   const [selectedCaseStatus, setSelectedCaseStatus] = useState<{ value: string; label: string }>(
     DEFAULT_CASE_STATUS
   )
+
+  // Define table columns
+  const caseColumns: Column[] = [
+    {
+      key: 'case_type_number_year',
+      header: 'Case Number'
+    },
+    {
+      key: 'parties',
+      header: 'Parties'
+    },
+    {
+      key: 'advocate',
+      header: 'Advocate'
+    },
+    {
+      key: 'cnr_no',
+      header: 'CNR'
+    }
+  ]
+
+  // Advocate search query
+  const {
+    data: searchResults,
+    isLoading: isLoadingResults,
+    isError: isSearchError,
+    error: searchError
+  } = useAdvocateSearch(searchParams, searchEnabled)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -42,7 +79,7 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
   // Handle case status change
   const handleCaseStatusChange = (option: { value: string; label: string } | null) => {
     setSelectedCaseStatus(option || DEFAULT_CASE_STATUS)
-    setFormData((prev) => ({ ...prev, caseStatus: option?.value || CASE_STATUS.BOTH }))
+    setFormData((prev) => ({ ...prev, caseStatus: option?.value || CASE_STATUS.PENDING }))
   }
 
   const handleSearch = (e: React.FormEvent) => {
@@ -50,26 +87,96 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
     if (!formData.advocateName.trim()) return
 
     setIsSearching(true)
-    // TODO: Implement actual API call with the selected location data and advocate details
-    console.log('Searching for Advocate:', formData, {
-      state: selectedState?.state,
-      district: selectedDistrict?.district,
-      courtComplex: selectedCourtComplex?.courtcomplex,
-      courtEstablishment: selectedCourtEstablishment?.courtestablishment
-    })
 
-    // Simulate API call
-    setTimeout(() => {
+    // Prepare search parameters
+    const params: AdvocateSearchParams = {
+      advocateName: formData.advocateName.trim(),
+      caseStatus: formData.caseStatus,
+      caseListDate: new Date()
+        .toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        })
+        .replace(/\//g, '-'),
+      stateCode: selectedState?.org_state_id?.toString() ?? '',
+      distCode: selectedDistrict?.org_district_id?.toString() ?? '',
+      courtComplexCode: selectedCourtComplex?.org_courtcomplex_id?.toString() ?? '',
+      radAdvt: '1'
+    }
+
+    // Set search parameters and enable the query
+    setSearchParams(params)
+    setSearchEnabled(true)
+
+    console.log('Searching for Advocate with params:', params)
+  }
+
+  // Disable loading state when results arrive or error occurs
+  React.useEffect(() => {
+    if (searchResults || isSearchError) {
       setIsSearching(false)
-    }, 1000)
+    }
+  }, [searchResults, isSearchError])
+
+  // Function to render the search results
+  const renderSearchResults = () => {
+    if (!searchEnabled) return null
+
+    if (isLoadingResults) {
+      return <div className="p-4 text-center">Loading search results...</div>
+    }
+
+    if (isSearchError) {
+      return (
+        <div className="p-4 text-center text-red-600">
+          Error fetching results:{' '}
+          {searchError instanceof Error ? searchError.message : 'Unknown error'}
+        </div>
+      )
+    }
+
+    if (searchResults?.case_details?.length && searchResults.case_details.length > 0) {
+      return (
+        <div className="mt-4">
+          <h3 className="text-lg font-medium mb-2">
+            Search Results ({searchResults.case_details.length})
+            {searchResults.total_cases && (
+              <span className="ml-2 text-sm font-normal text-gray-500">
+                Total Cases: {searchResults.total_cases}
+              </span>
+            )}
+          </h3>
+          <DataTable
+            columns={caseColumns}
+            data={searchResults.case_details}
+            keyExtractor={(item: CaseDetail) => item.cnr_no || `${item.case_number}`}
+            noDataMessage="No cases found matching your search criteria."
+            paginated={true}
+            defaultItemsPerPage={10}
+            paginationClassName="mt-4"
+          />
+        </div>
+      )
+    }
+
+    if (searchResults && (!searchResults.case_details || searchResults.case_details.length === 0)) {
+      return (
+        <div className="p-4 text-center text-gray-500">
+          No cases found matching your search criteria.
+        </div>
+      )
+    }
+
+    return null
   }
 
   return (
     <div>
       <form onSubmit={handleSearch}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           {/* Advocate Name Input */}
-          <div className="md:col-span-2">
+          <div>
             <label
               htmlFor="advocateName"
               className="block text-sm font-medium text-text_color-secondary mb-1"
@@ -105,27 +212,6 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
               disabled={isSearching}
             />
           </div>
-
-          {/* Case List Date Input */}
-          <div>
-            <label
-              htmlFor="caseListDate"
-              className="block text-sm font-medium text-text_color-secondary mb-1"
-            >
-              Case List Date
-            </label>
-            <input
-              type="date"
-              id="caseListDate"
-              name="caseListDate"
-              value={formData.caseListDate}
-              onChange={handleInputChange}
-              className="w-full p-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-primary-400"
-            />
-            <p className="mt-1 text-xs text-text_color-tertiary">
-              Optional. Search for cases listed on a specific date.
-            </p>
-          </div>
         </div>
 
         <div className="flex justify-end">
@@ -139,8 +225,8 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
         </div>
       </form>
 
-      {/* Results will be displayed here */}
-      <div className="mt-6">{/* Placeholder for search results */}</div>
+      {/* Results display */}
+      <div className="mt-6">{renderSearchResults()}</div>
     </div>
   )
 }
