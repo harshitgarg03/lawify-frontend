@@ -177,7 +177,7 @@ const DataTable: React.FC<DataTableProps> = ({
 
   return (
     <div className={`space-y-4 ${className}`}>
-      <div className="border rounded-md overflow-hidden">
+      <div className="border rounded-md overflow-hidden shadow-sm">
         {/* Horizontal scroll container */}
         <div className="overflow-x-auto w-full">
           {/* Vertical scroll container (height is applied here) */}
@@ -191,12 +191,14 @@ const DataTable: React.FC<DataTableProps> = ({
             }
           >
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className={`${headerClassName} sticky top-0`}>
-                <tr>
+              <thead className={`${headerClassName} sticky top-0 z-10`}>
+                <tr className="border-b border-gray-200">
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      className={`px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider ${
+                        column.key === 'selection' ? 'w-14 text-center' : ''
+                      } ${column.key === 'actions' ? 'w-28 text-center' : ''}`}
                     >
                       {typeof column.header === 'function' ? column.header() : column.header}
                     </th>
@@ -212,7 +214,9 @@ const DataTable: React.FC<DataTableProps> = ({
                     {columns.map((column) => (
                       <td
                         key={`${column.key}-${index}`}
-                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                        className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${
+                          column.key === 'selection' ? 'w-14 text-center' : ''
+                        } ${column.key === 'actions' ? 'w-28 text-center' : ''}`}
                       >
                         {(() => {
                           if (column.render) {

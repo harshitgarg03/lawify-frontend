@@ -201,10 +201,13 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     if (searchResults?.case_list?.length && searchResults.case_list.length > 0) {
       return (
         <div className="mt-4">
-          <div className="flex justify-between items-center mb-2">
-            <h3 className="text-lg font-medium">
-              Search Results ({searchResults.case_list.length})
-            </h3>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+            <div>
+              <h3 className="text-lg font-medium text-gray-800">Search Results</h3>
+              <span className="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md mt-1 inline-block">
+                {searchResults.case_list.length} cases found
+              </span>
+            </div>
             <AddSelectedCasesButton
               hasSelectedCases={hasSelectedCases}
               selectedCount={selectedCases.size}

@@ -202,15 +202,15 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
     if (searchResults?.case_details?.length && searchResults.case_details.length > 0) {
       return (
         <div className="mt-4">
-          <div className="flex justify-between items-center mb-2">
-            <h3 className="text-lg font-medium">
-              Search Results ({searchResults.case_details.length})
-              {searchResults.total_cases && (
-                <span className="ml-2 text-sm font-normal text-gray-500">
-                  Total Cases: {searchResults.total_cases}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
+            <div>
+              <h3 className="text-lg font-medium text-gray-800">Search Results</h3>
+              <div className="flex items-center mt-1">
+                <span className="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                  {searchResults.case_details.length} cases found
                 </span>
-              )}
-            </h3>
+              </div>
+            </div>
             <AddSelectedCasesButton
               hasSelectedCases={hasSelectedCases}
               selectedCount={selectedCases.size}

@@ -13,14 +13,16 @@ const SelectAllCheckbox: React.FC<SelectAllCheckboxProps> = ({
 }) => {
   return (
     <div className="flex items-center justify-center">
-      <input
-        type="checkbox"
-        checked={isAllSelected}
-        onChange={onChange}
-        disabled={isDisabled}
-        className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed"
-        title={isAllSelected ? 'Deselect all' : 'Select all'}
-      />
+      <label className="flex items-center cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={isAllSelected}
+          onChange={onChange}
+          disabled={isDisabled}
+          className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-2 focus:ring-primary-500 cursor-pointer disabled:cursor-not-allowed"
+          title={isAllSelected ? 'Deselect all' : 'Select all'}
+        />
+      </label>
     </div>
   )
 }
