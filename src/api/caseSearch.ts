@@ -280,7 +280,7 @@ export const useCaseTypes = (
 export const fetchUserCaseQueue = async (userId: number): Promise<QueueItem[]> => {
   try {
     const response = await axios.get<{ queue_items: QueueItem[] }>(
-      `${API_BASE_URL}/district-court-track/cnr-queue/user/${userId}`
+      `${API_BASE_URL}/cnr-queue/user/${userId}`
     )
     return response.data.queue_items || []
   } catch (error) {
@@ -308,7 +308,7 @@ export const fetchUserCnrQueueStatus = async (
 ): Promise<UserCaseQueueStatusResponse> => {
   try {
     const response = await axios.get<{ queue_items: QueueItem[] }>(
-      `${API_BASE_URL}/district-court-track/cnr-queue/user/${userId}`,
+      `${API_BASE_URL}/cnr-queue/user/${userId}`,
       {
         headers: {
           Accept: 'application/json, text/plain, */*',
@@ -368,16 +368,12 @@ interface AddCasesToQueueParams {
 
 export const addCasesToQueue = async (params: AddCasesToQueueParams) => {
   try {
-    const response = await axios.post(
-      `${API_BASE_URL}/district-court-track/cnr-queue/add`,
-      params,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          accept: 'application/json'
-        }
+    const response = await axios.post(`${API_BASE_URL}/cnr-queue/add`, params, {
+      headers: {
+        'Content-Type': 'application/json',
+        accept: 'application/json'
       }
-    )
+    })
     return response.data
   } catch (error) {
     console.error('Error adding cases to queue:', error)

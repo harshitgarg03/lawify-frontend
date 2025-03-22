@@ -497,12 +497,9 @@ const SearchCases: NextPage = () => {
 
     try {
       const apiUrl = API_BASE_URL
-      console.log(
-        'API URL for fetching user queue:',
-        `${apiUrl}/district-court-track/cnr-queue/user/${user.id}`
-      )
+      console.log('API URL for fetching user queue:', `${apiUrl}/cnr-queue/user/${user.id}`)
 
-      const response = await axios.get(`${apiUrl}/district-court-track/cnr-queue/user/${user.id}`)
+      const response = await axios.get(`${apiUrl}/cnr-queue/user/${user.id}`)
 
       console.log('User case queue fetched')
 
@@ -855,10 +852,10 @@ const SearchCases: NextPage = () => {
     try {
       // Use the current advocate name from the search
       const apiUrl = API_BASE_URL
-      console.log('API URL for adding cases:', `${apiUrl}/district-court-track/cnr-queue/add`)
+      console.log('API URL for adding cases:', `${apiUrl}/cnr-queue/add`)
 
       const response = await axios.post(
-        `${apiUrl}/district-court-track/cnr-queue/add`,
+        `${apiUrl}/cnr-queue/add`,
         {
           cnr_numbers: cnrNumbers,
           user_id: user.id,
