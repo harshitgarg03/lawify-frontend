@@ -79,47 +79,71 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
 
   // Check if a case is in the queue
   const isCaseInQueue = (cnrNumber: string) => {
-    if (!cnrQueueStatusData || !cnrQueueStatusData.cnrStatusMap) return false
+    if (!cnrQueueStatusData?.cnrStatusMap) return false
     return isCnrInQueue(cnrQueueStatusData.cnrStatusMap, cnrNumber)
   }
 
   // Get the status of a case in the queue
   const getCaseQueueStatus = (cnrNumber: string) => {
-    if (!cnrQueueStatusData || !cnrQueueStatusData.cnrStatusMap) return undefined
+    if (!cnrQueueStatusData?.cnrStatusMap) return undefined
     return getCnrStatus(cnrQueueStatusData.cnrStatusMap, cnrNumber)
+  }
+
+  // Define header renderer for selection column
+  const renderSelectionHeader = () => (
+    <SelectAllCheckbox
+      isAllSelected={
+        searchResults?.case_details ? areAllCasesSelected(searchResults.case_details) : false
+      }
+      onChange={() =>
+        searchResults?.case_details && toggleAllCasesSelection(searchResults.case_details)
+      }
+      isDisabled={!searchResults?.case_details || searchResults.case_details.length === 0}
+    />
+  )
+
+  // Define cell renderer for selection column
+  const renderSelectionCell = (item: CaseDetail) => {
+    const isInQueue = item.cnr_no ? isCaseInQueue(item.cnr_no) : false
+    return (
+      <CaseSelectionCheckbox
+        isSelected={isCaseSelected(item)}
+        isDisabled={!item.cnr_no || isCaseBeingAdded(item) || isInQueue}
+        onChange={() => {
+          if (!isInQueue) {
+            toggleCaseSelection(item)
+          }
+        }}
+      />
+    )
+  }
+
+  // Define cell renderer for actions column
+  const renderActionsCell = (item: CaseDetail) => {
+    const cnrNumber = item.cnr_no
+
+    if (cnrNumber && isCaseInQueue(cnrNumber)) {
+      const status = getCaseQueueStatus(cnrNumber)
+      return status ? <CaseQueueStatusBadge status={status} /> : null
+    }
+
+    return (
+      <button
+        className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
+        onClick={() => addSingleCaseToQueue(item)}
+        disabled={!item.cnr_no || isCaseBeingAdded(item) || isAddingToQueue}
+      >
+        {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
+      </button>
+    )
   }
 
   // Define table columns
   const caseColumns: Column[] = [
     {
       key: 'selection',
-      header: () => (
-        <SelectAllCheckbox
-          isAllSelected={
-            searchResults?.case_details ? areAllCasesSelected(searchResults.case_details) : false
-          }
-          onChange={() =>
-            searchResults?.case_details && toggleAllCasesSelection(searchResults.case_details)
-          }
-          isDisabled={!searchResults?.case_details || searchResults.case_details.length === 0}
-        />
-      ),
-      render: (item: CaseDetail) => {
-        // Disable checkbox if case is already in the queue
-        const isInQueue = item.cnr_no ? isCaseInQueue(item.cnr_no) : false
-        return (
-          <CaseSelectionCheckbox
-            isSelected={isCaseSelected(item)}
-            isDisabled={!item.cnr_no || isCaseBeingAdded(item) || isInQueue}
-            onChange={() => {
-              // Don't toggle selection if case is already in the queue
-              if (!isInQueue) {
-                toggleCaseSelection(item)
-              }
-            }}
-          />
-        )
-      }
+      header: renderSelectionHeader,
+      render: renderSelectionCell
     },
     {
       key: 'case_type_number_year',
@@ -144,26 +168,7 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
     {
       key: 'actions',
       header: 'Actions',
-      render: (item: CaseDetail) => {
-        const cnrNumber = item.cnr_no
-
-        // If the case is in the queue, show its status
-        if (cnrNumber && isCaseInQueue(cnrNumber)) {
-          const status = getCaseQueueStatus(cnrNumber)
-          return status ? <CaseQueueStatusBadge status={status} /> : null
-        }
-
-        // Otherwise, show the "Add Case" button
-        return (
-          <button
-            className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
-            onClick={() => addSingleCaseToQueue(item)}
-            disabled={!item.cnr_no || isCaseBeingAdded(item) || isAddingToQueue}
-          >
-            {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
-          </button>
-        )
-      }
+      render: renderActionsCell
     }
   ]
 
@@ -183,7 +188,7 @@ const DistrictCaseSearchOptionsAdvocate: React.FC<DistrictCaseSearchOptionsAdvoc
   // Handle case status change
   const handleCaseStatusChange = (option: { value: string; label: string } | null) => {
     setSelectedCaseStatus(option || DEFAULT_CASE_STATUS)
-    setFormData((prev) => ({ ...prev, caseStatus: option?.value || CASE_STATUS.PENDING }))
+    setFormData((prev) => ({ ...prev, caseStatus: option?.value ?? CASE_STATUS.PENDING }))
   }
 
   const handleSearch = (e: React.FormEvent) => {

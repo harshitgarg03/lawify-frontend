@@ -86,39 +86,77 @@ const DistrictCaseSearchOptionsCNR = () => {
       ]
     : []
 
+  // Define header renderer for selection column
+  const renderSelectionHeader = () => (
+    <SelectAllCheckbox
+      isAllSelected={
+        formattedSearchResult.length > 0 ? areAllCasesSelected(formattedSearchResult) : false
+      }
+      onChange={() =>
+        formattedSearchResult.length > 0 && toggleAllCasesSelection(formattedSearchResult)
+      }
+      isDisabled={formattedSearchResult.length === 0}
+    />
+  )
+
+  // Define cell renderer for selection column
+  const renderSelectionCell = (item: any) => {
+    const cnrNumberValue = item.cnr_number
+    const isInQueue = cnrNumberValue ? isCaseInQueue(cnrNumberValue) : false
+
+    return (
+      <CaseSelectionCheckbox
+        isSelected={isCaseSelected(item)}
+        isDisabled={!cnrNumberValue || isCaseBeingAdded(item) || isInQueue}
+        onChange={() => {
+          if (!isInQueue) {
+            toggleCaseSelection(item)
+          }
+        }}
+      />
+    )
+  }
+
+  // Define cell renderer for petitioner column
+  const renderPetitionerCell = (item: any) => (
+    <div className="truncate" title={item.petitioner_names}>
+      {item.petitioner_names}
+    </div>
+  )
+
+  // Define cell renderer for respondent column
+  const renderRespondentCell = (item: any) => (
+    <div className="truncate" title={item.respondent_names}>
+      {item.respondent_names}
+    </div>
+  )
+
+  // Define cell renderer for actions column
+  const renderActionsCell = (item: any) => {
+    const cnrNumberValue = item.cnr_number
+
+    if (cnrNumberValue && isCaseInQueue(cnrNumberValue)) {
+      const status = getCaseQueueStatus(cnrNumberValue)
+      return status ? <CaseQueueStatusBadge status={status} /> : null
+    }
+
+    return (
+      <button
+        className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
+        onClick={() => addSingleCaseToQueue(item)}
+        disabled={!cnrNumberValue || isCaseBeingAdded(item) || isAddingToQueue}
+      >
+        {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
+      </button>
+    )
+  }
+
   // Define table columns
   const caseColumns: Column[] = [
     {
       key: 'selection',
-      header: () => (
-        <SelectAllCheckbox
-          isAllSelected={
-            formattedSearchResult.length > 0 ? areAllCasesSelected(formattedSearchResult) : false
-          }
-          onChange={() =>
-            formattedSearchResult.length > 0 && toggleAllCasesSelection(formattedSearchResult)
-          }
-          isDisabled={formattedSearchResult.length === 0}
-        />
-      ),
-      render: (item) => {
-        // Disable checkbox if case is already in the queue
-        const cnrNumberValue = item.cnr_number
-        const isInQueue = cnrNumberValue ? isCaseInQueue(cnrNumberValue) : false
-
-        return (
-          <CaseSelectionCheckbox
-            isSelected={isCaseSelected(item)}
-            isDisabled={!cnrNumberValue || isCaseBeingAdded(item) || isInQueue}
-            onChange={() => {
-              // Don't toggle selection if case is already in the queue
-              if (!isInQueue) {
-                toggleCaseSelection(item)
-              }
-            }}
-          />
-        )
-      }
+      header: renderSelectionHeader,
+      render: renderSelectionCell
     },
     {
       key: 'case_number',
@@ -134,21 +172,13 @@ const DistrictCaseSearchOptionsCNR = () => {
       key: 'petitioner_names',
       header: 'Petitioner(s)',
       maxWidth: '250px',
-      render: (item) => (
-        <div className="truncate" title={item.petitioner_names}>
-          {item.petitioner_names}
-        </div>
-      )
+      render: renderPetitionerCell
     },
     {
       key: 'respondent_names',
       header: 'Respondent(s)',
       maxWidth: '250px',
-      render: (item) => (
-        <div className="truncate" title={item.respondent_names}>
-          {item.respondent_names}
-        </div>
-      )
+      render: renderRespondentCell
     },
     {
       key: 'case_status',
@@ -163,26 +193,7 @@ const DistrictCaseSearchOptionsCNR = () => {
     {
       key: 'actions',
       header: 'Actions',
-      render: (item) => {
-        const cnrNumberValue = item.cnr_number
-
-        // If the case is in the queue, show its status
-        if (cnrNumberValue && isCaseInQueue(cnrNumberValue)) {
-          const status = getCaseQueueStatus(cnrNumberValue)
-          return status ? <CaseQueueStatusBadge status={status} /> : null
-        }
-
-        // Otherwise, show the "Add Case" button
-        return (
-          <button
-            className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:bg-slate-400 disabled:cursor-not-allowed transition-colors"
-            onClick={() => addSingleCaseToQueue(item)}
-            disabled={!cnrNumberValue || isCaseBeingAdded(item) || isAddingToQueue}
-          >
-            {isCaseBeingAdded(item) ? 'Adding...' : 'Add Case'}
-          </button>
-        )
-      }
+      render: renderActionsCell
     }
   ]
 
