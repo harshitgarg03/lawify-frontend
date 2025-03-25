@@ -436,3 +436,49 @@ export const useCnrSearch = (data: CnrSearchParams | null, enabled = false) => {
     enabled: !!data && enabled
   })
 }
+
+// High Court API Functions
+export const fetchHighCourtStates = async (activeOnly = true): Promise<State[]> => {
+  try {
+    console.log('Fetching high court states with activeOnly:', activeOnly)
+    const response = await axios.get<{ states: State[] }>(
+      `${API_BASE_URL}/high-court-track/states?active_only=${activeOnly}`
+    )
+    console.log('High court states response:', response.data)
+    return response.data.states || []
+  } catch (error) {
+    console.error('Error fetching high court states:', error)
+    return []
+  }
+}
+
+export const useHighCourtStates = (activeOnly = true, courtType: string | null = null) => {
+  console.log('useHighCourtStates called with courtType:', courtType)
+  return useQuery({
+    queryKey: ['highCourtStates', activeOnly],
+    queryFn: () => fetchHighCourtStates(activeOnly),
+    enabled: courtType === 'High Courts'
+  })
+}
+
+export const fetchHighCourtBenches = async (stateId: number): Promise<District[]> => {
+  try {
+    console.log('Fetching high court benches with stateId:', stateId)
+    const response = await axios.get<{ benches: District[] }>(
+      `${API_BASE_URL}/high-court-track/benches?org_stateid=${stateId}`
+    )
+    console.log('High court benches response:', response.data)
+    return response.data.benches || []
+  } catch (error) {
+    console.error('Error fetching high court benches:', error)
+    return []
+  }
+}
+
+export const useHighCourtBenches = (stateId: number | null) => {
+  return useQuery({
+    queryKey: ['highCourtBenches', stateId],
+    queryFn: () => fetchHighCourtBenches(stateId as number),
+    enabled: !!stateId
+  })
+}
