@@ -1,6 +1,6 @@
 import React from 'react'
 import DistrictCourtCaseSearch from './District/DistrictCourtCaseSearch'
-import HighCourtCaseSearch from './HighCourtCaseSearch'
+import HighCourtCaseSearch from './HighCourt/HighCourtCaseSearch'
 import SupremeCourtCaseSearch from './SupremeCourtCaseSearch'
 import { CourtForum, Option } from '@models/forum'
 
