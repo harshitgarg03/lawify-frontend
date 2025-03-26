@@ -159,7 +159,7 @@ export const useMultiCaseSelection = ({
 
     // Prepare params for adding to queue
     const params = {
-      cnr_numbers: cnrNumbers,
+      cnr_mappings: cnrNumbers.map((cnr) => ({ cnr_number: cnr })),
       user_id: String(userId),
       case_details: {
         source: sourceType,
@@ -209,7 +209,7 @@ export const useMultiCaseSelection = ({
 
       // Prepare params for adding to queue
       const params = {
-        cnr_numbers: [cnrNumber],
+        cnr_mappings: [{ cnr_number: cnrNumber }],
         user_id: String(userId),
         case_details: {
           source: sourceType,

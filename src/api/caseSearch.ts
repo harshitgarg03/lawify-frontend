@@ -357,9 +357,15 @@ export const useUserCnrQueueStatus = (userId: string | null) => {
 }
 
 // Add Cases to Queue
+interface CnrMapping {
+  cnr_number: string
+  case_number?: string
+  court_type?: string
+}
+
 interface AddCasesToQueueParams {
-  cnr_numbers: string[]
   user_id: number | string
+  cnr_mappings: CnrMapping[]
   case_details: {
     source: string
     advocate_name?: string
