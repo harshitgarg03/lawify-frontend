@@ -7,7 +7,7 @@ import { QueueItem } from '@models/caseSearch'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
 import { useRouter } from 'next/router'
 import IconButton from '@components/Button/IconButton'
-import { FaEye } from 'react-icons/fa6'
+import { FaFileExport } from 'react-icons/fa6'
 
 const TrackedCasesTable: React.FC = () => {
   const router = useRouter()
@@ -59,7 +59,7 @@ const TrackedCasesTable: React.FC = () => {
       maxWidth: '100px',
       render: (item: QueueItem) => (
         <IconButton
-          icon={<FaEye />}
+          icon={<FaFileExport />}
           onClick={() => handleViewCase(item.cnr_number)}
           size={5}
           overrideStyle="hover:bg-gray-100"
