@@ -21,6 +21,12 @@ const TrackedCasesTable: React.FC = () => {
       maxWidth: '180px'
     },
     {
+      key: 'advocate',
+      header: 'Advocate',
+      maxWidth: '200px',
+      render: () => 'Naresh Garg'
+    },
+    {
       key: 'status',
       header: 'Status',
       maxWidth: '150px',
@@ -38,19 +44,6 @@ const TrackedCasesTable: React.FC = () => {
       maxWidth: '200px',
       render: (item: QueueItem) =>
         item.processed_at ? new Date(item.processed_at).toLocaleString() : '-'
-    },
-    {
-      key: 'error_message',
-      header: 'Error Message',
-      maxWidth: '300px',
-      noWrap: false,
-      render: (item: QueueItem) => item.error_message || '-'
-    },
-    {
-      key: 'source',
-      header: 'Source',
-      maxWidth: '150px',
-      render: (item: QueueItem) => item.case_details?.source || '-'
     }
   ]
 
@@ -71,14 +64,16 @@ const TrackedCasesTable: React.FC = () => {
   }
 
   return (
-    <div className="mt-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-        <div>
-          <h3 className="text-lg font-medium text-gray-800">Tracked Cases</h3>
-          <div className="flex items-center mt-1">
-            <span className="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
-              {queueItems.length} cases tracked
-            </span>
+    <div>
+      <div className="px-6 py-4 border-b border-border_color-primary">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div>
+            <h3 className="text-lg font-medium text-gray-800">Tracked Cases</h3>
+            <div className="flex items-center mt-1">
+              <span className="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">
+                {queueItems.length} cases tracked
+              </span>
+            </div>
           </div>
         </div>
       </div>
