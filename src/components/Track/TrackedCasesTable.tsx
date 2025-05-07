@@ -5,13 +5,21 @@ import { useUserCaseQueue } from '@api/caseSearch'
 import { DataTable, Column } from '@components/Table'
 import { QueueItem } from '@models/caseSearch'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
+import { useRouter } from 'next/router'
+import IconButton from '@components/Button/IconButton'
+import { FaEye } from 'react-icons/fa6'
 
 const TrackedCasesTable: React.FC = () => {
+  const router = useRouter()
   // Get user ID from Redux store
   const { id: userId } = useSelector((state: RootState) => state.user)
 
   // Fetch user's case queue
   const { data: queueItems, isLoading, isError, error } = useUserCaseQueue(userId)
+
+  const handleViewCase = (cnrNumber: string) => {
+    router.push(`/track/cases/${cnrNumber}`)
+  }
 
   // Define table columns
   const columns: Column[] = [
@@ -44,6 +52,19 @@ const TrackedCasesTable: React.FC = () => {
       maxWidth: '200px',
       render: (item: QueueItem) =>
         item.processed_at ? new Date(item.processed_at).toLocaleString() : '-'
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      maxWidth: '100px',
+      render: (item: QueueItem) => (
+        <IconButton
+          icon={<FaEye />}
+          onClick={() => handleViewCase(item.cnr_number)}
+          size={5}
+          overrideStyle="hover:bg-gray-100"
+        />
+      )
     }
   ]
 
