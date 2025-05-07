@@ -155,3 +155,57 @@ export interface CnrSearchResponse {
   'Petitioner/Applicant Details': Petitioner[]
   'Respondent/Defendant Details': Respondent[]
 }
+
+export interface CaseBasicInfo {
+  'Case Type': string
+  'Filing Number': string
+  'Filing Date': string
+  'Registration Number': string
+  'Registration Date': string
+  'CNR Number': string
+  'Case Stage': string
+  'Petitioner/Applicant Details': Array<{
+    Petitioner: string
+    Advocate?: string
+  }>
+  'Respondent/Defendant Details': Array<{
+    Respondent: string
+    Advocate?: string
+  }>
+}
+
+export interface CaseHistory {
+  Judge: string
+  'Business on Date': string
+  'Hearing Date': string
+  'Purpose of Hearing': string
+}
+
+export interface CaseTransfer {
+  'Registration Number': string
+  'Transfer Date': string
+  'From Court Number and Judge': string
+  'To Court Number and Judge': string
+}
+
+export interface CaseOrder {
+  'Order Number': string
+  'Order Date': string
+  'Order Details': string
+  Filename: string
+  'Case Val': string
+  Onclick: string
+  Downloaded: boolean
+  BlobPath: string
+  BlobUri: string
+}
+
+export interface CaseDetails extends CaseBasicInfo {
+  Acts: Array<{
+    'Under Act(s)': string
+    'Under Section(s)': string
+  }>
+  History: CaseHistory[]
+  'Case Transfers': CaseTransfer[]
+  Orders: CaseOrder[]
+}

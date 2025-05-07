@@ -17,7 +17,9 @@ import {
   QueueItem,
   UserCaseQueueStatusResponse,
   CnrSearchParams,
-  CnrSearchResponse
+  CnrSearchResponse,
+  CaseDetails,
+  CaseBasicInfo
 } from '@models/caseSearch'
 
 const API_BASE_URL = getAPIBaseURL()
@@ -486,5 +488,75 @@ export const useHighCourtBenches = (stateId: number | null) => {
     queryKey: ['highCourtBenches', stateId],
     queryFn: () => fetchHighCourtBenches(stateId as number),
     enabled: !!stateId
+  })
+}
+
+// Case Details API Functions
+export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetails> => {
+  try {
+    const response = await axios.post<CaseDetails>(
+      `${API_BASE_URL}/district-court-track/details-by-cnr`,
+      { cnr_number: cnrNumber },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching case details:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('Case details error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const useCaseDetails = (cnrNumber: string | null) => {
+  return useQuery({
+    queryKey: ['caseDetails', cnrNumber],
+    queryFn: () => fetchCaseDetails(cnrNumber as string),
+    enabled: !!cnrNumber
+  })
+}
+
+// Case Basic Info API Functions
+export const fetchCaseBasicInfo = async (cnrNumber: string): Promise<CaseBasicInfo> => {
+  try {
+    const response = await axios.post<CaseBasicInfo>(
+      `${API_BASE_URL}/district-court-track/basic-info-by-cnr`,
+      { cnr_number: cnrNumber },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching case basic info:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('Case basic info error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
+    throw error
+  }
+}
+
+export const useCaseBasicInfo = (cnrNumber: string | null) => {
+  return useQuery({
+    queryKey: ['caseBasicInfo', cnrNumber],
+    queryFn: () => fetchCaseBasicInfo(cnrNumber as string),
+    enabled: !!cnrNumber
   })
 }
