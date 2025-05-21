@@ -38,8 +38,6 @@ jobs:
           app_location: "/"
           api_location: ""
           output_location: ""
-          app_build_command: "npm run build"
-          api_build_command: "rm -rf ./node_modules/@next/swc-* && rm -rf ./.next/cache"
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
