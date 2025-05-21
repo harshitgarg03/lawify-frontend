@@ -25,7 +25,7 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: '18.x'
-          cache: 'npm'
+          cache: 'yarn'
 
       - name: Set up environment variables
         run: |
@@ -35,7 +35,7 @@ jobs:
           echo "NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL }}" >> $GITHUB_ENV
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: yarn install --frozen-lockfile
 
       - name: Build And Deploy
         id: builddeploy
@@ -47,7 +47,7 @@ jobs:
           app_location: "/"
           api_location: ""
           output_location: ".next"
-          app_build_command: "npm run build:prod"
+          app_build_command: "yarn build:prod"
           api_build_command: ""
           skip_app_build: false
           app_artifact_location: ".next"
