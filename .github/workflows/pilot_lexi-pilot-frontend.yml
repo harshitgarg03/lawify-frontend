@@ -36,9 +36,6 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: yarn build
 
-      - name: Install production dependencies
-        run: yarn install --frozen-lockfile --production
-
       - name: Create deployment package
         run: |
           mkdir -p deployment
@@ -48,6 +45,12 @@ jobs:
           cp package.json deployment/
           cp yarn.lock deployment/
           [ -f next.config.js ] && cp next.config.js deployment/ || true
+          # Create a custom start script
+          echo '#!/bin/sh
+          cd /home/site/wwwroot
+          yarn install --production=false
+          yarn start' > deployment/startup.sh
+          chmod +x deployment/startup.sh
           cd deployment && zip -r ../release.zip ./*
 
       - name: Upload artifact for deployment job
@@ -75,7 +78,7 @@ jobs:
       - name: Unzip artifact for deployment
         run: unzip release.zip
       
-      - name: Login to Azure using service principal
+      - name: Login to Azure
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
@@ -87,4 +90,5 @@ jobs:
           app-name: 'lexi-pilot-frontend'
           slot-name: 'pilot'
           package: .
+          startup-command: 'sh /home/site/wwwroot/startup.sh'
           
