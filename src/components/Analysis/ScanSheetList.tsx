@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
-import { useScanSheets, categorizeScanSheets } from '@api/scan'
+import { useScanSheets, categorizeScanSheets, ScanSheet } from '@api/scan'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FiSearch } from 'react-icons/fi'
 import ScanSheetItem from './ScanSheetItem'
@@ -36,7 +36,7 @@ const ScanSheetList = () => {
               <div className="text-sm font-semibold px-2 py-2 mt-2">
                 {capitalizeWords(group.name)}
               </div>
-              {group.scanSheets.map((sheet) => (
+              {group.scanSheets.map((sheet: ScanSheet) => (
                 <ScanSheetItem key={sheet.conversation_id} scanSheet={sheet} />
               ))}
             </div>

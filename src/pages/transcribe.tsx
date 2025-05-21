@@ -1,4 +1,3 @@
-import React from 'react'
 import Layout from '@components/Layout/Layout'
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'

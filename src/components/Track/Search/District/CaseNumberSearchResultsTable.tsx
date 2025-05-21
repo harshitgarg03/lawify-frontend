@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface CaseListItem {
   sr_no: string
   court_name: string
