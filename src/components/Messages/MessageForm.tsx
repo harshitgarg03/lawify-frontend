@@ -14,11 +14,18 @@ const MessageForm = () => {
     console.log('upload')
   }
 
+  const resetTextArea = () => {
+    setContent('')
+    if (textAreaRef.current) {
+      textAreaRef.current.style.height = 'auto'
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e?.preventDefault()
     if (!content.trim()) return
     addMessage(content)
-    setContent('')
+    resetTextArea()
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
