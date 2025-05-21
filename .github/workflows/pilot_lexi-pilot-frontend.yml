@@ -43,11 +43,11 @@ jobs:
         run: |
           mkdir -p deployment
           cp -r .next deployment/
-          cp -r public deployment/
+          cp -r public deployment/ 2>/dev/null || true
           cp -r node_modules deployment/
           cp package.json deployment/
           cp yarn.lock deployment/
-          cp next.config.js deployment/
+          [ -f next.config.js ] && cp next.config.js deployment/ || true
           cd deployment && zip -r ../release.zip ./*
 
       - name: Upload artifact for deployment job
