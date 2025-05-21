@@ -14,7 +14,7 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
-    environment: pilot  # <-- This line is key
+    environment: pilot
     steps:
       - uses: actions/checkout@v3
         with:
@@ -37,7 +37,10 @@ jobs:
           action: "upload"
           app_location: "/"
           api_location: ""
-          output_location: ""
+          output_location: ".next"
+          app_build_command: "npm run build"
+          api_build_command: ""
+          skip_app_build: false
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
