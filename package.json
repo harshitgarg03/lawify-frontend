@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "next",
     "build": "next build",
+    "build:prod": "npm install && npm run build && npm run install:clean",
     "start": "next start",
     "lint": "eslint ./ --ext ts,js,tsx,jsx",
     "lint:fix": "eslint ./ --ext ts,js,tsx,jsx --fix",

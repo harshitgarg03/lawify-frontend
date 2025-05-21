@@ -38,7 +38,7 @@ jobs:
           app_location: "/"
           api_location: ""
           output_location: ".next"
-          app_build_command: "npm run build"
+          app_build_command: "npm run build:prod"
           api_build_command: ""
           skip_app_build: false
 
