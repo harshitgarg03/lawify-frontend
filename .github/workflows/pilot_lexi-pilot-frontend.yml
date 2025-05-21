@@ -47,6 +47,7 @@ jobs:
           cp -r node_modules deployment/
           cp package.json deployment/
           cp yarn.lock deployment/
+          cp server.js deployment/
           [ -f next.config.js ] && cp next.config.js deployment/ || true
           cd deployment && zip -r ../release.zip ./*
 
