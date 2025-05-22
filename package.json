@@ -6,7 +6,7 @@
     "build": "next build",
     "build:prod": "yarn install && yarn build && yarn install:clean",
     "install:clean": "rm -rf node_modules/.cache && rm -rf .next/cache",
-    "start": "node server.js",
+    "start": "next start",
     "lint": "eslint ./ --ext ts,js,tsx,jsx",
     "lint:fix": "eslint ./ --ext ts,js,tsx,jsx --fix",
     "lint:cache": "eslint ./ --ext ts,js,tsx,jsx --cache --fix",
