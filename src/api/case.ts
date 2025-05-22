@@ -7,11 +7,23 @@ const API_BASE_URL = getAPIBaseURL()
 
 export const getCaseTemplates = async (): Promise<CaseTemplate[]> => {
   try {
-    const response = await axios.get<CaseTemplate[]>(`${API_BASE_URL}/case-templates`)
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      accept: 'application/json'
+    }
+
+    const response = await axios.get<CaseTemplate[]>(`${API_BASE_URL}/case-templates/`, { headers })
     const templates = response.data
     return templates
   } catch (error) {
     console.error('Error fetching case templates:', error)
+    if (axios.isAxiosError(error)) {
+      console.error('Case templates error details:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      })
+    }
     return []
   }
 }
