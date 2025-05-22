@@ -48,7 +48,7 @@ jobs:
           cp package.json deployment/
           cp yarn.lock deployment/
           [ -f next.config.js ] && cp next.config.js deployment/ || true
-          cd deployment && zip -r ../release.zip ./*
+          cd deployment && zip -r ../release.zip . && cd ..
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -73,7 +73,10 @@ jobs:
           name: node-app
 
       - name: Unzip artifact for deployment
-        run: unzip release.zip
+        run: |
+          mkdir -p extracted
+          unzip release.zip -d extracted
+          ls -la extracted/  # Debug: see what files are there
       
       - name: Login to Azure using service principal
         uses: azure/login@v2
@@ -86,5 +89,5 @@ jobs:
         with:
           app-name: 'lexi-pilot-frontend'
           slot-name: 'pilot'
-          package: .
+          package: extracted
           
