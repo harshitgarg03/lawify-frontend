@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { FaTimes, FaRegFileAlt } from 'react-icons/fa'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
-import { MessageFeedback } from './MessageFeedback'
+import { MessageActions } from './MessageActions'
 
 interface RenderMessageProps {
   message: SimpleMessage
@@ -169,9 +169,8 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
               <div className={`${messageBoxStyling}`}>
                 <MarkdownRenderer markdownContent={message?.content || ''} />
               </div>
-
               <div className="mt-[-5px]">
-                <MessageFeedback
+                <MessageActions
                   messageId={message.id || 0}
                   onFeedbackSubmit={handleFeedbackSubmit}
                 />
