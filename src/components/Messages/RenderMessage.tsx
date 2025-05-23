@@ -1,10 +1,10 @@
-import ChatGPTPng from '@img/logos/lexi.png'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { SimpleMessage } from '@models/messages'
 import { useState } from 'react'
 import { FaTimes, FaRegFileAlt } from 'react-icons/fa'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
+import { MessageFeedback } from './MessageFeedback'
 
 interface RenderMessageProps {
   message: SimpleMessage
@@ -136,18 +136,19 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
   const justify = isUser ? 'justify-end' : 'justify-start'
   const messageBoxStyling = isUser
     ? 'bg-bg_color-messagebox mr-2 ml-auto px-6 py-4 rounded-3xl'
-    : 'ml-2'
+    : ''
+
+  const handleFeedbackSubmit = async (feedback: {
+    rating: 'positive' | 'negative'
+    tags?: string[]
+    comment?: string
+  }) => {
+    // TODO: Implement feedback submission to backend
+    console.log('Feedback submitted:', feedback)
+  }
 
   return (
     <div className={`fade-up mb-12 flex ${justify}`}>
-      {!isUser && (
-        <img
-          src={ChatGPTPng.src}
-          className="h-8 w-8 p-1 rounded-full border border-border_color-primary"
-          alt="avatar"
-        />
-      )}
-
       <div className={`flex flex-col ${isUser ? 'max-w-[70%]' : ''}`}>
         {(() => {
           // User message
@@ -164,8 +165,17 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
 
           // Regular AI message
           return (
-            <div className={`${messageBoxStyling}`}>
-              <MarkdownRenderer markdownContent={message?.content || ''} />
+            <div className="flex flex-col">
+              <div className={`${messageBoxStyling}`}>
+                <MarkdownRenderer markdownContent={message?.content || ''} />
+              </div>
+
+              <div className="mt-[-5px]">
+                <MessageFeedback
+                  messageId={message.id || 0}
+                  onFeedbackSubmit={handleFeedbackSubmit}
+                />
+              </div>
             </div>
           )
         })()}

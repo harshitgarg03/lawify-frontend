@@ -14,6 +14,7 @@ export interface SimpleMessage {
   role: 'system' | 'assistant' | 'user'
   content: string
   doc_content?: string
+  id?: number
 }
 
 export interface BackendMessage {
