@@ -1,21 +1,18 @@
 import { useState, useEffect } from 'react'
 import { Check } from 'lucide-react'
-
-interface FeedbackFormProps {
-  isOpen: boolean
-  onClose: () => void
-  onSubmit: (feedback: {
-    overall_score: number
-    accuracy_score?: number
-    completeness_score?: number
-    clarity_score?: number
-    feedback_text?: string
-  }) => Promise<void>
-}
+import { useSelector } from 'react-redux'
+import { RootState } from '@store/store'
+import { FeedbackFormProps } from '@models/feedback'
 
 const SCORE_OPTIONS = [1, 2, 3, 4, 5]
 
-export const FeedbackForm = ({ isOpen, onClose, onSubmit }: FeedbackFormProps) => {
+export const FeedbackForm = ({
+  isOpen,
+  onClose,
+  onSubmit,
+  messageId
+}: Omit<FeedbackFormProps, 'userId'>) => {
+  const { id: userId } = useSelector((state: RootState) => state.user)
   const [overallScore, setOverallScore] = useState<number | null>(null)
   const [showDetailedFeedback, setShowDetailedFeedback] = useState(false)
   const [feedbackText, setFeedbackText] = useState('')
@@ -56,7 +53,9 @@ export const FeedbackForm = ({ isOpen, onClose, onSubmit }: FeedbackFormProps) =
     setIsSubmitting(true)
     try {
       await onSubmit({
-        overall_score: overallScore,
+        message_id: messageId,
+        user_id: userId,
+        overall_rating: overallScore,
         ...(showDetailedFeedback
           ? {
               ...(detailedScores.accuracy_score !== null && {

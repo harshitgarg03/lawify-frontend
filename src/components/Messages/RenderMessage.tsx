@@ -139,7 +139,9 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
     : ''
 
   const handleFeedbackSubmit = async (feedback: {
-    overall_score: number
+    message_id: number
+    user_id: number
+    overall_rating: number
     accuracy_score?: number
     completeness_score?: number
     clarity_score?: number
@@ -174,6 +176,7 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
               <div className="mt-[-5px]">
                 <MessageActions
                   messageId={message.id || 0}
+                  userId={1} // TODO: Get actual user ID from auth context
                   onFeedbackSubmit={handleFeedbackSubmit}
                 />
               </div>
