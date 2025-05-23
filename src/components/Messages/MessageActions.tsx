@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Star, Copy, RefreshCw } from 'lucide-react'
+import { ThumbsUp, ThumbsDown, Copy, RefreshCw } from 'lucide-react'
 import { FeedbackForm } from './FeedbackForm'
 import { MessageFeedback } from '@models/feedback'
 
 interface MessageActionsProps {
   messageId: number
-  userId: number
   onFeedbackSubmit: (feedback: MessageFeedback) => Promise<void>
 }
 
@@ -30,9 +29,16 @@ export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsPr
         <button
           onClick={handleFeedbackClick}
           className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
-          aria-label="Rate response"
+          aria-label="Rate response positively"
         >
-          <Star size={16} />
+          <ThumbsUp size={16} />
+        </button>
+        <button
+          onClick={handleFeedbackClick}
+          className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
+          aria-label="Rate response negatively"
+        >
+          <ThumbsDown size={16} />
         </button>
         <button
           onClick={handleCopyClick}
