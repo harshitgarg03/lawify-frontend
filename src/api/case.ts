@@ -18,7 +18,6 @@ export const getCaseTemplates = async (): Promise<CaseTemplate[]> => {
     )
 
     const templates = response?.data?.templates || []
-    console.log('templates are ', templates)
     return templates
   } catch (error) {
     console.error('Error fetching case templates:', error)
