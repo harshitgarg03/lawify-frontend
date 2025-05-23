@@ -20,7 +20,7 @@ const FileUploadButton = ({ handleUpload }: { handleUpload: (e: React.FormEvent)
   return (
     <>
       <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
-      <IconButton icon={<FaPaperclip />} onClick={handleClick} size={16} />
+      <IconButton icon={<FaPaperclip />} onClick={handleClick} size={4} />
     </>
   )
 }

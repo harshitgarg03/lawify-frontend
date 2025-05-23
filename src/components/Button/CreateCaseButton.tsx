@@ -62,7 +62,7 @@ const CreateCaseButton = () => {
       )}
 
       {/* Show the Create Case Button */}
-      {!selectedCase && <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={16} />}
+      {!selectedCase && <IconButton icon={<FaPlus />} onClick={handleButtonClick} size={4} />}
     </>
   )
 }
