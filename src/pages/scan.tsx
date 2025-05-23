@@ -9,6 +9,7 @@ import { useVaultFiles } from '@api/vault'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 import { useRouter } from 'next/router'
 import { setSelectedDocuments } from '@redux/slices/scanSlice'
+import { DataTable, Column } from '@components/Table'
 
 const ScanPage = () => {
   const router = useRouter()
@@ -47,6 +48,64 @@ const ScanPage = () => {
     router.push('/scansheet/0')
   }
 
+  // Define table columns
+  const columns: Column[] = [
+    {
+      key: 'selection',
+      header: () => (
+        <input
+          type="checkbox"
+          checked={isAllSelected}
+          onChange={(e) => handleSelectAll(e.target.checked)}
+          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        />
+      ),
+      maxWidth: '80px',
+      render: (item) => (
+        <input
+          type="checkbox"
+          checked={selectedDocuments.has(item.id.toString())}
+          onChange={() => handleCheckboxChange(item.id)}
+          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        />
+      )
+    },
+    {
+      key: 'file_name',
+      header: 'Name',
+      maxWidth: '300px',
+      render: (item) => <span className="text-text_color-primary">{item.file_name}</span>
+    },
+    {
+      key: 'tags',
+      header: 'Tags',
+      maxWidth: '300px',
+      render: (item) => (
+        <div className="flex flex-wrap gap-2">
+          {item.tags.map((tagGroup: string) =>
+            tagGroup.split(',').map((tag: string) => (
+              <span key={tag} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+                {tag.trim()}
+              </span>
+            ))
+          )}
+        </div>
+      )
+    },
+    {
+      key: 'view_action',
+      header: 'View',
+      maxWidth: '80px',
+      render: (item) => (
+        <IconButton
+          icon={<FaArrowUpRightFromSquare />}
+          onClick={() => handleViewFile(item.file_url)}
+          size={5}
+        />
+      )
+    }
+  ]
+
   return (
     <Layout>
       <div className="p-8 h-full relative">
@@ -61,69 +120,15 @@ const ScanPage = () => {
                 <EmptyLoader size={50} text="No documents yet" />
               </div>
             ) : (
-              <table className="min-w-full">
-                <thead>
-                  <tr className="border-b border-border_color-primary">
-                    <th className="text-left py-4 px-6 font-semibold text-text_color-primary w-16">
-                      <input
-                        type="checkbox"
-                        checked={isAllSelected}
-                        onChange={(e) => handleSelectAll(e.target.checked)}
-                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                    </th>
-                    <th className="text-left py-4 px-6 font-semibold text-text_color-primary">
-                      Name
-                    </th>
-                    <th className="text-right py-4 px-6 font-semibold text-text_color-primary">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {vaultFiles.map((file) => (
-                    <tr
-                      key={file.id}
-                      className="border-b border-border_color-primary transition-colors"
-                    >
-                      <td className="py-4 px-6">
-                        <input
-                          type="checkbox"
-                          checked={selectedDocuments.has(file.id.toString())}
-                          onChange={() => handleCheckboxChange(file.id)}
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                        />
-                      </td>
-                      <td className="py-4 px-6">
-                        <div className="flex flex-col">
-                          <span className="text-text_color-primary">{file.file_name}</span>
-                          <div className="flex gap-2 mt-1">
-                            {file.tags.map((tagGroup) =>
-                              tagGroup.split(',').map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs"
-                                >
-                                  {tag.trim()}
-                                </span>
-                              ))
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-4 px-6">
-                        <div className="flex justify-end gap-2">
-                          <IconButton
-                            icon={<FaArrowUpRightFromSquare />}
-                            onClick={() => handleViewFile(file.file_url)}
-                            size={5}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                columns={columns}
+                data={vaultFiles}
+                keyExtractor={(item) => item.id.toString()}
+                noDataMessage="No documents found."
+                paginated={true}
+                defaultItemsPerPage={10}
+                paginationClassName="mt-4"
+              />
             )}
           </div>
         </div>
