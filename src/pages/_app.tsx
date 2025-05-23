@@ -18,13 +18,13 @@ type AppContentProps = {
   pageProps: AppProps['pageProps']
 }
 
-function AppContent({ Component, pageProps }: AppContentProps): JSX.Element {
+function AppContent({ Component, pageProps }: AppContentProps): React.ReactElement {
   useKeyboardShortcuts()
 
   return <Component {...pageProps} />
 }
 
-export default function App({ Component, pageProps }: AppProps): JSX.Element {
+export default function App({ Component, pageProps }: AppProps): React.ReactElement {
   return (
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>

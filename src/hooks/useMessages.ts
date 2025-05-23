@@ -17,7 +17,7 @@ interface MessagesProviderProps {
   children: ReactNode
 }
 
-export function MessagesProvider({ children }: MessagesProviderProps): JSX.Element {
+export function MessagesProvider({ children }: MessagesProviderProps): React.ReactElement {
   const [messages, setMessages] = useState<SimpleMessage[]>([])
   const [conversationId, setConversationId] = useState<NumericConversationId>(0)
   const [isLoadingAnswer, setIsLoadingAnswer] = useState(false)

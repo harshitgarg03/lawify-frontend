@@ -14,7 +14,7 @@ interface ChatToolsProviderProps {
   children: ReactNode
 }
 
-export function ChatToolsProvider({ children }: ChatToolsProviderProps): JSX.Element {
+export function ChatToolsProvider({ children }: ChatToolsProviderProps): React.ReactElement {
   const [tool, setTool] = useState<string | null>(null)
   const [selectedCase, setSelectedCase] = useState<CaseTemplate | null>(null)
 
