@@ -139,11 +139,11 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
     : ''
 
   const handleFeedbackSubmit = async (feedback: {
-    feedback_type: 'positive' | 'negative'
+    overall_score: number
+    accuracy_score?: number
+    completeness_score?: number
+    clarity_score?: number
     feedback_text?: string
-    accuracy_score: number
-    completeness_score: number
-    clarity_score: number
   }) => {
     // TODO: Implement feedback submission to backend
     console.log('Feedback submitted:', feedback)
