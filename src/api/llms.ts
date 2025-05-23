@@ -71,7 +71,13 @@ export const addCaseMessage = async (
   accessToken?: string
 ) => {
   try {
-    if (!caseId) return { llm_response: '', conversation_id: conversationId, conversation_name: '' }
+    if (!caseId)
+      return {
+        llm_response: '',
+        conversation_id: conversationId,
+        conversation_name: '',
+        message_id: 0
+      }
 
     const request: AddCaseMessageRequest = {
       sender_id: userId,
