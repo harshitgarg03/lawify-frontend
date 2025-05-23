@@ -65,6 +65,10 @@ export function MessagesProvider({ children }: MessagesProviderProps): React.Rea
       accessToken
     })
 
+    // For a new conversation, the id is 0
+    // and the id of the chat is returned during the response
+    // Hence, if there is a new conversation, the id will be different
+    // and we need to refetch the conversations
     if (response.conversation_id && response.conversation_id !== conversationId) {
       setConversationId(response.conversation_id)
       refetchConversations()
@@ -73,7 +77,8 @@ export function MessagesProvider({ children }: MessagesProviderProps): React.Rea
     const llmResponse: SimpleMessage = {
       role: 'assistant',
       content: response.llm_response,
-      doc_content: 'case_content' in response ? response.case_content : ''
+      doc_content: 'case_content' in response ? response.case_content : '',
+      id: response.message_id
     }
 
     setMessages([...messages, llmResponse])
