@@ -4,9 +4,10 @@ import { FeedbackForm } from './FeedbackForm'
 
 interface MessageActionsProps {
   messageId: number
+  feedback_given: boolean
 }
 
-export const MessageActions = ({ messageId }: MessageActionsProps) => {
+export const MessageActions = ({ messageId, feedback_given }: MessageActionsProps) => {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
   const [showCopied, setShowCopied] = useState(false)
 
@@ -24,20 +25,26 @@ export const MessageActions = ({ messageId }: MessageActionsProps) => {
     <div className="flex flex-col gap-2">
       {/* Action Buttons */}
       <div className="flex items-center gap-1">
-        <button
-          onClick={handleFeedbackClick}
-          className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
-          aria-label="Rate response positively"
-        >
-          <ThumbsUp size={16} />
-        </button>
-        <button
-          onClick={handleFeedbackClick}
-          className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
-          aria-label="Rate response negatively"
-        >
-          <ThumbsDown size={16} />
-        </button>
+        {!feedback_given && (
+          <>
+            <button
+              onClick={handleFeedbackClick}
+              className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
+              aria-label="Rate response positively"
+            >
+              <ThumbsUp size={16} />
+            </button>
+            <button
+              onClick={handleFeedbackClick}
+              className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
+              aria-label="Rate response negatively"
+            >
+              <ThumbsDown size={16} />
+            </button>
+          </>
+        )}
+
+        {/* Copy */}
         <button
           onClick={handleCopyClick}
           className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
@@ -45,6 +52,8 @@ export const MessageActions = ({ messageId }: MessageActionsProps) => {
         >
           <Copy size={16} />
         </button>
+
+        {/* Regenerate */}
         <button
           className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:scale-110 hover:bg-gray-100 transition-all"
           aria-label="Regenerate response"

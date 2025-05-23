@@ -160,7 +160,10 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
                 <MarkdownRenderer markdownContent={message?.content || ''} />
               </div>
               <div className="mt-[-5px]">
-                <MessageActions messageId={message.id || 0} />
+                <MessageActions
+                  messageId={message.id || 0}
+                  feedback_given={message.feedback_given || false}
+                />
               </div>
             </div>
           )
