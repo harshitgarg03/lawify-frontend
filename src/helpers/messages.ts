@@ -24,12 +24,15 @@ export const convertBackendMessageToSimpleMessage = (
     role: backendMessage.is_user_message ? 'user' : 'assistant',
     content: backendMessage.content,
     doc_content: backendMessage.case_content ?? '',
-    id: backendMessage.id
+    id: backendMessage.id,
+    feedback_given: backendMessage.feedback_given || false
   }
 }
 
 export const convertBackendMessageToSimpleMessageArray = (
   backendMessages: BackendMessage[]
 ): SimpleMessage[] => {
-  return backendMessages.map(convertBackendMessageToSimpleMessage)
+  const output = backendMessages.map(convertBackendMessageToSimpleMessage)
+  console.log(output)
+  return output
 }

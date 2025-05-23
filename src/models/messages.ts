@@ -15,6 +15,7 @@ export interface SimpleMessage {
   content: string
   doc_content?: string
   id?: number
+  feedback_given?: boolean
 }
 
 export interface BackendMessage {
@@ -26,4 +27,5 @@ export interface BackendMessage {
   updated_at: string
   is_user_message: boolean
   sender_id: number
+  feedback_given: boolean
 }
