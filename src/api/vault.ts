@@ -33,7 +33,9 @@ export const listVaultFiles = async (
       },
       headers
     })
-    return response.data
+
+    const data = response?.data
+    return data
   } catch (error) {
     console.error('Error fetching vault files:', error)
     return []
@@ -43,8 +45,7 @@ export const listVaultFiles = async (
 export const useVaultFiles = (userId: number, accessToken?: string) => {
   const query = useQuery({
     queryKey: ['vault-files', userId, accessToken],
-    queryFn: () => listVaultFiles(userId, accessToken),
-    enabled: userId > 0 && !!accessToken // Only fetch if we have a valid user ID and access token
+    queryFn: () => listVaultFiles(userId, accessToken)
   })
 
   return query
