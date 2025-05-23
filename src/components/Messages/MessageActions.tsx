@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { ThumbsUp, ThumbsDown, Copy, RefreshCw } from 'lucide-react'
 import { FeedbackForm } from './FeedbackForm'
-import { MessageFeedback } from '@models/feedback'
 
 interface MessageActionsProps {
   messageId: number
-  onFeedbackSubmit: (feedback: MessageFeedback) => Promise<void>
 }
 
-export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsProps) => {
+export const MessageActions = ({ messageId }: MessageActionsProps) => {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
   const [showCopied, setShowCopied] = useState(false)
 
@@ -66,7 +64,6 @@ export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsPr
       <FeedbackForm
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
-        onSubmit={onFeedbackSubmit}
         messageId={messageId}
       />
     </div>

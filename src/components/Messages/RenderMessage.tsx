@@ -5,7 +5,6 @@ import { FaTimes, FaRegFileAlt } from 'react-icons/fa'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
 import { MessageActions } from './MessageActions'
-
 interface RenderMessageProps {
   message: SimpleMessage
   isUser: boolean
@@ -138,19 +137,6 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
     ? 'bg-bg_color-messagebox mr-2 ml-auto px-6 py-4 rounded-3xl'
     : ''
 
-  const handleFeedbackSubmit = async (feedback: {
-    message_id: number
-    user_id: number
-    overall_rating: number
-    accuracy_score?: number
-    completeness_score?: number
-    clarity_score?: number
-    feedback_text?: string
-  }) => {
-    // TODO: Implement feedback submission to backend
-    console.log('Feedback submitted:', feedback)
-  }
-
   return (
     <div className={`fade-up mb-12 flex ${justify}`}>
       <div className={`flex flex-col ${isUser ? 'max-w-[70%]' : ''}`}>
@@ -174,11 +160,7 @@ const RenderMessage = ({ message, isUser }: RenderMessageProps) => {
                 <MarkdownRenderer markdownContent={message?.content || ''} />
               </div>
               <div className="mt-[-5px]">
-                <MessageActions
-                  messageId={message.id || 0}
-                  userId={1} // TODO: Get actual user ID from auth context
-                  onFeedbackSubmit={handleFeedbackSubmit}
-                />
+                <MessageActions messageId={message.id || 0} />
               </div>
             </div>
           )

@@ -3,16 +3,16 @@ import { Check } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { FeedbackFormProps } from '@models/feedback'
+import { createFeedback } from '@api/feedback'
 
 const SCORE_OPTIONS = [1, 2, 3, 4, 5]
 
 export const FeedbackForm = ({
   isOpen,
   onClose,
-  onSubmit,
   messageId
-}: Omit<FeedbackFormProps, 'userId'>) => {
-  const { id: userId } = useSelector((state: RootState) => state.user)
+}: Omit<FeedbackFormProps, 'userId' | 'onSubmit'>) => {
+  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
   const [overallScore, setOverallScore] = useState<number | null>(null)
   const [showDetailedFeedback, setShowDetailedFeedback] = useState(false)
   const [feedbackText, setFeedbackText] = useState('')
@@ -52,30 +52,32 @@ export const FeedbackForm = ({
 
     setIsSubmitting(true)
     try {
-      await onSubmit({
+      const feedbackData = {
+        // Core feedback data
         message_id: messageId,
         user_id: userId,
         overall_rating: overallScore,
-        ...(showDetailedFeedback
-          ? {
-              ...(detailedScores.accuracy_score !== null && {
-                accuracy_score: detailedScores.accuracy_score
-              }),
-              ...(detailedScores.completeness_score !== null && {
-                completeness_score: detailedScores.completeness_score
-              }),
-              ...(detailedScores.clarity_score !== null && {
-                clarity_score: detailedScores.clarity_score
-              })
-            }
-          : {}),
-        ...(feedbackText ? { feedback_text: feedbackText } : {})
-      })
-      setShowSuccess(true)
-      setTimeout(() => {
-        setShowSuccess(false)
-        onClose()
-      }, 2000)
+
+        // Detailed feedback scores (only included if detailed feedback is enabled)
+        ...(showDetailedFeedback && {
+          accuracy_score: detailedScores.accuracy_score ?? undefined,
+          completeness_score: detailedScores.completeness_score ?? undefined,
+          clarity_score: detailedScores.clarity_score ?? undefined
+        }),
+
+        // Optional text feedback (only included if provided)
+        ...(feedbackText && { feedback_text: feedbackText })
+      }
+
+      const success = await createFeedback(feedbackData, accessToken)
+
+      if (success) {
+        setShowSuccess(true)
+        setTimeout(() => {
+          setShowSuccess(false)
+          onClose()
+        }, 2000)
+      }
     } catch (error) {
       console.error('Error submitting feedback:', error)
     } finally {
