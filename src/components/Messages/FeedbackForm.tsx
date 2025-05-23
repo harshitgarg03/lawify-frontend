@@ -5,32 +5,38 @@ interface FeedbackFormProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (feedback: {
-    rating: 'positive' | 'negative'
-    tags?: string[]
-    comment?: string
+    feedback_type: 'positive' | 'negative'
+    feedback_text?: string
+    accuracy_score: number
+    completeness_score: number
+    clarity_score: number
   }) => Promise<void>
   initialRating: 'positive' | 'negative'
 }
 
-const FEEDBACK_TAGS = ['Helpful', 'Accurate', 'Clear', 'Not relevant']
+const SCORE_OPTIONS = [1, 2, 3, 4, 5]
 
 export const FeedbackForm = ({ isOpen, onClose, onSubmit, initialRating }: FeedbackFormProps) => {
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [comment, setComment] = useState('')
+  const [feedbackText, setFeedbackText] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
+  const [scores, setScores] = useState({
+    accuracy_score: 5,
+    completeness_score: 5,
+    clarity_score: 5
+  })
 
-  const handleTagClick = (tag: string) => {
-    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
+  const handleScoreChange = (metric: keyof typeof scores, value: number) => {
+    setScores((prev) => ({ ...prev, [metric]: value }))
   }
 
   const handleSubmit = async () => {
     setIsSubmitting(true)
     try {
       await onSubmit({
-        rating: initialRating,
-        tags: selectedTags,
-        comment
+        feedback_type: initialRating,
+        feedback_text: feedbackText,
+        ...scores
       })
       setShowSuccess(true)
       setTimeout(() => {
@@ -57,31 +63,72 @@ export const FeedbackForm = ({ isOpen, onClose, onSubmit, initialRating }: Feedb
       className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
       onClick={handleOverlayClick}
     >
-      <div className="bg-white rounded-lg shadow-xl w-[400px] max-w-[90vw]">
+      <div className="bg-white rounded-lg shadow-xl w-[500px] max-w-[90vw]">
         <div className="p-6 space-y-4">
           <h3 className="text-lg font-semibold text-gray-900">Provide Feedback</h3>
 
-          {/* Feedback Tags */}
-          <div className="flex flex-wrap gap-2">
-            {FEEDBACK_TAGS.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => handleTagClick(tag)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-                  selectedTags.includes(tag)
-                    ? 'bg-blue-500 text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {tag}
-              </button>
-            ))}
+          {/* Scores */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-gray-700">Accuracy</span>
+              <div className="flex gap-1">
+                {SCORE_OPTIONS.map((score) => (
+                  <button
+                    key={score}
+                    onClick={() => handleScoreChange('accuracy_score', score)}
+                    className={`w-8 h-8 rounded-full text-sm font-medium transition-all ${
+                      scores.accuracy_score === score
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-gray-700">Completeness</span>
+              <div className="flex gap-1">
+                {SCORE_OPTIONS.map((score) => (
+                  <button
+                    key={score}
+                    onClick={() => handleScoreChange('completeness_score', score)}
+                    className={`w-8 h-8 rounded-full text-sm font-medium transition-all ${
+                      scores.completeness_score === score
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-gray-700">Clarity</span>
+              <div className="flex gap-1">
+                {SCORE_OPTIONS.map((score) => (
+                  <button
+                    key={score}
+                    onClick={() => handleScoreChange('clarity_score', score)}
+                    className={`w-8 h-8 rounded-full text-sm font-medium transition-all ${
+                      scores.clarity_score === score
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Comment Input */}
           <textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
+            value={feedbackText}
+            onChange={(e) => setFeedbackText(e.target.value)}
             placeholder="Tell us more about your feedback..."
             className="w-full px-4 py-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             rows={4}

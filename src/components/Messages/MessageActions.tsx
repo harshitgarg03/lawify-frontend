@@ -5,19 +5,21 @@ import { FeedbackForm } from './FeedbackForm'
 interface MessageActionsProps {
   messageId: number
   onFeedbackSubmit: (feedback: {
-    rating: 'positive' | 'negative'
-    tags?: string[]
-    comment?: string
+    feedback_type: 'positive' | 'negative'
+    feedback_text?: string
+    accuracy_score: number
+    completeness_score: number
+    clarity_score: number
   }) => Promise<void>
 }
 
 export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsProps) => {
-  const [rating, setRating] = useState<'positive' | 'negative' | null>(null)
+  const [feedbackType, setFeedbackType] = useState<'positive' | 'negative' | null>(null)
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
   const [showCopied, setShowCopied] = useState(false)
 
-  const handleRatingClick = (newRating: 'positive' | 'negative') => {
-    setRating(newRating)
+  const handleFeedbackClick = (type: 'positive' | 'negative') => {
+    setFeedbackType(type)
     setIsFeedbackOpen(true)
   }
 
@@ -32,9 +34,9 @@ export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsPr
       {/* Action Buttons */}
       <div className="flex items-center gap-1">
         <button
-          onClick={() => handleRatingClick('positive')}
+          onClick={() => handleFeedbackClick('positive')}
           className={`p-1.5 rounded-full transition-all hover:scale-110 hover:bg-gray-100 ${
-            rating === 'positive'
+            feedbackType === 'positive'
               ? 'text-green-500 bg-green-50'
               : 'text-gray-400 hover:text-gray-600'
           }`}
@@ -43,9 +45,11 @@ export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsPr
           <ThumbsUp size={16} />
         </button>
         <button
-          onClick={() => handleRatingClick('negative')}
+          onClick={() => handleFeedbackClick('negative')}
           className={`p-1.5 rounded-full transition-all hover:scale-110 hover:bg-gray-100 ${
-            rating === 'negative' ? 'text-red-500 bg-red-50' : 'text-gray-400 hover:text-gray-600'
+            feedbackType === 'negative'
+              ? 'text-red-500 bg-red-50'
+              : 'text-gray-400 hover:text-gray-600'
           }`}
           aria-label="Thumbs down"
         >
@@ -78,7 +82,7 @@ export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsPr
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
         onSubmit={onFeedbackSubmit}
-        initialRating={rating || 'positive'}
+        initialRating={feedbackType || 'positive'}
       />
     </div>
   )
