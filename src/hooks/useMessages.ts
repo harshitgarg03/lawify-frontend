@@ -108,6 +108,14 @@ export function MessagesProvider({ children }: MessagesProviderProps): React.Rea
     else getConversationHistory()
   }, [conversationId, getConversationHistory])
 
+  const markFeedbackReceived = useCallback((messageId: number) => {
+    setMessages((prevMessages) =>
+      prevMessages.map((message) =>
+        message.id === messageId ? { ...message, feedback_given: true } : message
+      )
+    )
+  }, [])
+
   const contextValue: MessageContextState = {
     messages,
     setMessages,
@@ -115,7 +123,8 @@ export function MessagesProvider({ children }: MessagesProviderProps): React.Rea
     addMessage,
     isLoadingAnswer,
     conversationId,
-    setConversationId
+    setConversationId,
+    markFeedbackReceived
   }
 
   return React.createElement(MessagesContext.Provider, { value: contextValue }, children)

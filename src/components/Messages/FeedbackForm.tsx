@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { FeedbackFormProps } from '@models/feedback'
 import { createFeedback } from '@api/feedback'
+import { useMessages } from '@hooks/useMessages'
 
 const SCORE_OPTIONS = [1, 2, 3, 4, 5]
 
@@ -25,6 +26,7 @@ export const FeedbackForm = ({
   })
 
   const { addToast } = useToast()
+  const { markFeedbackReceived } = useMessages()
 
   // Reset form when closed
   useEffect(() => {
@@ -74,6 +76,7 @@ export const FeedbackForm = ({
       const success = await createFeedback(feedbackData, accessToken)
 
       if (success) {
+        markFeedbackReceived(messageId)
         createSuccessToast(addToast, 'Feedback submitted successfully')
         onClose()
       } else {

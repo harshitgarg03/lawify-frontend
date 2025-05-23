@@ -8,6 +8,7 @@ export interface MessageContextState {
   isLoadingAnswer: boolean
   conversationId: NumericConversationId
   setConversationId: (id: NumericConversationId) => void
+  markFeedbackReceived: (messageId: number) => void
 }
 
 export interface SimpleMessage {
