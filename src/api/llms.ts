@@ -98,7 +98,8 @@ export const addCaseMessage = async (
     return {
       llm_response: '',
       conversation_id: conversationId,
-      conversation_name: ''
+      conversation_name: '',
+      message_id: 0
     }
   }
 }

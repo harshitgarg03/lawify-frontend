@@ -5,8 +5,7 @@ import { MessageFeedback } from '@models/feedback'
 const API_BASE_URL = getAPIBaseURL()
 
 interface FeedbackResponse {
-  success: boolean
-  message: string
+  id: number
 }
 
 export const createFeedback = async (
@@ -30,7 +29,8 @@ export const createFeedback = async (
       { headers }
     )
 
-    return response.data.success
+    const success = response?.data?.id != 0
+    return success
   } catch (error) {
     console.error('Error submitting feedback:', error)
     return false

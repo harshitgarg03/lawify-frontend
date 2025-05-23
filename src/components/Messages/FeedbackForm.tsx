@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Check } from 'lucide-react'
+import { createErrorToast, createSuccessToast } from '@helpers/toast'
+import { useToast } from '@apideck/components'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { FeedbackFormProps } from '@models/feedback'
@@ -17,12 +18,13 @@ export const FeedbackForm = ({
   const [showDetailedFeedback, setShowDetailedFeedback] = useState(false)
   const [feedbackText, setFeedbackText] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
   const [detailedScores, setDetailedScores] = useState({
     accuracy_score: null as number | null,
     completeness_score: null as number | null,
     clarity_score: null as number | null
   })
+
+  const { addToast } = useToast()
 
   // Reset form when closed
   useEffect(() => {
@@ -72,11 +74,10 @@ export const FeedbackForm = ({
       const success = await createFeedback(feedbackData, accessToken)
 
       if (success) {
-        setShowSuccess(true)
-        setTimeout(() => {
-          setShowSuccess(false)
-          onClose()
-        }, 2000)
+        createSuccessToast(addToast, 'Feedback submitted successfully')
+        onClose()
+      } else {
+        createErrorToast(addToast, 'Failed to submit feedback. Please try again.')
       }
     } catch (error) {
       console.error('Error submitting feedback:', error)
@@ -209,11 +210,6 @@ export const FeedbackForm = ({
             >
               {isSubmitting ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : showSuccess ? (
-                <>
-                  <Check size={16} />
-                  <span>Submitted</span>
-                </>
               ) : (
                 'Submit Feedback'
               )}
