@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Check } from 'lucide-react'
 import { useSelector } from 'react-redux'
-import { RootState } from '@store/store'
+import { RootState } from '@redux/store'
 import { FeedbackFormProps } from '@models/feedback'
 
 const SCORE_OPTIONS = [1, 2, 3, 4, 5]

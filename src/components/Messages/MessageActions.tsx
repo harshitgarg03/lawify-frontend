@@ -9,7 +9,7 @@ interface MessageActionsProps {
   onFeedbackSubmit: (feedback: MessageFeedback) => Promise<void>
 }
 
-export const MessageActions = ({ messageId, userId, onFeedbackSubmit }: MessageActionsProps) => {
+export const MessageActions = ({ messageId, onFeedbackSubmit }: MessageActionsProps) => {
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
   const [showCopied, setShowCopied] = useState(false)
 
@@ -62,7 +62,6 @@ export const MessageActions = ({ messageId, userId, onFeedbackSubmit }: MessageA
         onClose={() => setIsFeedbackOpen(false)}
         onSubmit={onFeedbackSubmit}
         messageId={messageId}
-        userId={userId}
       />
     </div>
   )
