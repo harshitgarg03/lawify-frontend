@@ -8,6 +8,7 @@ import { useVaultFiles } from '@api/vault'
 import { useScanSheets } from '@api/scan'
 import { useUserCalls } from '@api/scribe'
 import { useUserCnrQueueStatus } from '@api/caseSearch'
+import { useUserMobileNumbers } from '@api/mobileNumbers'
 
 interface ApplicationProviderProps {
   children: ReactNode
@@ -22,6 +23,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useVaultFiles(id, accessToken || undefined)
   useScanSheets(id, accessToken || undefined)
   useUserCalls(id, accessToken || undefined)
+  useUserMobileNumbers(id, accessToken || undefined)
   useUserCnrQueueStatus(id?.toString() || '')
   return <>{children}</>
 }
