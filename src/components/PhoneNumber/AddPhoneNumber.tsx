@@ -122,10 +122,12 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
     }
 
     if (!createMobile.isPending) {
+      const mobileNumber = cleanPhoneNumber(formattedMobileNumber)
+
       createMobile.mutate(
         {
           user_id: userId,
-          mobile_number: formattedMobileNumber
+          mobile_number: mobileNumber
         },
         {
           onSuccess: () => {
