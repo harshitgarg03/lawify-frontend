@@ -22,9 +22,19 @@ export interface DeleteMobileNumberRequest {
   mobile_id: number
 }
 
+export interface SetDefaultMobileNumberRequest {
+  user_id: number
+  mobile_id: number
+}
+
 export interface DeleteUserMobileNumberResponse {
   message: string
   deleted: boolean
+}
+
+export interface SetDefaultMobileNumberResponse {
+  message: string
+  updated: boolean
 }
 
 // API Functions
@@ -106,6 +116,32 @@ export const deleteMobileNumber = async (
   }
 }
 
+export const setDefaultMobileNumber = async (
+  data: SetDefaultMobileNumberRequest,
+  accessToken?: string
+): Promise<SetDefaultMobileNumberResponse> => {
+  try {
+    const headers: Record<string, string> = {
+      accept: 'application/json',
+      'Content-Type': 'application/json'
+    }
+
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
+    const response = await axios.post<SetDefaultMobileNumberResponse>(
+      `${API_BASE_URL}/user-mobile-numbers/set-default`,
+      data,
+      { headers }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error setting default mobile number:', error)
+    throw error
+  }
+}
+
 // React Query Hooks
 export const useUserMobileNumbers = (user_id: number, accessToken?: string) => {
   return useQuery({
@@ -134,6 +170,21 @@ export const useDeleteMobileNumber = (accessToken?: string) => {
     mutationFn: (data: DeleteMobileNumberRequest) => deleteMobileNumber(data, accessToken),
     onSuccess: (response) => {
       if (response.deleted) {
+        // Invalidate and refetch all mobile numbers queries
+        queryClient.invalidateQueries({ queryKey: ['mobileNumbers'] })
+      }
+      return response
+    }
+  })
+}
+
+export const useSetDefaultMobileNumber = (accessToken?: string) => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: SetDefaultMobileNumberRequest) => setDefaultMobileNumber(data, accessToken),
+    onSuccess: (response) => {
+      if (response.updated) {
         // Invalidate and refetch all mobile numbers queries
         queryClient.invalidateQueries({ queryKey: ['mobileNumbers'] })
       }

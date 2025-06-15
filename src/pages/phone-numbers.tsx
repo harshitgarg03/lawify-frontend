@@ -1,7 +1,7 @@
 import Layout from '@components/Layout/Layout'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
-import { useUserMobileNumbers, useCreateMobileNumber } from '@api/mobileNumbers'
+import { useUserMobileNumbers, useCreateMobileNumber, useSetDefaultMobileNumber } from '@api/mobileNumbers'
 import { DataTable, Column } from '@components/Table'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FaTrash } from 'react-icons/fa6'
@@ -10,7 +10,7 @@ import { useDeleteMobileNumber } from '@api/mobileNumbers'
 import Button from '@components/Button/Button'
 import { useState } from 'react'
 import { useToast } from '@apideck/components'
-import { createErrorToast } from '@helpers/toast'
+import { createErrorToast, createSuccessToast } from '@helpers/toast'
 import ConfirmationModal from '@components/Modal/ConfirmationModal'
 
 const PhoneNumbersPage = () => {
@@ -18,6 +18,7 @@ const PhoneNumbersPage = () => {
   const { data: mobileNumbers, isLoading } = useUserMobileNumbers(userId, accessToken || undefined)
   const deleteMobile = useDeleteMobileNumber(accessToken || undefined)
   const createMobile = useCreateMobileNumber(accessToken || undefined)
+  const setDefaultMobile = useSetDefaultMobileNumber(accessToken || undefined)
   const [newMobileNumber, setNewMobileNumber] = useState('')
   const { addToast } = useToast()
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -79,7 +80,13 @@ const PhoneNumbersPage = () => {
         },
         {
           onSuccess: (response) => {
-            if (!response.deleted) {
+            if (response.deleted) {
+              addToast({
+                title: 'Success',
+                description: 'Phone number deleted successfully',
+                type: 'success'
+              })
+            } else {
               createErrorToast(addToast, response.message)
             }
           },
@@ -89,8 +96,24 @@ const PhoneNumbersPage = () => {
         }
       )
     } else {
-      // TODO: Implement make default functionality
-      createErrorToast(addToast, 'Make default functionality not implemented yet')
+      setDefaultMobile.mutate(
+        {
+          user_id: userId,
+          mobile_id: selectedMobileId
+        },
+        {
+          onSuccess: (response) => {
+            if (response.updated) {
+              createSuccessToast(addToast, 'Default phone number updated successfully')
+            } else {
+              createErrorToast(addToast, response.message)
+            }
+          },
+          onError: () => {
+            createErrorToast(addToast, 'Failed to set default phone number. Please try again.')
+          }
+        }
+      )
     }
 
     setIsModalOpen(false)
@@ -111,6 +134,7 @@ const PhoneNumbersPage = () => {
         {
           onSuccess: () => {
             setNewMobileNumber('')
+            createSuccessToast(addToast, 'Phone number added successfully')
           },
           onError: () => {
             createErrorToast(addToast, 'Failed to add phone number. Please try again.')
