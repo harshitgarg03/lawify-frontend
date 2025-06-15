@@ -210,3 +210,7 @@ export const COUNTRIES_WITH_CODES = [
   { code: 'ZM', name: 'Zambia', dialCode: '+260', flag: '🇿🇲' },
   { code: 'ZW', name: 'Zimbabwe', dialCode: '+263', flag: '🇿🇼' }
 ]
+
+export const DEFAULT_COUNTRY_NAME = 'India'
+export const DEFAULT_COUNTRY =
+  COUNTRIES_WITH_CODES.find((c) => c.name === DEFAULT_COUNTRY_NAME) || COUNTRIES_WITH_CODES[0]

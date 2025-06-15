@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
-import { COUNTRIES_WITH_CODES, Country } from '@constants/phoneNumbers.constants'
+import { COUNTRIES_WITH_CODES, Country, DEFAULT_COUNTRY } from '@constants/phoneNumbers.constants'
 import Button from '@components/Button/Button'
 import { useToast } from '@apideck/components'
 import { createErrorToast, createSuccessToast } from '@helpers/toast'
@@ -17,19 +17,13 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
   const createMobile = useCreateMobileNumber(accessToken || undefined)
   const { addToast } = useToast()
   const [phoneNumber, setPhoneNumber] = useState('')
-  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null)
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(DEFAULT_COUNTRY)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const countries: Country[] = COUNTRIES_WITH_CODES
-
-  // Initialize with US as default
-  useEffect(() => {
-    const defaultCountry = countries.find((c) => c.code === 'US') || countries[0]
-    setSelectedCountry(defaultCountry)
-  }, [])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -112,6 +106,9 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
     setSelectedCountry(country)
     setIsDropdownOpen(false)
     setSearchTerm('')
+    const formatted = formatPhoneNumber(phoneNumber, country)
+    setPhoneNumber(formatted)
+
     // Focus on phone input after selecting country
     setTimeout(() => {
       inputRef.current?.focus()
@@ -119,7 +116,8 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
   }
 
   const handleAddPhoneNumber = () => {
-    if (!validatePhoneNumber(phoneNumber)) {
+    const formattedMobileNumber = generatePhoneNumber(phoneNumber)
+    if (!validatePhoneNumber(formattedMobileNumber)) {
       return
     }
 
@@ -127,7 +125,7 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
       createMobile.mutate(
         {
           user_id: userId,
-          mobile_number: cleanPhoneNumber(phoneNumber)
+          mobile_number: formattedMobileNumber
         },
         {
           onSuccess: () => {
@@ -141,6 +139,11 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
         }
       )
     }
+  }
+
+  const generatePhoneNumber = (mobileNumber: string) => {
+    const formattedMobileNumber = (selectedCountry?.dialCode ?? '') + mobileNumber
+    return formattedMobileNumber
   }
 
   return (
