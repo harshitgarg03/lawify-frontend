@@ -26,34 +26,55 @@ const ConfirmationModal = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black bg-opacity-50" onClick={onClose} />
+      <div
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        onClick={onClose}
+        aria-hidden="true"
+      />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+      <div
+        className="relative bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-all"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border_color-primary">
-          <h3 className="text-lg font-semibold text-text_color-primary">{title}</h3>
+        <div className="flex items-center justify-between px-5 py-3 border-b border-border_color-primary/50">
+          <h3 id="modal-title" className="text-base font-medium text-text_color-primary">
+            {title}
+          </h3>
           <IconButton
             icon={<FaXmark />}
             onClick={onClose}
-            size={5}
-            overrideStyle="hover:text-gray-600"
+            size={4}
+            overrideStyle="hover:text-gray-600 transition-colors"
           />
         </div>
 
         {/* Content */}
-        <div className="p-6">
-          <p className="text-text_color-secondary">{message}</p>
+        <div className="px-5 py-6">
+          <p className="text-text_color-secondary text-base leading-relaxed">{message}</p>
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t border-border_color-primary">
-          <Button text={cancelText} onClick={onClose} bg="white" />
-          <Button text={confirmText} onClick={onConfirm} bg="black" />
+        <div className="flex justify-end gap-3 px-5 py-3 border-t border-border_color-primary/50">
+          <Button
+            text={cancelText}
+            onClick={onClose}
+            bg="white"
+            overrideStyle="hover:bg-gray-50 transition-colors text-sm"
+          />
+          <Button
+            text={confirmText}
+            onClick={onConfirm}
+            bg="black"
+            overrideStyle="hover:bg-gray-800 transition-colors text-sm"
+          />
         </div>
       </div>
     </div>
   )
 }
 
-export default ConfirmationModal 
+export default ConfirmationModal
