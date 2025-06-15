@@ -1,66 +1,27 @@
 import Layout from '@components/Layout/Layout'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
-import {
-  useUserMobileNumbers,
-  useCreateMobileNumber,
-  useSetDefaultMobileNumber
-} from '@api/mobileNumbers'
+import { useUserMobileNumbers, useSetDefaultMobileNumber } from '@api/mobileNumbers'
 import { DataTable, Column } from '@components/Table'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FaTrash } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import { useDeleteMobileNumber } from '@api/mobileNumbers'
-import Button from '@components/Button/Button'
 import { useState } from 'react'
 import { useToast } from '@apideck/components'
 import { createErrorToast, createSuccessToast } from '@helpers/toast'
 import ConfirmationModal from '@components/Modal/ConfirmationModal'
-import PhoneInput from '@components/PhoneInput/PhoneInput'
+import AddPhoneNumber from '@components/PhoneNumber/AddPhoneNumber'
 
 const PhoneNumbersPage = () => {
   const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
   const { data: mobileNumbers, isLoading } = useUserMobileNumbers(userId, accessToken || undefined)
   const deleteMobile = useDeleteMobileNumber(accessToken || undefined)
-  const createMobile = useCreateMobileNumber(accessToken || undefined)
   const setDefaultMobile = useSetDefaultMobileNumber(accessToken || undefined)
-  const [newMobileNumber, setNewMobileNumber] = useState('')
   const { addToast } = useToast()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedMobileId, setSelectedMobileId] = useState<number | null>(null)
   const [modalType, setModalType] = useState<'delete' | 'default'>('delete')
-
-  const cleanPhoneNumber = (phone: string): string => {
-    // Remove all non-digit characters
-    return phone.replace(/\D/g, '')
-  }
-
-  const validatePhoneNumber = (phone: string): boolean => {
-    const cleaned = cleanPhoneNumber(phone)
-
-    // Check if the number is empty after cleaning
-    if (!cleaned) {
-      createErrorToast(addToast, 'Please enter a valid phone number')
-      return false
-    }
-
-    // Check if the number starts with a plus sign (international format)
-    if (phone.startsWith('+')) {
-      // International format should be between 8 and 15 digits
-      if (cleaned.length < 8 || cleaned.length > 15) {
-        createErrorToast(addToast, 'International number should be between 8 and 15 digits')
-        return false
-      }
-    } else {
-      // Local format (assuming 10 digits for US numbers)
-      if (cleaned.length !== 10) {
-        createErrorToast(addToast, 'Phone number should be 10 digits')
-        return false
-      }
-    }
-
-    return true
-  }
 
   const handleDeleteMobile = (mobileId: number) => {
     setSelectedMobileId(mobileId)
@@ -125,30 +86,6 @@ const PhoneNumbersPage = () => {
     setSelectedMobileId(null)
   }
 
-  const handleAddMobileNumber = () => {
-    if (!validatePhoneNumber(newMobileNumber)) {
-      return
-    }
-
-    if (!createMobile.isPending) {
-      createMobile.mutate(
-        {
-          user_id: userId,
-          mobile_number: cleanPhoneNumber(newMobileNumber)
-        },
-        {
-          onSuccess: () => {
-            setNewMobileNumber('')
-            createSuccessToast(addToast, 'Phone number added successfully')
-          },
-          onError: () => {
-            createErrorToast(addToast, 'Failed to add phone number. Please try again.')
-          }
-        }
-      )
-    }
-  }
-
   // Define table columns
   const columns: Column[] = [
     {
@@ -198,26 +135,8 @@ const PhoneNumbersPage = () => {
           </p>
 
           {/* Mobile Number Input */}
-          <div className="flex gap-4 mb-8">
-            <div className="w-[400px]">
-              <PhoneInput
-                value={newMobileNumber}
-                onChange={setNewMobileNumber}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && newMobileNumber.trim() && !createMobile.isPending) {
-                    handleAddMobileNumber()
-                  }
-                }}
-                placeholder="Enter phone number"
-                disabled={createMobile.isPending}
-              />
-            </div>
-            <Button
-              text={createMobile.isPending ? 'Adding...' : 'Add Number'}
-              onClick={handleAddMobileNumber}
-              bg="black"
-              disabled={!newMobileNumber.trim() || createMobile.isPending}
-            />
+          <div className="mb-8">
+            <AddPhoneNumber />
           </div>
 
           <div className="rounded-lg shadow overflow-hidden border border-border_color-primary">
