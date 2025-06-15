@@ -1,7 +1,11 @@
 import Layout from '@components/Layout/Layout'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
-import { useUserMobileNumbers, useCreateMobileNumber, useSetDefaultMobileNumber } from '@api/mobileNumbers'
+import {
+  useUserMobileNumbers,
+  useCreateMobileNumber,
+  useSetDefaultMobileNumber
+} from '@api/mobileNumbers'
 import { DataTable, Column } from '@components/Table'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FaTrash } from 'react-icons/fa6'
@@ -32,7 +36,7 @@ const PhoneNumbersPage = () => {
 
   const validatePhoneNumber = (phone: string): boolean => {
     const cleaned = cleanPhoneNumber(phone)
-    
+
     // Check if the number is empty after cleaning
     if (!cleaned) {
       createErrorToast(addToast, 'Please enter a valid phone number')
