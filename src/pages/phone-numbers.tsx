@@ -31,7 +31,7 @@ const PhoneNumbersPage = () => {
 
   const validatePhoneNumber = (phone: string): boolean => {
     const cleaned = cleanPhoneNumber(phone)
-
+    
     // Check if the number is empty after cleaning
     if (!cleaned) {
       createErrorToast(addToast, 'Please enter a valid phone number')
@@ -72,11 +72,22 @@ const PhoneNumbersPage = () => {
     if (!selectedMobileId) return
 
     if (modalType === 'delete') {
-      deleteMobile.mutate(selectedMobileId, {
-        onError: () => {
-          createErrorToast(addToast, 'Failed to delete phone number. Please try again.')
+      deleteMobile.mutate(
+        {
+          user_id: userId,
+          mobile_id: selectedMobileId
+        },
+        {
+          onSuccess: (response) => {
+            if (!response.deleted) {
+              createErrorToast(addToast, response.message)
+            }
+          },
+          onError: () => {
+            createErrorToast(addToast, 'Failed to delete phone number. Please try again.')
+          }
         }
-      })
+      )
     } else {
       // TODO: Implement make default functionality
       createErrorToast(addToast, 'Make default functionality not implemented yet')

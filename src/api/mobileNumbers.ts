@@ -17,6 +17,16 @@ export interface CreateMobileNumberRequest {
   mobile_number: string
 }
 
+export interface DeleteMobileNumberRequest {
+  user_id: number
+  mobile_id: number
+}
+
+export interface DeleteUserMobileNumberResponse {
+  message: string
+  deleted: boolean
+}
+
 // API Functions
 export const getUserMobileNumbers = async (
   user_id: number,
@@ -71,19 +81,25 @@ export const createMobileNumber = async (
 }
 
 export const deleteMobileNumber = async (
-  mobile_id: number,
+  data: DeleteMobileNumberRequest,
   accessToken?: string
-): Promise<void> => {
+): Promise<DeleteUserMobileNumberResponse> => {
   try {
     const headers: Record<string, string> = {
-      accept: 'application/json'
+      accept: 'application/json',
+      'Content-Type': 'application/json'
     }
 
     if (accessToken) {
       headers['Authorization'] = `Bearer ${accessToken}`
     }
 
-    await axios.delete(`${API_BASE_URL}/user-mobile-numbers/${mobile_id}`, { headers })
+    const response = await axios.post<DeleteUserMobileNumberResponse>(
+      `${API_BASE_URL}/user-mobile-numbers/delete`,
+      data,
+      { headers }
+    )
+    return response.data
   } catch (error) {
     console.error('Error deleting mobile number:', error)
     throw error
@@ -115,10 +131,13 @@ export const useDeleteMobileNumber = (accessToken?: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (mobile_id: number) => deleteMobileNumber(mobile_id, accessToken),
-    onSuccess: () => {
-      // Invalidate and refetch all mobile numbers queries
-      queryClient.invalidateQueries({ queryKey: ['mobileNumbers'] })
+    mutationFn: (data: DeleteMobileNumberRequest) => deleteMobileNumber(data, accessToken),
+    onSuccess: (response) => {
+      if (response.deleted) {
+        // Invalidate and refetch all mobile numbers queries
+        queryClient.invalidateQueries({ queryKey: ['mobileNumbers'] })
+      }
+      return response
     }
   })
 }
