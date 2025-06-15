@@ -23,6 +23,7 @@ export const CRAFT_TOOL = 'craft'
 export const NEW_CASES_PAGE_ROUTE = `/chat/new?tools=${CRAFT_TOOL}`
 export const VAULT_PAGE_ROUTE = '/vault'
 export const SCAN_PAGE_ROUTE = '/scan'
+export const PHONE_NUMBERS_PAGE_ROUTE = '/phone-numbers'
 
 // Navigation Functions
 export const navigationFunctions = {

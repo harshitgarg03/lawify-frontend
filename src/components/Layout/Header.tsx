@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { toggleSidebar } from '@redux/slices/configSlice'
 import { RootState } from '@redux/store'
 import NewChatButton from '@components/Button/NewChatButton'
-import { HOME_PAGE_ROUTE } from '@constants/pages.constants'
+import { HOME_PAGE_ROUTE, PHONE_NUMBERS_PAGE_ROUTE } from '@constants/pages.constants'
 
 const Header = () => {
   const { isSignedIn } = useAuth()
@@ -40,10 +40,31 @@ const Header = () => {
       <div className="ml-auto flex gap-2">
         {isSignedIn ? (
           // User Button
-          <UserButton />
+          <UserButton
+            appearance={{
+              elements: {
+                userButtonPopoverCard:
+                  'w-64 bg-white border border-border_color-primary shadow-lg rounded-lg',
+                userButtonPopoverActions: 'flex flex-col gap-1 p-2',
+                userButtonPopoverActionButton:
+                  'w-full text-left px-4 py-2.5 hover:bg-bg_color-hover rounded-md text-text_color-primary font-medium',
+                userButtonPopoverFooter: 'hidden',
+                userButtonBox: 'flex items-center gap-2',
+                userButtonTrigger:
+                  'focus:shadow-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-full',
+                userPreview: 'flex items-center gap-2',
+                userPreviewTextContainer: 'flex flex-col',
+                userPreviewMainIdentifier: 'text-text_color-primary font-medium',
+                userPreviewSecondaryIdentifier: 'text-text_color-secondary text-sm',
+                avatarBox: 'w-8 h-8 rounded-full',
+                avatarImage: 'rounded-full'
+              }
+            }}
+            userProfileUrl={PHONE_NUMBERS_PAGE_ROUTE}
+            showName={true}
+          />
         ) : (
           // Sign In Button
-
           <Link href="/sign-in">
             <Button text="Sign In" bg="black" />
           </Link>
