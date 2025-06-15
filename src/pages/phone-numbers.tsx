@@ -11,6 +11,7 @@ import Button from '@components/Button/Button'
 import { useState } from 'react'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
+import ConfirmationModal from '@components/Modal/ConfirmationModal'
 
 const PhoneNumbersPage = () => {
   const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
@@ -19,6 +20,9 @@ const PhoneNumbersPage = () => {
   const createMobile = useCreateMobileNumber(accessToken || undefined)
   const [newMobileNumber, setNewMobileNumber] = useState('')
   const { addToast } = useToast()
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedMobileId, setSelectedMobileId] = useState<number | null>(null)
+  const [modalType, setModalType] = useState<'delete' | 'default'>('delete')
 
   const cleanPhoneNumber = (phone: string): string => {
     // Remove all non-digit characters
@@ -53,13 +57,33 @@ const PhoneNumbersPage = () => {
   }
 
   const handleDeleteMobile = (mobileId: number) => {
-    if (window.confirm('Are you sure you want to delete this mobile number?')) {
-      deleteMobile.mutate(mobileId, {
+    setSelectedMobileId(mobileId)
+    setModalType('delete')
+    setIsModalOpen(true)
+  }
+
+  const handleMakeDefault = (mobileId: number) => {
+    setSelectedMobileId(mobileId)
+    setModalType('default')
+    setIsModalOpen(true)
+  }
+
+  const handleModalConfirm = () => {
+    if (!selectedMobileId) return
+
+    if (modalType === 'delete') {
+      deleteMobile.mutate(selectedMobileId, {
         onError: () => {
           createErrorToast(addToast, 'Failed to delete phone number. Please try again.')
         }
       })
+    } else {
+      // TODO: Implement make default functionality
+      createErrorToast(addToast, 'Make default functionality not implemented yet')
     }
+
+    setIsModalOpen(false)
+    setSelectedMobileId(null)
   }
 
   const handleAddMobileNumber = () => {
@@ -91,26 +115,27 @@ const PhoneNumbersPage = () => {
       key: 'mobile_number',
       header: 'Phone Number',
       maxWidth: '200px',
+      render: (item) => <span className="text-text_color-primary">{item.mobile_number}</span>
+    },
+    {
+      key: 'is_default',
+      header: 'Default',
+      maxWidth: '100px',
       render: (item) => (
-        <div className="flex items-center gap-2">
-          <span className="text-text_color-primary">{item.mobile_number}</span>
-          {item.is_default && (
-            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs">
-              Default
-            </span>
-          )}
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            checked={item.is_default}
+            onChange={() => handleMakeDefault(item.id)}
+            className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer"
+            disabled={item.is_default}
+          />
         </div>
       )
     },
     {
-      key: 'created_at',
-      header: 'Added On',
-      maxWidth: '200px',
-      render: (item) => new Date(item.created_at).toLocaleDateString()
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
+      key: 'delete',
+      header: 'Delete',
       maxWidth: '100px',
       render: (item) => (
         <IconButton
@@ -175,6 +200,22 @@ const PhoneNumbersPage = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false)
+          setSelectedMobileId(null)
+        }}
+        onConfirm={handleModalConfirm}
+        title={modalType === 'delete' ? 'Delete Phone Number' : 'Set as Default'}
+        message={
+          modalType === 'delete'
+            ? 'Are you sure you want to delete this phone number? This action cannot be undone.'
+            : 'Are you sure you want to set this phone number as your default?'
+        }
+        confirmText={modalType === 'delete' ? 'Delete' : 'Set as Default'}
+      />
     </Layout>
   )
 }
