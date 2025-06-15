@@ -16,6 +16,7 @@ import { useState } from 'react'
 import { useToast } from '@apideck/components'
 import { createErrorToast, createSuccessToast } from '@helpers/toast'
 import ConfirmationModal from '@components/Modal/ConfirmationModal'
+import PhoneInput from '@components/PhoneInput/PhoneInput'
 
 const PhoneNumbersPage = () => {
   const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
@@ -199,17 +200,16 @@ const PhoneNumbersPage = () => {
           {/* Mobile Number Input */}
           <div className="flex gap-4 mb-8">
             <div className="w-[400px]">
-              <input
-                type="tel"
+              <PhoneInput
                 value={newMobileNumber}
-                onChange={(e) => setNewMobileNumber(e.target.value)}
-                placeholder="Enter mobile number (with country code)"
-                className="w-full px-4 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onChange={setNewMobileNumber}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && newMobileNumber.trim() && !createMobile.isPending) {
                     handleAddMobileNumber()
                   }
                 }}
+                placeholder="Enter phone number"
+                disabled={createMobile.isPending}
               />
             </div>
             <Button
