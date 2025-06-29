@@ -36,7 +36,7 @@ const CreateCaseButton = () => {
             {/* Header */}
             <div className="flex flex-row justify-between items-center mb-2">
               <div className="text-text_color-primary text-md ">Create a case</div>
-              <IconButton icon={<FaX />} onClick={handleButtonClick} size={16} />
+              <IconButton icon={<FaX />} onClick={handleButtonClick} size={4} />
             </div>
             {/* Header End */}
 
