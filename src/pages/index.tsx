@@ -24,8 +24,8 @@ const LandingPage = () => {
 
               {/* Description */}
               <div className="text-lg text-text_color-secondary my-8">
-                Draft cases, analyse thousands of documents at once and research answers to complex
-                questions - all from a single place. Supercharge your workflows with Lexi.
+                Your AI-powered legal counsel that simplifies legal processes, ultimately ensuring
+                that legal help becomes faster, more accessible and more affordable for everyone.
               </div>
 
               {/* Get Started Button */}

@@ -4,8 +4,8 @@ import {
   FiMessageSquare,
   // FiPenTool,
   FiSearch,
-  FiTool,
-  FiActivity
+  FiTool
+  // FiActivity
 } from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { NextRouter } from 'next/router'
@@ -89,13 +89,13 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     onClick: navigationFunctions.handleScanClick,
     description: 'Analyze multiple legal documents at once with AI-powered document scanning.'
   },
-  {
-    icon: FiActivity,
-    label: 'Track',
-    route: TRACK_PAGE_ROUTE,
-    onClick: navigationFunctions.handleTrackClick,
-    description: 'Track your legal cases, deadlines, and progress in one centralized dashboard.'
-  },
+  // {
+  //   icon: FiActivity,
+  //   label: 'Track',
+  //   route: TRACK_PAGE_ROUTE,
+  //   onClick: navigationFunctions.handleTrackClick,
+  //   description: 'Track your legal cases, deadlines, and progress in one centralized dashboard.'
+  // },
   {
     icon: FiMessageSquare,
     label: 'Chat',
