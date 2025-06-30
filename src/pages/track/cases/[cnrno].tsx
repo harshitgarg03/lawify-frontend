@@ -238,38 +238,36 @@ const CaseDetailsPage: NextPage = () => {
             </div>
           </div>
 
-          {/* Case History & Transfers */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Case History */}
-            <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-              <div className="flex items-center gap-2 mb-6">
-                <FaHistory className="text-primary-600 text-xl" />
-                <h2 className="text-lg font-medium">Case History</h2>
-              </div>
-              <div className="space-y-4">
-                {caseInfo.history && caseInfo.history.length > 0 ? (
-                  caseInfo.history.map((history: CaseHistory, index: number) => (
-                    <div
-                      key={`history-${history['Hearing Date']}-${index}`}
-                      className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                    >
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <div className="font-medium">{history.Judge}</div>
-                          <div className="text-sm text-gray-600 mt-1">
-                            {history['Purpose of Hearing']}
-                          </div>
-                        </div>
-                        <div className="text-sm text-gray-500">{history['Hearing Date']}</div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-sm text-gray-500">No case history available.</div>
-                )}
-              </div>
+          {/* Case History */}
+          <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+            <div className="flex items-center gap-2 mb-6">
+              <FaHistory className="text-primary-600 text-xl" />
+              <h2 className="text-lg font-medium">Case History</h2>
             </div>
+            <div className="space-y-4">
+              {caseInfo.history && caseInfo.history.length > 0 ? (
+                caseInfo.history.map((history: CaseHistory, index: number) => (
+                  <div
+                    key={`history-${history.hearing_date}-${index}`}
+                    className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <div className="font-medium">{history.judge}</div>
+                        <div className="text-sm text-gray-600 mt-1">{history.purpose}</div>
+                      </div>
+                      <div className="text-sm text-gray-500">{history.hearing_date}</div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-sm text-gray-500">No case history available.</div>
+              )}
+            </div>
+          </div>
 
+          {/* Case Transfers & Orders */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Case Transfers */}
             <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
               <div className="flex items-center gap-2 mb-6">
@@ -277,25 +275,23 @@ const CaseDetailsPage: NextPage = () => {
                 <h2 className="text-lg font-medium">Case Transfers</h2>
               </div>
               <div className="space-y-4">
-                {caseInfo.case_transfers && caseInfo.case_transfers.length > 0 ? (
-                  caseInfo.case_transfers.map((transfer: CaseTransfer, index: number) => (
+                {caseInfo.transfers && caseInfo.transfers.length > 0 ? (
+                  caseInfo.transfers.map((transfer: CaseTransfer) => (
                     <div
-                      key={`transfer-${transfer['Registration Number']}-${index}`}
+                      key={transfer.id}
                       className="bg-gray-50 p-4 rounded-lg border border-gray-100"
                     >
                       <div className="flex justify-between items-start">
                         <div>
                           <div className="font-medium">
-                            Transfer #{transfer['Registration Number']}
+                            Transfer #{transfer.registration_number}
                           </div>
                           <div className="text-sm text-gray-600 mt-1">
-                            From: {transfer['From Court Number and Judge']}
+                            From: {transfer.from_court}
                           </div>
-                          <div className="text-sm text-gray-600">
-                            To: {transfer['To Court Number and Judge']}
-                          </div>
+                          <div className="text-sm text-gray-600">To: {transfer.to_court}</div>
                         </div>
-                        <div className="text-sm text-gray-500">{transfer['Transfer Date']}</div>
+                        <div className="text-sm text-gray-500">{transfer.transfer_date}</div>
                       </div>
                     </div>
                   ))
@@ -306,43 +302,43 @@ const CaseDetailsPage: NextPage = () => {
                 )}
               </div>
             </div>
-          </div>
 
-          {/* Orders Section */}
-          <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-            <div className="flex items-center gap-2 mb-6">
-              <FaGavel className="text-primary-600 text-xl" />
-              <h2 className="text-lg font-medium">Orders</h2>
-            </div>
-            <div className="space-y-4">
-              {caseInfo.orders && caseInfo.orders.length > 0 ? (
-                caseInfo.orders.map((order: Order, index: number) => (
-                  <div
-                    key={`order-${order.order_number}-${index}`}
-                    className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                  >
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <div className="font-medium">Order #{order.order_number}</div>
-                        <div className="text-sm text-gray-600 mt-1">{order.order_details}</div>
+            {/* Orders Section */}
+            <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+              <div className="flex items-center gap-2 mb-6">
+                <FaGavel className="text-primary-600 text-xl" />
+                <h2 className="text-lg font-medium">Orders</h2>
+              </div>
+              <div className="space-y-4">
+                {caseInfo.orders && caseInfo.orders.length > 0 ? (
+                  caseInfo.orders.map((order: Order, index: number) => (
+                    <div
+                      key={`order-${order.order_number}-${index}`}
+                      className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                    >
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <div className="font-medium">Order #{order.order_number}</div>
+                          <div className="text-sm text-gray-600 mt-1">{order.order_details}</div>
+                        </div>
+                        <div className="text-sm text-gray-500">{order.order_date}</div>
                       </div>
-                      <div className="text-sm text-gray-500">{order.order_date}</div>
+                      {order.BlobUri && (
+                        <a
+                          href={order.BlobUri}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block mt-3 text-sm text-primary-600 hover:text-primary-700"
+                        >
+                          View Order Document
+                        </a>
+                      )}
                     </div>
-                    {order.BlobUri && (
-                      <a
-                        href={order.BlobUri}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-block mt-3 text-sm text-primary-600 hover:text-primary-700"
-                      >
-                        View Order Document
-                      </a>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="text-sm text-gray-500">No order information available.</div>
-              )}
+                  ))
+                ) : (
+                  <div className="text-sm text-gray-500">No order information available.</div>
+                )}
+              </div>
             </div>
           </div>
         </div>

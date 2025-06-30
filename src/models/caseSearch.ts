@@ -196,17 +196,18 @@ export interface Order {
 }
 
 export interface CaseHistory {
-  Judge: string
-  'Business on Date': string
-  'Hearing Date': string
-  'Purpose of Hearing': string
+  judge: string
+  business_date: string
+  hearing_date: string
+  purpose: string
 }
 
 export interface CaseTransfer {
-  'Registration Number': string
-  'Transfer Date': string
-  'From Court Number and Judge': string
-  'To Court Number and Judge': string
+  id: number
+  registration_number: string | null
+  transfer_date: string | null
+  from_court: string | null
+  to_court: string | null
 }
 
 export interface CaseDetailsData {
@@ -217,7 +218,7 @@ export interface CaseDetailsData {
   acts_and_sections: ActAndSection[]
   orders: Order[]
   history: CaseHistory[]
-  case_transfers: CaseTransfer[]
+  transfers: CaseTransfer[]
 }
 
 export interface CaseDetailsResponse {
