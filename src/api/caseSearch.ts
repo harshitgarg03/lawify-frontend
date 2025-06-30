@@ -494,16 +494,13 @@ export const useHighCourtBenches = (stateId: number | null) => {
 // Case Details API Functions
 export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetails> => {
   try {
-    const response = await axios.post<CaseDetails>(
-      `${API_BASE_URL}/district-court-track/details-by-cnr`,
-      { cnr_number: cnrNumber },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        }
+    const response = await axios.get<CaseDetails>(`${API_BASE_URL}/case-details/${cnrNumber}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
       }
-    )
+    })
+
     return response.data
   } catch (error) {
     console.error('Error fetching case details:', error)
