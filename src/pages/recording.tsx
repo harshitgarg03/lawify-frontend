@@ -28,13 +28,13 @@ const RecordingPage = () => {
   const [isPaused, setIsPaused] = useState(false)
   const [recordingTime, setRecordingTime] = useState(0)
   const [lastFinalMessage, setLastFinalMessage] = useState<TranscriptionResult | null>(null)
-  const [currentStreamingMessage, setCurrentStreamingMessage] = useState<TranscriptionResult | null>(null)
+  const [currentStreamingMessage, setCurrentStreamingMessage] =
+    useState<TranscriptionResult | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const workletNodeRef = useRef<AudioWorkletNode | null>(null)
   const wsRef = useRef<WebSocket | null>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
-  const transcriptionContainerRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
   const { addToast } = useToast()
   const [meetingId] = useState(() => uuidv4())
@@ -48,6 +48,18 @@ const RecordingPage = () => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+  }
+
+  // Helper function to truncate text from the left when it gets too long
+  const getTruncatedStreamingText = (text: string, maxLength = 80) => {
+    if (text.length <= maxLength) return text
+    return '...' + text.slice(-(maxLength - 3))
+  }
+
+  // Helper function to truncate text from the right for left-aligned messages
+  const getTruncatedFinalText = (text: string, maxLength = 80) => {
+    if (text.length <= maxLength) return text
+    return text.slice(0, maxLength - 3) + '...'
   }
 
   const connectWebSocket = async (): Promise<void> => {
@@ -311,11 +323,6 @@ const RecordingPage = () => {
     }
   }
 
-  // Auto-scroll to latest transcription
-  const scrollToLatestTranscription = () => {
-    // Remove this function as it's no longer needed for the new simple design
-  }
-
   useEffect(() => {
     checkAudioPermissions()
 
@@ -378,129 +385,104 @@ const RecordingPage = () => {
             </span>
           </div>
 
-          {/* Animation Section */}
-          <div className="w-64 h-64 mb-4">
-            <Lottie animationData={recordingAnimation} loop={true} autoplay={true} />
+          {/* Transcription Area - Fixed height to prevent content shift */}
+          <div className="w-full max-w-4xl h-64 mb-4 flex flex-col items-center justify-center">
+            {/* Animation stays in the same place always */}
+            <div className="w-64 h-64">
+              <Lottie animationData={recordingAnimation} loop={true} autoplay={true} />
+            </div>
           </div>
 
-          {/* Recording Status */}
-          <div className="flex items-center gap-2 mb-4">
-            <div
-              className={`w-3 h-3 rounded-full ${
-                isRecording && !isPaused ? 'bg-red-500 animate-pulse' : 'bg-gray-300'
-              }`}
-            />
-            <span className="text-sm font-medium">
-              {(() => {
-                if (!isRecording) return 'Ready to Record'
-                if (isPaused) return 'Recording Paused'
-                return 'Recording & Transcribing'
-              })()}
-            </span>
-          </div>
-
-          <div className="text-4xl font-bold mb-6">{formatTime(recordingTime)}</div>
-
-          {/* Beautiful Gradient Chat-like Transcription UI */}
+          {/* Transcription below animation - 60% width on large screens */}
           {(lastFinalMessage || currentStreamingMessage) && (
-            <div className="w-full max-w-6xl mb-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Final Message - Left Side */}
-                {lastFinalMessage && (
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-indigo-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
-                    <div className="relative bg-white/90 backdrop-blur-sm border border-white/50 rounded-2xl p-6 shadow-xl">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 shadow-lg" />
-                        <span className="text-sm font-semibold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
-                          Final Message
-                        </span>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                            {lastFinalMessage.speakerId}
-                          </span>
-                          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                            {lastFinalMessage.language}
-                          </span>
-                          <span className="text-xs text-gray-400">
-                            {lastFinalMessage.timestamp}s
-                          </span>
-                        </div>
-                        <p className="text-gray-800 leading-relaxed font-medium">
-                          {lastFinalMessage.text}
-                        </p>
-                      </div>
+            <div className="w-full lg:w-[80%] mx-auto mb-6 space-y-6">
+              {lastFinalMessage && (
+                <div className="flex justify-start">
+                  <div className="w-[70%]">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-2 h-2 rounded-full bg-gradient-to-r from-green-400 to-emerald-500" />
+                      <span className="text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        {lastFinalMessage.speakerId}
+                      </span>
+                      <span className="text-xs text-gray-400">{lastFinalMessage.timestamp}s</span>
                     </div>
+                    <p className="text-2xl font-medium bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent leading-relaxed">
+                      {getTruncatedFinalText(lastFinalMessage.text)}
+                    </p>
                   </div>
-                )}
+                </div>
+              )}
 
-                {/* Streaming Message - Right Side */}
-                {currentStreamingMessage && (
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-400/20 via-orange-500/20 to-red-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 animate-pulse" />
-                    <div className="relative bg-white/90 backdrop-blur-sm border border-white/50 rounded-2xl p-6 shadow-xl">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 shadow-lg animate-pulse" />
-                        <span className="text-sm font-semibold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
-                          Live Streaming
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce" />
-                          <div 
-                            className="w-1 h-1 rounded-full bg-amber-500 animate-bounce"
-                            style={{ animationDelay: '0.1s' }}
-                          />
-                          <div 
-                            className="w-1 h-1 rounded-full bg-amber-500 animate-bounce"
-                            style={{ animationDelay: '0.2s' }}
-                          />
-                        </div>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
-                            {currentStreamingMessage.speakerId}
-                          </span>
-                          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                            {currentStreamingMessage.language}
-                          </span>
-                          <span className="text-xs text-gray-400">
-                            {currentStreamingMessage.timestamp}s
-                          </span>
-                        </div>
-                        <p className="text-gray-700 leading-relaxed italic bg-gradient-to-r from-gray-600 to-gray-800 bg-clip-text text-transparent">
-                          {currentStreamingMessage.text.length > 150
-                            ? currentStreamingMessage.text.substring(0, 150) + '...'
-                            : currentStreamingMessage.text}
-                          <span className="inline-block w-2 h-5 bg-gradient-to-r from-amber-500 to-orange-500 ml-1 animate-pulse" />
-                        </p>
+              {currentStreamingMessage && (
+                <div className="flex justify-end">
+                  <div className="w-[70%]">
+                    <div className="flex items-center justify-end gap-3 mb-2">
+                      <span className="text-xs text-gray-400">
+                        {currentStreamingMessage.timestamp}s
+                      </span>
+                      <span className="text-sm font-medium bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+                        {currentStreamingMessage.speakerId}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce" />
+                        <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce [animation-delay:0.1s]" />
+                        <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce [animation-delay:0.2s]" />
                       </div>
                     </div>
+                    <p className="text-2xl font-medium bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent leading-relaxed text-right">
+                      {getTruncatedStreamingText(currentStreamingMessage.text)}
+                      <span className="inline-block w-1 h-6 bg-gradient-to-r from-amber-500 to-orange-500 ml-2 animate-pulse" />
+                    </p>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Recording Tips */}
-          <div className="bg-blue-50 rounded-lg p-6 mb-8 w-full max-w-xl">
-            <h3 className="font-semibold mb-3 text-blue-800">Tips for Better Transcription:</h3>
-            <ul className="text-sm text-blue-700 space-y-2">
-              <li>• Speak clearly and at a normal pace</li>
-              <li>• Keep background noise to a minimum</li>
-              <li>• Stay within 2 feet of your microphone</li>
-              <li>• The service supports English and Hindi</li>
-              <li>• Different speakers will be automatically identified</li>
-            </ul>
-          </div>
+          {/* Recording Status - Only show when no transcription content */}
+          {!lastFinalMessage && !currentStreamingMessage && (
+            <div className="flex items-center gap-2 mb-4">
+              <div
+                className={`w-3 h-3 rounded-full ${
+                  isRecording && !isPaused ? 'bg-red-500 animate-pulse' : 'bg-gray-300'
+                }`}
+              />
+              <span className="text-sm font-medium">
+                {(() => {
+                  if (!isRecording) return 'Ready to Record'
+                  if (isPaused) return 'Recording Paused'
+                  return 'Recording & Transcribing'
+                })()}
+              </span>
+            </div>
+          )}
 
-          {/* Privacy Notice */}
-          <div className="text-center text-sm text-gray-500">
-            <p className="mb-2">🔒 Your recording is processed securely and confidentially</p>
-            <p>Real-time transcription with automatic language detection</p>
-          </div>
+          {/* Timer - Only show when no transcription content */}
+          {!lastFinalMessage && !currentStreamingMessage && (
+            <div className="text-4xl font-bold mb-6">{formatTime(recordingTime)}</div>
+          )}
+
+          {/* Recording Tips - Only show when no transcription content */}
+          {!lastFinalMessage && !currentStreamingMessage && (
+            <div className="bg-blue-50 rounded-lg p-6 mb-8 w-full max-w-xl">
+              <h3 className="font-semibold mb-3 text-blue-800">Tips for Better Transcription:</h3>
+              <ul className="text-sm text-blue-700 space-y-2">
+                <li>• Speak clearly and at a normal pace</li>
+                <li>• Keep background noise to a minimum</li>
+                <li>• Stay within 2 feet of your microphone</li>
+                <li>• The service supports English and Hindi</li>
+                <li>• Different speakers will be automatically identified</li>
+              </ul>
+            </div>
+          )}
+
+          {/* Privacy Notice - Only show when no transcription content */}
+          {!lastFinalMessage && !currentStreamingMessage && (
+            <div className="text-center text-sm text-gray-500">
+              <p className="mb-2">🔒 Your recording is processed securely and confidentially</p>
+              <p>Real-time transcription with automatic language detection</p>
+            </div>
+          )}
         </div>
 
         {/* Control Panel */}
