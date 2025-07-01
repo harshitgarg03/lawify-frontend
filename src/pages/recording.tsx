@@ -427,33 +427,8 @@ const RecordingPage = () => {
           {/* Header Section */}
           <h1 className="text-2xl font-bold mb-4 text-center">Live Transcription Session</h1>
           <p className="text-gray-600 mb-8 text-center max-w-lg">
-            Start speaking whenever you&apos;re ready. We&apos;ll transcribe your conversation in
-            real-time.
+            Start speaking whenever you&apos;re ready.
           </p>
-
-          {/* Connection Status */}
-          <div className="flex items-center gap-2 mb-4">
-            <div
-              className={`w-3 h-3 rounded-full ${
-                connectionStatus === 'connected'
-                  ? 'bg-green-500'
-                  : connectionStatus === 'connecting'
-                  ? 'bg-yellow-500 animate-pulse'
-                  : connectionStatus === 'error'
-                  ? 'bg-red-500'
-                  : 'bg-gray-300'
-              }`}
-            />
-            <span className="text-sm font-medium">
-              {connectionStatus === 'connected'
-                ? 'Connected to transcription service'
-                : connectionStatus === 'connecting'
-                ? 'Connecting...'
-                : connectionStatus === 'error'
-                ? 'Connection error'
-                : 'Disconnected'}
-            </span>
-          </div>
 
           {/* Transcription Area - Fixed height to prevent content shift */}
           <div className="w-full max-w-4xl h-64 mb-4 flex flex-col items-center justify-center">
@@ -463,53 +438,55 @@ const RecordingPage = () => {
             </div>
           </div>
 
-          {/* Transcription below animation - 60% width on large screens */}
+          {/* Transcription messages - Fixed height container (only when messages exist) */}
           {(lastFinalMessage || currentStreamingMessage) && (
-            <div className="w-full lg:w-[80%] mx-auto mb-6 space-y-6">
-              {lastFinalMessage && (
-                <div className="flex justify-start">
-                  <div className="w-[70%]">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-2 h-2 rounded-full bg-gradient-to-r from-green-400 to-emerald-500" />
-                      <span className="text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                        {lastFinalMessage.speakerId}
-                      </span>
-                      <span className="text-xs text-gray-400">{lastFinalMessage.timestamp}s</span>
-                    </div>
-                    <p className="text-2xl font-medium bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent leading-relaxed">
-                      {getTruncatedFinalText(lastFinalMessage.text)}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {currentStreamingMessage && (
-                <div className="flex justify-end">
-                  <div className="w-[70%]">
-                    <div className="flex items-center justify-end gap-3 mb-2">
-                      <span className="text-xs text-gray-400">
-                        {currentStreamingMessage.timestamp}s
-                      </span>
-                      <span className="text-sm font-medium bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
-                        {currentStreamingMessage.speakerId}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce" />
-                        <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce [animation-delay:0.1s]" />
-                        <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce [animation-delay:0.2s]" />
+            <div className="w-full lg:w-[80%] mx-auto mb-6 h-60 overflow-hidden">
+              <div className="space-y-6">
+                {lastFinalMessage && (
+                  <div className="flex justify-start">
+                    <div className="w-[70%]">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-2 h-2 rounded-full bg-gradient-to-r from-green-400 to-emerald-500" />
+                        <span className="text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                          {lastFinalMessage.speakerId}
+                        </span>
+                        <span className="text-xs text-gray-400">{lastFinalMessage.timestamp}s</span>
                       </div>
+                      <p className="text-2xl font-medium bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent leading-relaxed">
+                        {getTruncatedFinalText(lastFinalMessage.text)}
+                      </p>
                     </div>
-                    <p className="text-2xl font-medium bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent leading-relaxed text-right">
-                      {getTruncatedStreamingText(currentStreamingMessage.text)}
-                      <span className="inline-block w-1 h-6 bg-gradient-to-r from-amber-500 to-orange-500 ml-2 animate-pulse" />
-                    </p>
                   </div>
-                </div>
-              )}
+                )}
+
+                {currentStreamingMessage && (
+                  <div className="flex justify-end">
+                    <div className="w-[70%]">
+                      <div className="flex items-center justify-end gap-3 mb-2">
+                        <span className="text-xs text-gray-400">
+                          {currentStreamingMessage.timestamp}s
+                        </span>
+                        <span className="text-sm font-medium bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+                          {currentStreamingMessage.speakerId}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce" />
+                          <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce [animation-delay:0.1s]" />
+                          <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce [animation-delay:0.2s]" />
+                        </div>
+                      </div>
+                      <p className="text-2xl font-medium bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 bg-clip-text text-transparent leading-relaxed text-right">
+                        {getTruncatedStreamingText(currentStreamingMessage.text)}
+                        <span className="inline-block w-1 h-6 bg-gradient-to-r from-amber-500 to-orange-500 ml-2 animate-pulse" />
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
-          {/* Cross Questions Section - Simple bubbles */}
+          {/* Cross Questions Section - Horizontal flex layout */}
           {allFinalizedMessages.length > 0 &&
             crossQuestions?.success &&
             crossQuestions.questions.length > 0 && (
@@ -521,14 +498,14 @@ const RecordingPage = () => {
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
                 </div>
 
-                {/* Simple question bubbles */}
-                <div className="space-y-3">
-                  {crossQuestions.questions.slice(0, 3).map((question, index) => (
+                {/* Question boxes in horizontal flex */}
+                <div className="flex flex-wrap gap-4 items-center justify-center">
+                  {crossQuestions.questions.slice(0, 2).map((question, index) => (
                     <div
                       key={index}
-                      className="bg-gray-50 border border-gray-100 rounded-lg px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
+                      className="flex-shrink-0 w-72 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-xl px-5 py-4 text-sm text-gray-700 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-200 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-md transform hover:-translate-y-0.5 min-h-[5rem] flex items-center justify-center text-center"
                     >
-                      {question.question}
+                      <span className="leading-relaxed font-medium">{question.question}</span>
                     </div>
                   ))}
                 </div>

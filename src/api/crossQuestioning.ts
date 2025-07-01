@@ -34,12 +34,6 @@ export const generateCrossQuestions = async (
   accessToken?: string
 ): Promise<CrossQuestioningResponse> => {
   try {
-    console.log('Making cross questions API call:', {
-      messagesCount: data.messages.length,
-      hasAccessToken: !!accessToken,
-      apiUrl: `${API_BASE_URL}/cross-questioning/generate`
-    })
-
     const headers: Record<string, string> = {
       accept: 'application/json',
       'Content-Type': 'application/json'
@@ -54,7 +48,7 @@ export const generateCrossQuestions = async (
       data,
       { headers }
     )
-    
+
     console.log('Cross questions API success:', response.data)
     return response.data
   } catch (error) {
@@ -69,26 +63,3 @@ export const generateCrossQuestions = async (
     throw error
   }
 }
-
-// Test function for debugging
-export const testCrossQuestions = async () => {
-  const testMessages: CrossQuestioningMessage[] = [
-    {
-      text: 'Test message',
-      language: 'en-US',
-      speakerId: 'Test-User',
-      timestamp: 1.0,
-      meetingId: 'test-meeting',
-      userId: 'test-user'
-    }
-  ]
-  
-  try {
-    const result = await generateCrossQuestions({ messages: testMessages })
-    console.log('Test API call successful:', result)
-    return result
-  } catch (error) {
-    console.error('Test API call failed:', error)
-    throw error
-  }
-} 
