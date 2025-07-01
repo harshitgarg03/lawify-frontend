@@ -20,18 +20,21 @@ interface TranscriptionResult {
   language: string
   speakerId: string
   timestamp: string
+  is_intermediate: boolean
 }
 
 const RecordingPage = () => {
   const [isRecording, setIsRecording] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [recordingTime, setRecordingTime] = useState(0)
-  const [transcriptionResults, setTranscriptionResults] = useState<TranscriptionResult[]>([])
+  const [lastFinalMessage, setLastFinalMessage] = useState<TranscriptionResult | null>(null)
+  const [currentStreamingMessage, setCurrentStreamingMessage] = useState<TranscriptionResult | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const workletNodeRef = useRef<AudioWorkletNode | null>(null)
   const wsRef = useRef<WebSocket | null>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const transcriptionContainerRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
   const { addToast } = useToast()
   const [meetingId] = useState(() => uuidv4())
@@ -98,15 +101,20 @@ const RecordingPage = () => {
       return
     }
 
-    // Add the new transcription result
     const result: TranscriptionResult = {
       text: data.text,
       language: data.language,
       speakerId: data.speakerId,
-      timestamp: data.timestamp
+      timestamp: data.timestamp,
+      is_intermediate: data.is_intermediate
     }
 
-    setTranscriptionResults((prev) => [...prev, result])
+    if (result.is_intermediate) {
+      setCurrentStreamingMessage(result)
+    } else {
+      setLastFinalMessage(result)
+      setCurrentStreamingMessage(null) // Clear streaming when final arrives
+    }
   }
 
   const checkAudioPermissions = async () => {
@@ -303,6 +311,11 @@ const RecordingPage = () => {
     }
   }
 
+  // Auto-scroll to latest transcription
+  const scrollToLatestTranscription = () => {
+    // Remove this function as it's no longer needed for the new simple design
+  }
+
   useEffect(() => {
     checkAudioPermissions()
 
@@ -388,21 +401,85 @@ const RecordingPage = () => {
 
           <div className="text-4xl font-bold mb-6">{formatTime(recordingTime)}</div>
 
-          {/* Transcription Results */}
-          {transcriptionResults.length > 0 && (
-            <div className="w-full max-w-2xl bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6 max-h-80 overflow-y-auto">
-              <h3 className="font-semibold mb-4 text-gray-800">Live Transcription</h3>
-              <div className="space-y-3">
-                {transcriptionResults.map((result, index) => (
-                  <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-medium text-blue-600">{result.speakerId}</span>
-                      <span className="text-xs text-gray-500">({result.language})</span>
-                      <span className="text-xs text-gray-400">{result.timestamp}s</span>
+          {/* Beautiful Gradient Chat-like Transcription UI */}
+          {(lastFinalMessage || currentStreamingMessage) && (
+            <div className="w-full max-w-6xl mb-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Final Message - Left Side */}
+                {lastFinalMessage && (
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-indigo-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
+                    <div className="relative bg-white/90 backdrop-blur-sm border border-white/50 rounded-2xl p-6 shadow-xl">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-green-400 to-emerald-500 shadow-lg" />
+                        <span className="text-sm font-semibold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
+                          Final Message
+                        </span>
+                      </div>
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                            {lastFinalMessage.speakerId}
+                          </span>
+                          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                            {lastFinalMessage.language}
+                          </span>
+                          <span className="text-xs text-gray-400">
+                            {lastFinalMessage.timestamp}s
+                          </span>
+                        </div>
+                        <p className="text-gray-800 leading-relaxed font-medium">
+                          {lastFinalMessage.text}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-800">{result.text}</p>
                   </div>
-                ))}
+                )}
+
+                {/* Streaming Message - Right Side */}
+                {currentStreamingMessage && (
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-gradient-to-br from-amber-400/20 via-orange-500/20 to-red-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 animate-pulse" />
+                    <div className="relative bg-white/90 backdrop-blur-sm border border-white/50 rounded-2xl p-6 shadow-xl">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 shadow-lg animate-pulse" />
+                        <span className="text-sm font-semibold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
+                          Live Streaming
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <div className="w-1 h-1 rounded-full bg-amber-500 animate-bounce" />
+                          <div 
+                            className="w-1 h-1 rounded-full bg-amber-500 animate-bounce"
+                            style={{ animationDelay: '0.1s' }}
+                          />
+                          <div 
+                            className="w-1 h-1 rounded-full bg-amber-500 animate-bounce"
+                            style={{ animationDelay: '0.2s' }}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
+                            {currentStreamingMessage.speakerId}
+                          </span>
+                          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                            {currentStreamingMessage.language}
+                          </span>
+                          <span className="text-xs text-gray-400">
+                            {currentStreamingMessage.timestamp}s
+                          </span>
+                        </div>
+                        <p className="text-gray-700 leading-relaxed italic bg-gradient-to-r from-gray-600 to-gray-800 bg-clip-text text-transparent">
+                          {currentStreamingMessage.text.length > 150
+                            ? currentStreamingMessage.text.substring(0, 150) + '...'
+                            : currentStreamingMessage.text}
+                          <span className="inline-block w-2 h-5 bg-gradient-to-r from-amber-500 to-orange-500 ml-1 animate-pulse" />
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
