@@ -503,7 +503,7 @@ const RecordingPage = () => {
                   {crossQuestions.questions.slice(0, 2).map((question, index) => (
                     <div
                       key={index}
-                      className="flex-shrink-0 w-72 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-xl px-5 py-4 text-sm text-gray-700 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-200 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-md transform hover:-translate-y-0.5 min-h-[5rem] flex items-center justify-center text-center"
+                      className="flex-shrink-0 lg:w-[45%] w-[80%] bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-xl px-5 py-4 text-sm text-gray-700 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-200 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-md transform hover:-translate-y-0.5 min-h-[5rem] flex items-center justify-center text-center"
                     >
                       <span className="leading-relaxed font-medium">{question.question}</span>
                     </div>
