@@ -14,6 +14,11 @@ import { FaPause, FaPlay, FaStop } from 'react-icons/fa'
 import { BiMicrophone } from 'react-icons/bi'
 import { MdTimer } from 'react-icons/md'
 import { createCall } from '@api/scribe'
+import {
+  generateCrossQuestions,
+  type CrossQuestioningMessage,
+  type CrossQuestioningResponse
+} from '@api/crossQuestioning'
 
 interface TranscriptionResult {
   text: string
@@ -30,11 +35,14 @@ const RecordingPage = () => {
   const [lastFinalMessage, setLastFinalMessage] = useState<TranscriptionResult | null>(null)
   const [currentStreamingMessage, setCurrentStreamingMessage] =
     useState<TranscriptionResult | null>(null)
+  const [allFinalizedMessages, setAllFinalizedMessages] = useState<TranscriptionResult[]>([])
+  const [crossQuestions, setCrossQuestions] = useState<CrossQuestioningResponse | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const workletNodeRef = useRef<AudioWorkletNode | null>(null)
   const wsRef = useRef<WebSocket | null>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
+  const crossQuestionsIntervalRef = useRef<NodeJS.Timeout | null>(null)
   const router = useRouter()
   const { addToast } = useToast()
   const [meetingId] = useState(() => uuidv4())
@@ -126,8 +134,61 @@ const RecordingPage = () => {
     } else {
       setLastFinalMessage(result)
       setCurrentStreamingMessage(null) // Clear streaming when final arrives
+      // Add to collection of all finalized messages for backend submission
+      setAllFinalizedMessages((prev) => [...prev, result])
     }
   }
+
+  // Convert finalized messages to cross-questioning format
+  const convertToCrossQuestioningFormat = (): CrossQuestioningMessage[] => {
+    return allFinalizedMessages.map((message) => ({
+      text: message.text,
+      language: message.language,
+      speakerId: message.speakerId,
+      timestamp: parseFloat(message.timestamp),
+      meetingId: meetingId,
+      userId: userId?.toString() || ''
+    }))
+  }
+
+  // Function to fetch cross questions
+  const fetchCrossQuestions = async () => {
+    if (!isRecording || allFinalizedMessages.length === 0) {
+      return
+    }
+
+    try {
+      const crossQuestioningMessages = convertToCrossQuestioningFormat()
+      const response = await generateCrossQuestions({ messages: crossQuestioningMessages })
+      setCrossQuestions(response)
+    } catch (error) {
+      console.error('Error fetching cross questions:', error)
+    }
+  }
+
+  // Set up cross questions polling
+  useEffect(() => {
+    if (isRecording && allFinalizedMessages.length > 0) {
+      // Call immediately
+      fetchCrossQuestions()
+
+      // Set up interval for every 10 seconds
+      crossQuestionsIntervalRef.current = setInterval(fetchCrossQuestions, 10000)
+    } else {
+      // Clear interval if recording stops or no messages
+      if (crossQuestionsIntervalRef.current) {
+        clearInterval(crossQuestionsIntervalRef.current)
+        crossQuestionsIntervalRef.current = null
+      }
+    }
+
+    return () => {
+      if (crossQuestionsIntervalRef.current) {
+        clearInterval(crossQuestionsIntervalRef.current)
+        crossQuestionsIntervalRef.current = null
+      }
+    }
+  }, [isRecording, allFinalizedMessages.length])
 
   const checkAudioPermissions = async () => {
     try {
@@ -296,6 +357,12 @@ const RecordingPage = () => {
       clearInterval(timerRef.current)
     }
 
+    // Clear cross questions interval
+    if (crossQuestionsIntervalRef.current) {
+      clearInterval(crossQuestionsIntervalRef.current)
+      crossQuestionsIntervalRef.current = null
+    }
+
     // Close WebSocket connection
     if (wsRef.current) {
       wsRef.current.close()
@@ -330,6 +397,9 @@ const RecordingPage = () => {
       // Cleanup
       if (timerRef.current) {
         clearInterval(timerRef.current)
+      }
+      if (crossQuestionsIntervalRef.current) {
+        clearInterval(crossQuestionsIntervalRef.current)
       }
       if (isRecording) {
         cleanupAudioResources()
@@ -438,6 +508,32 @@ const RecordingPage = () => {
               )}
             </div>
           )}
+
+          {/* Cross Questions Section - Simple bubbles */}
+          {allFinalizedMessages.length > 0 &&
+            crossQuestions?.success &&
+            crossQuestions.questions.length > 0 && (
+              <div className="w-full lg:w-[80%] mx-auto mb-6">
+                {/* Subtle divider */}
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                  <span className="text-xs text-gray-400 font-medium">Suggested Questions</span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+                </div>
+
+                {/* Simple question bubbles */}
+                <div className="space-y-3">
+                  {crossQuestions.questions.slice(0, 3).map((question, index) => (
+                    <div
+                      key={index}
+                      className="bg-gray-50 border border-gray-100 rounded-lg px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
+                    >
+                      {question.question}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
           {/* Recording Status - Only show when no transcription content */}
           {!lastFinalMessage && !currentStreamingMessage && (
