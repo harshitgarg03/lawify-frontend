@@ -54,19 +54,18 @@ const RecordingPage = () => {
 
       // Replace with your actual WebSocket URL
       const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/transcribe/ws'
-      console.log('🚀 Initiating WebSocket connection to:', wsUrl)
       const ws = new WebSocket(wsUrl)
       wsRef.current = ws
 
       ws.onopen = () => {
-        console.log('🔗 WebSocket connection opened - Connected to transcription service')
+        console.log('Connected to transcription service')
         setConnectionStatus('connected')
         setIsConnecting(false)
         resolve()
       }
 
       ws.onerror = (error) => {
-        console.error('❌ WebSocket error:', error)
+        console.error('WebSocket error:', error)
         setConnectionStatus('error')
         setIsConnecting(false)
         reject(error)
@@ -74,21 +73,15 @@ const RecordingPage = () => {
 
       ws.onmessage = (event) => {
         try {
-          console.log('📥 Received WebSocket message:', event.data)
           const data = JSON.parse(event.data)
-          console.log('📝 Parsed transcription data:', data)
           handleTranscriptionResult(data)
         } catch (error) {
           console.error('Error parsing transcription result:', error)
         }
       }
 
-      ws.onclose = (event) => {
-        console.log('🔌 WebSocket connection closed:', {
-          code: event.code,
-          reason: event.reason,
-          wasClean: event.wasClean
-        })
+      ws.onclose = (_event) => {
+        console.log('WebSocket connection closed')
         setConnectionStatus('disconnected')
         setIsRecording(false)
         setIsPaused(false)
@@ -114,7 +107,6 @@ const RecordingPage = () => {
     }
 
     setTranscriptionResults((prev) => [...prev, result])
-    console.log(`[${result.timestamp}s] ${result.speakerId} (${result.language}): ${result.text}`)
   }
 
   const checkAudioPermissions = async () => {
@@ -210,11 +202,6 @@ const RecordingPage = () => {
         }
 
         const pcmData = event.data as ArrayBuffer
-        console.log(
-          `📤 Sending PCM audio chunk: ${pcmData.byteLength} bytes (${
-            new Int16Array(pcmData).length
-          } samples)`
-        )
         wsRef.current.send(pcmData)
       }
 
@@ -222,7 +209,7 @@ const RecordingPage = () => {
       source.connect(workletNode)
       workletNode.connect(audioContext.destination)
 
-      console.log('🎤 Starting PCM audio capture at 16kHz sample rate')
+      console.log('Audio recording started')
       setIsRecording(true)
       startTimer()
 
@@ -251,7 +238,6 @@ const RecordingPage = () => {
         audioContextRef.current.resume()
       }
       startTimer()
-      console.log('▶️ Audio recording resumed')
     } else {
       // Suspend audio context
       if (audioContextRef.current.state === 'running') {
@@ -260,7 +246,6 @@ const RecordingPage = () => {
       if (timerRef.current) {
         clearInterval(timerRef.current)
       }
-      console.log('⏸️ Audio recording paused')
     }
     setIsPaused(!isPaused)
   }
@@ -281,8 +266,6 @@ const RecordingPage = () => {
     if (mediaRecorderRef.current?.stream) {
       mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop())
     }
-
-    console.log('🧹 Audio resources cleaned up')
   }
 
   const handleEndCall = async () => {
