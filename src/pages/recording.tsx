@@ -1,13 +1,12 @@
 import Layout from '@components/Layout/Layout'
 import { useEffect, useState, useRef } from 'react'
 import Lottie from 'lottie-react'
-import recordingAnimation from '@animations/voice_assistant.json' // You'll need to add this animation file
+import recordingAnimation from '@animations/voice_assistant.json'
 import { useRouter } from 'next/router'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
 import { TRANSCRIPTION_PAGE_ROUTE, CALL_DETAILS_PAGE_ROUTE } from '@constants/pages.constants'
 import { v4 as uuidv4 } from 'uuid'
-import { uploadFile } from '@api/upload'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import LoadingOverlay from '@components/Loader/LoadingOverlay'
@@ -16,18 +15,31 @@ import { BiMicrophone } from 'react-icons/bi'
 import { MdTimer } from 'react-icons/md'
 import { createCall } from '@api/scribe'
 
+interface TranscriptionResult {
+  text: string
+  language: string
+  speakerId: string
+  timestamp: string
+}
+
 const RecordingPage = () => {
   const [isRecording, setIsRecording] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
   const [recordingTime, setRecordingTime] = useState(0)
+  const [transcriptionResults, setTranscriptionResults] = useState<TranscriptionResult[]>([])
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const chunksRef = useRef<Blob[]>([])
+  const audioContextRef = useRef<AudioContext | null>(null)
+  const workletNodeRef = useRef<AudioWorkletNode | null>(null)
+  const wsRef = useRef<WebSocket | null>(null)
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const router = useRouter()
   const { addToast } = useToast()
-  const [meetingId] = useState(() => uuidv4()) // Generate meeting ID once when component mounts
+  const [meetingId] = useState(() => uuidv4())
   const { id: userId } = useSelector((state: RootState) => state.user)
-  const [isUploading, setIsUploading] = useState(false)
+  const [isConnecting, setIsConnecting] = useState(false)
+  const [connectionStatus, setConnectionStatus] = useState<
+    'disconnected' | 'connecting' | 'connected' | 'error'
+  >('disconnected')
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -35,16 +47,96 @@ const RecordingPage = () => {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
+  const connectWebSocket = async (): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      setIsConnecting(true)
+      setConnectionStatus('connecting')
+
+      // Replace with your actual WebSocket URL
+      const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/transcribe/ws'
+      console.log('🚀 Initiating WebSocket connection to:', wsUrl)
+      const ws = new WebSocket(wsUrl)
+      wsRef.current = ws
+
+      ws.onopen = () => {
+        console.log('🔗 WebSocket connection opened - Connected to transcription service')
+        setConnectionStatus('connected')
+        setIsConnecting(false)
+        resolve()
+      }
+
+      ws.onerror = (error) => {
+        console.error('❌ WebSocket error:', error)
+        setConnectionStatus('error')
+        setIsConnecting(false)
+        reject(error)
+      }
+
+      ws.onmessage = (event) => {
+        try {
+          console.log('📥 Received WebSocket message:', event.data)
+          const data = JSON.parse(event.data)
+          console.log('📝 Parsed transcription data:', data)
+          handleTranscriptionResult(data)
+        } catch (error) {
+          console.error('Error parsing transcription result:', error)
+        }
+      }
+
+      ws.onclose = (event) => {
+        console.log('🔌 WebSocket connection closed:', {
+          code: event.code,
+          reason: event.reason,
+          wasClean: event.wasClean
+        })
+        setConnectionStatus('disconnected')
+        setIsRecording(false)
+        setIsPaused(false)
+      }
+    })
+  }
+
+  const handleTranscriptionResult = (data: any) => {
+    if (data.error) {
+      console.error('Transcription error:', data.error)
+      createErrorToast(addToast, `Transcription error: ${data.error}`, {
+        title: 'Transcription Error'
+      })
+      return
+    }
+
+    // Add the new transcription result
+    const result: TranscriptionResult = {
+      text: data.text,
+      language: data.language,
+      speakerId: data.speakerId,
+      timestamp: data.timestamp
+    }
+
+    setTranscriptionResults((prev) => [...prev, result])
+    console.log(`[${result.timestamp}s] ${result.speakerId} (${result.language}): ${result.text}`)
+  }
+
   const checkAudioPermissions = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      setupRecording(stream)
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          sampleRate: 16000,
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true
+        }
+      })
+
+      await connectWebSocket()
+      await setupRecording(stream)
     } catch (err) {
+      console.error('Error:', err)
       createErrorToast(
         addToast,
-        'Please enable microphone access in your browser settings to start recording.',
+        'Please enable microphone access and ensure the transcription service is available.',
         {
-          title: 'Microphone Access Required',
+          title: 'Setup Error',
           autoClose: false
         }
       )
@@ -52,23 +144,96 @@ const RecordingPage = () => {
     }
   }
 
-  const setupRecording = (stream: MediaStream) => {
-    const mediaRecorder = new MediaRecorder(stream)
-    mediaRecorderRef.current = mediaRecorder
-
-    mediaRecorder.ondataavailable = (event) => {
-      if (event.data.size > 0) {
-        chunksRef.current.push(event.data)
-      }
+  const setupRecording = async (stream: MediaStream) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      createErrorToast(addToast, 'WebSocket connection not ready', {
+        title: 'Connection Error'
+      })
+      return
     }
 
-    mediaRecorder.onstart = () => {
+    try {
+      // Create AudioContext for raw PCM capture
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)({
+        sampleRate: 16000 // 16kHz sample rate
+      })
+      audioContextRef.current = audioContext
+
+      // Create AudioWorklet processor inline
+      const processorCode = `
+        class PCMProcessor extends AudioWorkletProcessor {
+          constructor() {
+            super()
+          }
+          
+          process(inputs, outputs, parameters) {
+            const input = inputs[0]
+            if (input && input[0]) {
+              const audioData = input[0] // Float32Array
+              
+              // Convert to 16-bit PCM
+              const pcm16Array = new Int16Array(audioData.length)
+              for (let i = 0; i < audioData.length; i++) {
+                pcm16Array[i] = Math.max(-32768, Math.min(32767, Math.floor(audioData[i] * 32768)))
+              }
+              
+              // Send PCM data to main thread
+              this.port.postMessage(pcm16Array.buffer)
+            }
+            
+            return true
+          }
+        }
+        
+        registerProcessor('pcm-processor', PCMProcessor)
+      `
+
+      // Create blob URL for the processor
+      const blob = new Blob([processorCode], { type: 'application/javascript' })
+      const processorUrl = URL.createObjectURL(blob)
+
+      // Add the AudioWorklet module
+      await audioContext.audioWorklet.addModule(processorUrl)
+
+      const source = audioContext.createMediaStreamSource(stream)
+
+      // Store the stream for cleanup
+      mediaRecorderRef.current = { stream } as any
+
+      // Create AudioWorkletNode for raw audio processing
+      const workletNode = new AudioWorkletNode(audioContext, 'pcm-processor')
+      workletNodeRef.current = workletNode
+
+      workletNode.port.onmessage = (event) => {
+        if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || isPaused) {
+          return
+        }
+
+        const pcmData = event.data as ArrayBuffer
+        console.log(
+          `📤 Sending PCM audio chunk: ${pcmData.byteLength} bytes (${
+            new Int16Array(pcmData).length
+          } samples)`
+        )
+        wsRef.current.send(pcmData)
+      }
+
+      // Connect the audio processing chain
+      source.connect(workletNode)
+      workletNode.connect(audioContext.destination)
+
+      console.log('🎤 Starting PCM audio capture at 16kHz sample rate')
       setIsRecording(true)
       startTimer()
-    }
 
-    // Start recording immediately after setup
-    mediaRecorder.start()
+      // Cleanup the blob URL
+      URL.revokeObjectURL(processorUrl)
+    } catch (error) {
+      console.error('Error setting up PCM audio capture:', error)
+      createErrorToast(addToast, 'Failed to setup audio capture. Please try again.', {
+        title: 'Audio Setup Error'
+      })
+    }
   }
 
   const startTimer = () => {
@@ -78,57 +243,80 @@ const RecordingPage = () => {
   }
 
   const handlePauseResume = () => {
-    if (!mediaRecorderRef.current) return
+    if (!audioContextRef.current) return
 
     if (isPaused) {
-      mediaRecorderRef.current.resume()
+      // Resume audio context
+      if (audioContextRef.current.state === 'suspended') {
+        audioContextRef.current.resume()
+      }
       startTimer()
+      console.log('▶️ Audio recording resumed')
     } else {
-      mediaRecorderRef.current.pause()
+      // Suspend audio context
+      if (audioContextRef.current.state === 'running') {
+        audioContextRef.current.suspend()
+      }
       if (timerRef.current) {
         clearInterval(timerRef.current)
       }
+      console.log('⏸️ Audio recording paused')
     }
     setIsPaused(!isPaused)
   }
 
-  const handleEndCall = () => {
-    if (!mediaRecorderRef.current) return
+  const cleanupAudioResources = () => {
+    // Cleanup AudioContext and processor
+    if (workletNodeRef.current) {
+      workletNodeRef.current.disconnect()
+      workletNodeRef.current = null
+    }
 
-    mediaRecorderRef.current.stop()
+    if (audioContextRef.current) {
+      audioContextRef.current.close()
+      audioContextRef.current = null
+    }
+
+    // Stop media stream tracks
+    if (mediaRecorderRef.current?.stream) {
+      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop())
+    }
+
+    console.log('🧹 Audio resources cleaned up')
+  }
+
+  const handleEndCall = async () => {
+    // Cleanup audio resources
+    cleanupAudioResources()
+
     if (timerRef.current) {
       clearInterval(timerRef.current)
     }
 
-    // Create and upload the audio file
-    mediaRecorderRef.current.onstop = async () => {
-      const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' })
+    // Close WebSocket connection
+    if (wsRef.current) {
+      wsRef.current.close()
+    }
+
+    setIsRecording(false)
+    setIsPaused(false)
+
+    try {
+      // Save the call details
       const today = new Date().toISOString().split('T')[0]
-      const customFileName = `${userId}/${today}/${meetingId}/audio.webm`
-      const audioFile = new File([audioBlob], customFileName, { type: 'audio/webm' })
+      await createCall({
+        sender_id: userId,
+        meeting_id: meetingId,
+        audio_format: 'pcm',
+        date: today
+      })
 
-      try {
-        setIsUploading(true)
-        const fileUrl = await uploadFile(audioFile, customFileName)
-        console.log('File uploaded successfully:', fileUrl)
-
-        // Call the meeting notes endpoint
-        await createCall({
-          sender_id: userId,
-          meeting_id: meetingId,
-          audio_format: 'webm',
-          date: today
-        })
-
-        router.push(CALL_DETAILS_PAGE_ROUTE(meetingId))
-      } catch (error) {
-        console.error('Error processing recording:', error)
-        createErrorToast(addToast, 'Failed to process recording. Please try again.', {
-          title: 'Processing Error'
-        })
-      } finally {
-        setIsUploading(false)
-      }
+      router.push(CALL_DETAILS_PAGE_ROUTE(meetingId))
+    } catch (error) {
+      console.error('Error saving call:', error)
+      createErrorToast(addToast, 'Failed to save call details. Please try again.', {
+        title: 'Save Error'
+      })
     }
   }
 
@@ -140,16 +328,21 @@ const RecordingPage = () => {
       if (timerRef.current) {
         clearInterval(timerRef.current)
       }
-      if (mediaRecorderRef.current && isRecording) {
-        mediaRecorderRef.current.stop()
+      if (isRecording) {
+        cleanupAudioResources()
+      }
+      if (wsRef.current) {
+        wsRef.current.close()
       }
     }
   }, [])
 
   return (
     <Layout>
-      {isUploading && <LoadingOverlay text="Uploading your recording..." isTransparent={true} />}
-      <div className="relative flex flex-col items-center justify-between min-h-screen ">
+      {isConnecting && (
+        <LoadingOverlay text="Connecting to transcription service..." isTransparent={true} />
+      )}
+      <div className="relative flex flex-col items-center justify-between min-h-screen">
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-10 left-10 w-32 h-32 bg-blue-100 rounded-full opacity-20" />
@@ -157,15 +350,39 @@ const RecordingPage = () => {
           <div className="absolute top-1/3 right-20 w-24 h-24 bg-yellow-100 rounded-full opacity-20" />
         </div>
 
-        <div className="flex flex-col items-center w-full max-w-3xl relative z-10 py-8">
+        <div className="flex flex-col items-center w-full max-w-4xl relative z-10 py-8">
           {/* Header Section */}
-          <h1 className="text-2xl font-bold mb-4 text-center">Voice Recording Session</h1>
+          <h1 className="text-2xl font-bold mb-4 text-center">Live Transcription Session</h1>
           <p className="text-gray-600 mb-8 text-center max-w-lg">
-            Start speaking whenever you&apos;re ready. We&apos;ll transcribe your conversation and
-            help you analyze it.
+            Start speaking whenever you&apos;re ready. We&apos;ll transcribe your conversation in
+            real-time.
           </p>
 
-          {/* Animation and Timer Section */}
+          {/* Connection Status */}
+          <div className="flex items-center gap-2 mb-4">
+            <div
+              className={`w-3 h-3 rounded-full ${
+                connectionStatus === 'connected'
+                  ? 'bg-green-500'
+                  : connectionStatus === 'connecting'
+                  ? 'bg-yellow-500 animate-pulse'
+                  : connectionStatus === 'error'
+                  ? 'bg-red-500'
+                  : 'bg-gray-300'
+              }`}
+            />
+            <span className="text-sm font-medium">
+              {connectionStatus === 'connected'
+                ? 'Connected to transcription service'
+                : connectionStatus === 'connecting'
+                ? 'Connecting...'
+                : connectionStatus === 'error'
+                ? 'Connection error'
+                : 'Disconnected'}
+            </span>
+          </div>
+
+          {/* Animation Section */}
           <div className="w-64 h-64 mb-4">
             <Lottie animationData={recordingAnimation} loop={true} autoplay={true} />
           </div>
@@ -179,30 +396,50 @@ const RecordingPage = () => {
             />
             <span className="text-sm font-medium">
               {(() => {
-                if (!isRecording) return 'Starting Recording...'
+                if (!isRecording) return 'Ready to Record'
                 if (isPaused) return 'Recording Paused'
-                return 'Recording in Progress'
+                return 'Recording & Transcribing'
               })()}
             </span>
           </div>
 
-          <div className="text-4xl font-bold mb-4">{formatTime(recordingTime)}</div>
+          <div className="text-4xl font-bold mb-6">{formatTime(recordingTime)}</div>
+
+          {/* Transcription Results */}
+          {transcriptionResults.length > 0 && (
+            <div className="w-full max-w-2xl bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6 max-h-80 overflow-y-auto">
+              <h3 className="font-semibold mb-4 text-gray-800">Live Transcription</h3>
+              <div className="space-y-3">
+                {transcriptionResults.map((result, index) => (
+                  <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-medium text-blue-600">{result.speakerId}</span>
+                      <span className="text-xs text-gray-500">({result.language})</span>
+                      <span className="text-xs text-gray-400">{result.timestamp}s</span>
+                    </div>
+                    <p className="text-sm text-gray-800">{result.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Recording Tips */}
           <div className="bg-blue-50 rounded-lg p-6 mb-8 w-full max-w-xl">
-            <h3 className="font-semibold mb-3 text-blue-800">Tips for Better Recording:</h3>
+            <h3 className="font-semibold mb-3 text-blue-800">Tips for Better Transcription:</h3>
             <ul className="text-sm text-blue-700 space-y-2">
               <li>• Speak clearly and at a normal pace</li>
               <li>• Keep background noise to a minimum</li>
               <li>• Stay within 2 feet of your microphone</li>
-              <li>• Take breaks using the pause button if needed</li>
+              <li>• The service supports English and Hindi</li>
+              <li>• Different speakers will be automatically identified</li>
             </ul>
           </div>
 
           {/* Privacy Notice */}
           <div className="text-center text-sm text-gray-500">
             <p className="mb-2">🔒 Your recording is processed securely and confidentially</p>
-            <p>All data is encrypted and stored according to industry standards</p>
+            <p>Real-time transcription with automatic language detection</p>
           </div>
         </div>
 
@@ -212,7 +449,7 @@ const RecordingPage = () => {
             {/* Main control panel */}
             <div className="bg-white border border-gray-200 rounded-full shadow-lg backdrop-blur-sm">
               <div className="px-6 py-3 flex items-center gap-8">
-                {/* Recording info - now in a single line */}
+                {/* Recording info */}
                 <div className="flex items-center gap-4">
                   {/* Status with mic */}
                   <div className="flex items-center gap-2">
@@ -221,7 +458,7 @@ const RecordingPage = () => {
                       {(() => {
                         if (!isRecording) return 'Ready'
                         if (isPaused) return 'Paused'
-                        return 'Recording'
+                        return 'Live'
                       })()}
                     </span>
                   </div>
@@ -253,8 +490,9 @@ const RecordingPage = () => {
                   {/* Pause/Resume button */}
                   <button
                     onClick={handlePauseResume}
+                    disabled={!isRecording || connectionStatus !== 'connected'}
                     className={`
-                      p-3 rounded-full transition-all duration-200 
+                      p-3 rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed
                       ${
                         isPaused
                           ? 'bg-green-50 text-green-600 hover:bg-green-100'
@@ -269,7 +507,8 @@ const RecordingPage = () => {
                   {/* End Call button */}
                   <button
                     onClick={handleEndCall}
-                    className="p-3 bg-red-50 text-red-600 rounded-full hover:bg-red-100 transition-all duration-200"
+                    disabled={connectionStatus === 'connecting'}
+                    className="p-3 bg-red-50 text-red-600 rounded-full hover:bg-red-100 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="End recording"
                   >
                     <FaStop className="w-5 h-5" />

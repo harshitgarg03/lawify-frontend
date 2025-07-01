@@ -2,7 +2,7 @@ import {
   FiFolder,
   FiHome,
   FiMessageSquare,
-  // FiPenTool,
+  FiPenTool,
   FiSearch,
   FiTool,
   FiActivity
@@ -61,13 +61,13 @@ export interface NavigationItem {
 
 // Navigation Items
 export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
-  // {
-  //   icon: FiPenTool,
-  //   label: 'Transcribe',
-  //   route: TRANSCRIPTION_PAGE_ROUTE,
-  //   onClick: navigationFunctions.handleTranscribeClick,
-  //   description: 'Record calls with your clients and automatically track action items.'
-  // },
+  {
+    icon: FiPenTool,
+    label: 'Transcribe',
+    route: TRANSCRIPTION_PAGE_ROUTE,
+    onClick: navigationFunctions.handleTranscribeClick,
+    description: 'Record calls with your clients and automatically track action items.'
+  },
   {
     icon: FiTool,
     label: 'Craft',
