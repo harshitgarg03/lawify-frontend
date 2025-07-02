@@ -44,6 +44,7 @@ jobs:
           cp -r public deployment/
           cp package.json deployment/
           cp yarn.lock deployment/
+          cp -r node_modules deployment/
           
           # Copy config files if they exist
           cp next.config.js deployment/ 2>/dev/null || echo "No next.config.js found"
@@ -76,9 +77,6 @@ jobs:
 
       - name: Unzip artifact for deployment
         run: unzip release.zip
-      
-      - name: Install production dependencies
-        run: yarn install --production --frozen-lockfile
       
       - name: Login to Azure
         uses: azure/login@v2
