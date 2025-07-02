@@ -43,6 +43,11 @@ jobs:
           cp -r public deployment/ 2>/dev/null || true
           cp package.json deployment/
           cp yarn.lock deployment/
+          
+          # Ensure package.json has the correct start script for Azure
+          cd deployment
+          npm pkg set scripts.start="node server.js"
+          cd ..
           cp next.config.js deployment/ 2>/dev/null || true
           cp postcss.config.js deployment/ 2>/dev/null || true
           cp tailwind.config.js deployment/ 2>/dev/null || true
@@ -91,6 +96,10 @@ jobs:
                 flushResponse="false"
                 enableXFF="false"
                 promoteServerVars="" />
+              <!-- Environment variables for Next.js -->
+              <environmentVariables>
+                <add name="NODE_ENV" value="production" />
+              </environmentVariables>
             </system.webServer>
           </configuration>
           EOF
@@ -100,10 +109,37 @@ jobs:
           const { createServer } = require('http');
           const { parse } = require('url');
           const next = require('next');
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const path = require('path');
+
+          console.log('Starting Azure App Service deployment...');
+
+          // Check if node_modules exists, if not install dependencies
+          if (!fs.existsSync(path.join(__dirname, 'node_modules'))) {
+            console.log('Installing dependencies...');
+            try {
+              execSync('yarn install --frozen-lockfile --production', { stdio: 'inherit' });
+              console.log('Dependencies installed successfully.');
+            } catch (error) {
+              console.error('Failed to install dependencies:', error.message);
+              process.exit(1);
+            }
+          } else {
+            console.log('Dependencies already available.');
+          }
+
+          // Check if .next directory exists
+          if (!fs.existsSync(path.join(__dirname, '.next'))) {
+            console.error('Error: .next directory not found. Build may have failed.');
+            process.exit(1);
+          }
 
           const dev = process.env.NODE_ENV !== 'production';
           const hostname = 'localhost';
-          const port = process.env.PORT || 3000;
+          const port = process.env.PORT || 8080;
+
+          console.log(`Initializing Next.js app in ${dev ? 'development' : 'production'} mode...`);
 
           const app = next({ dev, hostname, port });
           const handle = app.getRequestHandler();
@@ -120,12 +156,15 @@ jobs:
               }
             })
             .once('error', (err) => {
-              console.error(err);
+              console.error('Server error:', err);
               process.exit(1);
             })
             .listen(port, () => {
-              console.log(`> Ready on http://${hostname}:${port}`);
+              console.log(`> Next.js app ready on http://${hostname}:${port}`);
             });
+          }).catch((err) => {
+            console.error('Failed to prepare Next.js app:', err);
+            process.exit(1);
           });
           EOF
 
