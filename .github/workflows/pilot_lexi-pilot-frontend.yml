@@ -150,7 +150,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: node-app
-          path: deployment/
+          path: .
 
       - name: Login to Azure using service principal
         uses: azure/login@v2
@@ -163,5 +163,5 @@ jobs:
         with:
           app-name: 'lexi-pilot-frontend'
           slot-name: 'pilot'
-          package: deployment/
+          package: .
           
