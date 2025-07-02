@@ -33,28 +33,107 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: yarn build
-
-      - name: Install production dependencies
-        run: yarn install --frozen-lockfile --production
 
       - name: Create deployment package
         run: |
           mkdir -p deployment
+          # Copy essential files for Azure deployment
           cp -r .next deployment/
           cp -r public deployment/ 2>/dev/null || true
-          cp -r node_modules deployment/
           cp package.json deployment/
           cp yarn.lock deployment/
-          [ -f next.config.js ] && cp next.config.js deployment/ || true
-          cd deployment && zip -r ../release.zip . && cd ..
+          cp next.config.js deployment/ 2>/dev/null || true
+          cp postcss.config.js deployment/ 2>/dev/null || true
+          cp tailwind.config.js deployment/ 2>/dev/null || true
+          cp tsconfig.json deployment/ 2>/dev/null || true
+          cp next-env.d.ts deployment/ 2>/dev/null || true
+          
+          # Create web.config for Azure App Service
+          cat > deployment/web.config << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <system.webServer>
+              <handlers>
+                <add name="iisnode" path="server.js" verb="*" modules="iisnode"/>
+              </handlers>
+              <rewrite>
+                <rules>
+                  <rule name="DynamicContent">
+                    <match url="/*" />
+                    <action type="Rewrite" url="server.js"/>
+                  </rule>
+                </rules>
+              </rewrite>
+              <iisnode
+                node_env="production"
+                nodeProcessCountPerApplication="1"
+                maxConcurrentRequestsPerProcess="1024"
+                maxNamedPipeConnectionRetry="3"
+                namedPipeConnectionTimeout="30000"
+                maxNamedPipeConnectionPoolSize="512"
+                maxNamedPipePooledConnectionAge="30000"
+                asyncCompletionThreadCount="0"
+                initialRequestBufferSize="4096"
+                maxRequestBufferSize="65536"
+                uncFileChangesPollingInterval="5000"
+                gracefulShutdownTimeout="60000"
+                loggingEnabled="true"
+                logDirectory="iisnode"
+                debuggingEnabled="false"
+                debugHeaderEnabled="false"
+                debuggerPortRange="5058-6058"
+                debuggerPathSegment="debug"
+                maxLogFileSizeInKB="128"
+                appendToExistingLog="false"
+                logFileFlushInterval="5000"
+                devErrorsEnabled="false"
+                flushResponse="false"
+                enableXFF="false"
+                promoteServerVars="" />
+            </system.webServer>
+          </configuration>
+          EOF
+          
+          # Create server.js for Azure App Service
+          cat > deployment/server.js << 'EOF'
+          const { createServer } = require('http');
+          const { parse } = require('url');
+          const next = require('next');
+
+          const dev = process.env.NODE_ENV !== 'production';
+          const hostname = 'localhost';
+          const port = process.env.PORT || 3000;
+
+          const app = next({ dev, hostname, port });
+          const handle = app.getRequestHandler();
+
+          app.prepare().then(() => {
+            createServer(async (req, res) => {
+              try {
+                const parsedUrl = parse(req.url, true);
+                await handle(req, res, parsedUrl);
+              } catch (err) {
+                console.error('Error occurred handling', req.url, err);
+                res.statusCode = 500;
+                res.end('internal server error');
+              }
+            })
+            .once('error', (err) => {
+              console.error(err);
+              process.exit(1);
+            })
+            .listen(port, () => {
+              console.log(`> Ready on http://${hostname}:${port}`);
+            });
+          });
+          EOF
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: release.zip
+          path: deployment/
 
   deploy:
     runs-on: ubuntu-latest
@@ -71,13 +150,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: node-app
+          path: deployment/
 
-      - name: Unzip artifact for deployment
-        run: |
-          mkdir -p extracted
-          unzip release.zip -d extracted
-          ls -la extracted/  # Debug: see what files are there
-      
       - name: Login to Azure using service principal
         uses: azure/login@v2
         with:
@@ -89,5 +163,5 @@ jobs:
         with:
           app-name: 'lexi-pilot-frontend'
           slot-name: 'pilot'
-          package: extracted
+          package: deployment/
           
