@@ -18,8 +18,7 @@ import {
   UserCaseQueueStatusResponse,
   CnrSearchParams,
   CnrSearchResponse,
-  CaseDetails,
-  CaseBasicInfo
+  CaseDetailsResponse
 } from '@models/caseSearch'
 
 const API_BASE_URL = getAPIBaseURL()
@@ -492,14 +491,17 @@ export const useHighCourtBenches = (stateId: number | null) => {
 }
 
 // Case Details API Functions
-export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetails> => {
+export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetailsResponse> => {
   try {
-    const response = await axios.get<CaseDetails>(`${API_BASE_URL}/case-details/${cnrNumber}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
+    const response = await axios.get<CaseDetailsResponse>(
+      `${API_BASE_URL}/case-details/${cnrNumber}`,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        }
       }
-    })
+    )
 
     return response.data
   } catch (error) {
@@ -524,9 +526,9 @@ export const useCaseDetails = (cnrNumber: string | null) => {
 }
 
 // Case Basic Info API Functions
-export const fetchCaseBasicInfo = async (cnrNumber: string): Promise<CaseBasicInfo> => {
+export const fetchCaseBasicInfo = async (cnrNumber: string): Promise<CnrSearchResponse> => {
   try {
-    const response = await axios.post<CaseBasicInfo>(
+    const response = await axios.post<CnrSearchResponse>(
       `${API_BASE_URL}/district-court-track/basic-info-by-cnr`,
       { cnr_number: cnrNumber },
       {
