@@ -77,10 +77,6 @@ jobs:
 
       - name: Unzip artifact for deployment
         run: unzip release.zip
-        
-      - name: Install production dependencies
-        run: yarn install --production --frozen-lockfile
-      
       
       - name: Login to Azure
         uses: azure/login@v2
