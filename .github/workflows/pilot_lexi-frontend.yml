@@ -42,15 +42,15 @@ jobs:
           # Copy essential files and folders
           cp -r .next deployment/
           cp -r public deployment/
-          cp -r node_modules deployment/
           cp package.json deployment/
           cp yarn.lock deployment/
+          
+          # Copy config files if they exist
           cp next.config.js deployment/ 2>/dev/null || echo "No next.config.js found"
           cp next-env.d.ts deployment/ 2>/dev/null || echo "No next-env.d.ts found"
-          
-          # Copy other config files if they exist
           cp postcss.config.js deployment/ 2>/dev/null || echo "No postcss.config.js found"
           cp tailwind.config.js deployment/ 2>/dev/null || echo "No tailwind.config.js found"
+          cp tsconfig.json deployment/ 2>/dev/null || echo "No tsconfig.json found"
           
           # Create zip from deployment directory
           cd deployment && zip -r ../release.zip . && cd ..
@@ -76,6 +76,9 @@ jobs:
 
       - name: Unzip artifact for deployment
         run: unzip release.zip
+      
+      - name: Install production dependencies
+        run: yarn install --production --frozen-lockfile
       
       - name: Login to Azure
         uses: azure/login@v2
