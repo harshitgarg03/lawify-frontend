@@ -29,7 +29,9 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
         <ClerkProvider
-          publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+          publishableKey={
+            process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_build_placeholder_key'
+          }
           appearance={{
             elements: {
               footer: 'hidden'
