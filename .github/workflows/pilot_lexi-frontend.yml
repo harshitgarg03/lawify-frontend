@@ -36,6 +36,7 @@ jobs:
 
       - name: Copy static files
         run: |
+          mkdir -p ./.next/standalone/.next
           cp -R ./public ./.next/standalone/public
           cp -R ./.next/static ./.next/standalone/.next/static
 
@@ -51,10 +52,6 @@ jobs:
     permissions:
       id-token: write #This is required for requesting the JWT
       contents: read #This is required for actions/checkout
-
-    environment:
-      name: Pilot
-      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
 
     steps:
       - name: Download artifact from build job
