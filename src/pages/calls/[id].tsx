@@ -8,6 +8,7 @@ import IconButton from '@components/Button/IconButton'
 import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { parseTimestamps, removeTimestamps } from '@helpers/call'
 
 const CallDetailsPage = () => {
   const router = useRouter()
@@ -50,7 +51,7 @@ const CallDetailsPage = () => {
                 <h2 className="text-lg font-semibold text-gray-900">Call Notes</h2>
               </div>
               <div className="p-6">
-                <MarkdownRenderer markdownContent={callDetails.meeting_notes} />
+                <MarkdownRenderer markdownContent={parseTimestamps(callDetails.meeting_notes)} />
               </div>
             </div>
 
@@ -105,7 +106,9 @@ const CallDetailsPage = () => {
                 <h2 className="text-lg font-semibold text-gray-900">Transcription</h2>
               </div>
               <div className="p-6">
-                <MarkdownRenderer markdownContent={callDetails.meeting_transcription} />
+                <MarkdownRenderer
+                  markdownContent={removeTimestamps(callDetails.meeting_transcription)}
+                />
               </div>
             </div>
           </div>
@@ -115,4 +118,4 @@ const CallDetailsPage = () => {
   )
 }
 
-export default CallDetailsPage 
+export default CallDetailsPage

@@ -41,6 +41,7 @@ const RecordingPage = () => {
   const [meetingId] = useState(() => uuidv4())
   const { id: userId } = useSelector((state: RootState) => state.user)
   const [isConnecting, setIsConnecting] = useState(false)
+  const [isEndingCall, setIsEndingCall] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState<
     'disconnected' | 'connecting' | 'connected' | 'error'
   >('disconnected')
@@ -343,6 +344,8 @@ const RecordingPage = () => {
   }
 
   const handleEndCall = async () => {
+    setIsEndingCall(true)
+
     // Cleanup audio resources
     cleanupAudioResources()
 
@@ -378,6 +381,7 @@ const RecordingPage = () => {
       createErrorToast(addToast, 'Failed to save call details. Please try again.', {
         title: 'Save Error'
       })
+      setIsEndingCall(false) // Reset loading state on error
     }
   }
 
@@ -406,6 +410,8 @@ const RecordingPage = () => {
       {isConnecting && (
         <LoadingOverlay text="Connecting to transcription service..." isTransparent={true} />
       )}
+
+      {isEndingCall && <LoadingOverlay text="Saving call details..." isTransparent={false} />}
       <div className="relative flex flex-col items-center justify-between min-h-screen">
         {/* Background Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
