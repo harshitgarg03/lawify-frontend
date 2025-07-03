@@ -37,17 +37,17 @@ const CallDetailsPage = () => {
       <div className="p-8 h-full relative">
         <div className="px-8">
           {/* Header with back button */}
-          <div className="flex items-center gap-4 mb-6">
+          <div className="flex items-center gap-4 mb-8">
             <IconButton icon={<FaArrowLeft />} onClick={handleBack} size={5} />
-            <h2 className="text-2xl font-semibold">{callDetails.meeting_name}</h2>
+            <h1 className="text-2xl font-semibold text-gray-900">{callDetails.meeting_name}</h1>
           </div>
 
           {/* Content sections */}
           <div className="space-y-8">
             {/* Notes Section */}
-            <div className="rounded-lg border border-border_color-primary overflow-hidden">
-              <div className="bg-gray-50 px-6 py-4 border-b border-border_color-primary">
-                <h3 className="font-semibold text-lg">Call Notes</h3>
+            <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">Call Notes</h2>
               </div>
               <div className="p-6">
                 <MarkdownRenderer markdownContent={callDetails.meeting_notes} />
@@ -56,45 +56,41 @@ const CallDetailsPage = () => {
 
             {/* Cross Questions Section */}
             {callDetails.cross_questions && callDetails.cross_questions.length > 0 && (
-              <div className="rounded-lg border border-border_color-primary overflow-hidden">
-                <div className="bg-gray-50 px-6 py-4 border-b border-border_color-primary">
-                  <h3 className="font-semibold text-lg">Cross Questions</h3>
+              <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h2 className="text-lg font-semibold text-gray-900">Cross Questions</h2>
                 </div>
                 <div className="p-6">
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {callDetails.cross_questions.map((question, index) => (
-                      <div
-                        key={question.id}
-                        className="border border-gray-200 rounded-lg p-4 bg-gradient-to-br from-blue-50 to-indigo-50"
-                      >
+                      <div key={question.id}>
                         <div className="flex items-start gap-3">
-                          <div className="flex-shrink-0 w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-sm font-semibold">
-                            {index + 1}
-                          </div>
+                          <span className="flex-shrink-0 text-sm font-medium text-gray-500 mt-1">
+                            {index + 1}.
+                          </span>
                           <div className="flex-1">
-                            <h4 className="font-medium text-gray-900 mb-2">{question.question}</h4>
+                            <p className="text-gray-900 font-medium mb-3">{question.question}</p>
                             {question.answer ? (
-                              <div className="bg-white rounded-md p-3 border border-gray-100">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                  <span className="text-sm font-medium text-green-700">Answer</span>
-                                </div>
-                                <p className="text-gray-700">{question.answer}</p>
-                              </div>
-                            ) : (
                               <div className="bg-gray-50 rounded-md p-3 border border-gray-100">
                                 <div className="flex items-center gap-2 mb-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  <span className="text-sm font-medium text-gray-700">Answer</span>
+                                </div>
+                                <p className="text-gray-700 text-sm leading-relaxed">
+                                  {question.answer}
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="bg-amber-50 rounded-md p-3 border border-amber-100">
+                                <div className="flex items-center gap-2">
                                   <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
                                   <span className="text-sm font-medium text-amber-700">
                                     Pending Response
                                   </span>
                                 </div>
-                                <p className="text-gray-500 italic">
-                                  This question has not been answered yet.
-                                </p>
                               </div>
-                                                         )}
-                           </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -104,9 +100,9 @@ const CallDetailsPage = () => {
             )}
 
             {/* Transcription Section */}
-            <div className="rounded-lg border border-border_color-primary overflow-hidden">
-              <div className="bg-gray-50 px-6 py-4 border-b border-border_color-primary">
-                <h3 className="font-semibold text-lg">Transcription</h3>
+            <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">Transcription</h2>
               </div>
               <div className="p-6">
                 <MarkdownRenderer markdownContent={callDetails.meeting_transcription} />
