@@ -1,14 +1,14 @@
 import axios from 'axios'
 import { getAPIBaseURL } from '@constants/env.constants'
 import { useQuery } from '@tanstack/react-query'
+import { TranscriptionResult } from '@models/scribe'
 
 const API_BASE_URL = getAPIBaseURL()
 
 interface CallRequest {
   sender_id: number
   meeting_id: string
-  audio_format: string
-  date: string
+  transcription_results: TranscriptionResult[]
 }
 
 interface CallResponse {

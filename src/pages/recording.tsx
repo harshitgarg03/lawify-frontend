@@ -19,14 +19,7 @@ import {
   type CrossQuestioningMessage,
   type CrossQuestioningResponse
 } from '@api/crossQuestioning'
-
-interface TranscriptionResult {
-  text: string
-  language: string
-  speakerId: string
-  timestamp: string
-  is_intermediate: boolean
-}
+import { TranscriptionResult } from '@models/scribe'
 
 const RecordingPage = () => {
   const [isRecording, setIsRecording] = useState(false)
@@ -355,6 +348,7 @@ const RecordingPage = () => {
 
     if (timerRef.current) {
       clearInterval(timerRef.current)
+      timerRef.current = null
     }
 
     // Clear cross questions interval
@@ -372,13 +366,10 @@ const RecordingPage = () => {
     setIsPaused(false)
 
     try {
-      // Save the call details
-      const today = new Date().toISOString().split('T')[0]
       await createCall({
         sender_id: userId,
         meeting_id: meetingId,
-        audio_format: 'pcm',
-        date: today
+        transcription_results: allFinalizedMessages
       })
 
       router.push(CALL_DETAILS_PAGE_ROUTE(meetingId))
