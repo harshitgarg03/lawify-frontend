@@ -30,7 +30,6 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
       <QueryClientProvider client={queryClient}>
         <ClerkProvider
           publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-          frontendApi={process.env.NEXT_PUBLIC_CLERK_FRONTEND_API}
           appearance={{
             elements: {
               footer: 'hidden'
