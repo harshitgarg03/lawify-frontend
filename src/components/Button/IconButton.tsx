@@ -1,9 +1,8 @@
 import React from 'react'
-import { GenericFunction } from '@models/general'
 
 interface Props {
   icon: React.ReactElement<{ className?: string }>
-  onClick: GenericFunction<any>
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
   size?: number
   overrideStyle?: string
 }

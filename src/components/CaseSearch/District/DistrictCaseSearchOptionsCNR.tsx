@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CnrSearchParams } from '@models/caseSearch'
+import { CnrSearchParams, CnrSearchResponse } from '@models/caseSearch'
 import { useCnrSearch, useUserCnrQueueStatus } from '@api/caseSearch'
 import { DataTable, Column } from '@components/Table'
 import { useSelector } from 'react-redux'
@@ -10,6 +10,19 @@ import SelectAllCheckbox from '@components/CaseSearch/SelectAllCheckbox'
 import AddSelectedCasesButton from '@components/CaseSearch/AddSelectedCasesButton'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
 import { isCnrInQueue, getCnrStatus } from '@helpers/caseQueue'
+
+// Interface for the formatted case data used in the table
+interface FormattedCaseData extends CnrSearchResponse {
+  case_number: string
+  case_type: string
+  court_name: string
+  petitioner_names: string
+  respondent_names: string
+  case_status: string
+  cnr_number: string
+  filing_date: string
+  registration_date: string
+}
 
 const DistrictCaseSearchOptionsCNR = () => {
   const [cnrNumber, setCnrNumber] = useState('')
@@ -100,7 +113,7 @@ const DistrictCaseSearchOptionsCNR = () => {
   )
 
   // Define cell renderer for selection column
-  const renderSelectionCell = (item: any) => {
+  const renderSelectionCell = (item: FormattedCaseData) => {
     const cnrNumberValue = item.cnr_number
     const isInQueue = cnrNumberValue ? isCaseInQueue(cnrNumberValue) : false
 
@@ -118,21 +131,21 @@ const DistrictCaseSearchOptionsCNR = () => {
   }
 
   // Define cell renderer for petitioner column
-  const renderPetitionerCell = (item: any) => (
+  const renderPetitionerCell = (item: FormattedCaseData) => (
     <div className="truncate" title={item.petitioner_names}>
       {item.petitioner_names}
     </div>
   )
 
   // Define cell renderer for respondent column
-  const renderRespondentCell = (item: any) => (
+  const renderRespondentCell = (item: FormattedCaseData) => (
     <div className="truncate" title={item.respondent_names}>
       {item.respondent_names}
     </div>
   )
 
   // Define cell renderer for actions column
-  const renderActionsCell = (item: any) => {
+  const renderActionsCell = (item: FormattedCaseData) => {
     const cnrNumberValue = item.cnr_number
 
     if (cnrNumberValue && isCaseInQueue(cnrNumberValue)) {
