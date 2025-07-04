@@ -1,3 +1,6 @@
+process.env.CLERK_API_URL = 'https://api.clerk.com'
+process.env.CLERK_FRONTEND_API = 'moving-sturgeon-62.clerk.accounts.dev'
+
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 
 const isPublicRoute = createRouteMatcher(['/sign-in(.*)', '/sign-up(.*)', '/'])

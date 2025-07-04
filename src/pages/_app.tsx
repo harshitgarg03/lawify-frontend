@@ -1,3 +1,6 @@
+process.env.CLERK_API_URL = 'https://api.clerk.com'
+process.env.CLERK_FRONTEND_API = 'moving-sturgeon-62.clerk.accounts.dev'
+
 import '@styles/scrollbar.css'
 import '@styles/tailwind.css'
 import { ModalProvider, ToastProvider } from '@apideck/components'
