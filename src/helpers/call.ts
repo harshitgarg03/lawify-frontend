@@ -27,7 +27,7 @@ export const parseTimestamps = (text: string): string => {
 export const parseTimestampsUTC = (text: string): string => {
   const timestampRegex = /<timestamp=(\d+)>/g
 
-  return text.replace(timestampRegex, (match, timestamp) => {
+  return text.replace(timestampRegex, (_, timestamp) => {
     const date = new Date(parseInt(timestamp) * 1000) // Convert to milliseconds
 
     const day = date.getUTCDate().toString().padStart(2, '0')
