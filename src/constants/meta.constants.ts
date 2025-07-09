@@ -1,5 +1,5 @@
 export const META_DEFAULT_PROPS = {
   title: 'Lexi',
-  description: 'AI Powered Legal Counsel',
+  description: 'Agentic workfloes for the 10x lawyer',
   favicon: '/img/logos/lexi.png'
 }

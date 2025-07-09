@@ -5,7 +5,8 @@ import {
   CourtComplex,
   CourtEstablishment,
   CaseType,
-  CaseNumberSearchParams
+  CaseNumberSearchParams,
+  CaseListItem
 } from '@models/caseSearch'
 import { Option } from '@models/forum'
 import { useCaseTypes, useCaseNumberSearch, useUserCnrQueueStatus } from '@api/caseSearch'
@@ -99,7 +100,7 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
   )
 
   // Define cell renderer for selection column
-  const renderSelectionCell = (item: any) => {
+  const renderSelectionCell = (item: CaseListItem) => {
     const cnrNumber = item.cnr_number
     const isInQueue = cnrNumber ? isCaseInQueue(cnrNumber) : false
 
@@ -117,7 +118,7 @@ const DistrictCaseSearchOptionsCaseNumber: React.FC<DistrictCaseSearchOptionsCas
   }
 
   // Define cell renderer for actions column
-  const renderActionsCell = (item: any) => {
+  const renderActionsCell = (item: CaseListItem) => {
     const cnrNumber = item.cnr_number
 
     if (cnrNumber && isCaseInQueue(cnrNumber)) {

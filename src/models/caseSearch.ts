@@ -156,56 +156,73 @@ export interface CnrSearchResponse {
   'Respondent/Defendant Details': Respondent[]
 }
 
-export interface CaseBasicInfo {
-  'Case Type': string
-  'Filing Number': string
-  'Filing Date': string
-  'Registration Number': string
-  'Registration Date': string
-  'CNR Number': string
-  'Case Stage': string
-  'Petitioner/Applicant Details': Array<{
-    Petitioner: string
-    Advocate?: string
-  }>
-  'Respondent/Defendant Details': Array<{
-    Respondent: string
-    Advocate?: string
-  }>
+// NEW SCHEMA - To be used for fetching comprehensive case details
+export interface BasicInformation {
+  case_type: string
+  filing_number: string
+  filing_date: string
+  registration_number: string
+  registration_date: string
+  case_stage: string
+}
+
+export interface QueueInformation {
+  added_at: string
+  processed_at: string | null
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  error_message?: string | null
+}
+
+export interface Party {
+  party_name: string
+  advocate_name: string
+}
+
+export interface PartyInformation {
+  petitioners: Party[]
+  respondents: Party[]
+}
+
+export interface ActAndSection {
+  act_name: string
+  section: string
+}
+
+export interface Order {
+  order_date: string
+  order_details: string
+  order_number: string
+  BlobUri?: string // Assuming BlobUri might be part of the order
 }
 
 export interface CaseHistory {
-  Judge: string
-  'Business on Date': string
-  'Hearing Date': string
-  'Purpose of Hearing': string
+  judge: string
+  business_date: string
+  hearing_date: string
+  purpose: string
 }
 
 export interface CaseTransfer {
-  'Registration Number': string
-  'Transfer Date': string
-  'From Court Number and Judge': string
-  'To Court Number and Judge': string
+  id: number
+  registration_number: string | null
+  transfer_date: string | null
+  from_court: string | null
+  to_court: string | null
 }
 
-export interface CaseOrder {
-  'Order Number': string
-  'Order Date': string
-  'Order Details': string
-  Filename: string
-  'Case Val': string
-  Onclick: string
-  Downloaded: boolean
-  BlobPath: string
-  BlobUri: string
+export interface CaseDetailsData {
+  cnr_number: string
+  basic_information: BasicInformation
+  queue_information: QueueInformation
+  party_information: PartyInformation
+  acts_and_sections: ActAndSection[]
+  orders: Order[]
+  history: CaseHistory[]
+  transfers: CaseTransfer[]
 }
 
-export interface CaseDetails extends CaseBasicInfo {
-  Acts: Array<{
-    'Under Act(s)': string
-    'Under Section(s)': string
-  }>
-  History: CaseHistory[]
-  'Case Transfers': CaseTransfer[]
-  Orders: CaseOrder[]
+export interface CaseDetailsResponse {
+  message: string
+  success: boolean
+  data: CaseDetailsData
 }

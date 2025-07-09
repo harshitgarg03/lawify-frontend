@@ -1,24 +1,32 @@
 import axios from 'axios'
 import { getAPIBaseURL } from '@constants/env.constants'
 import { useQuery } from '@tanstack/react-query'
+import { TranscriptionResult } from '@models/scribe'
 
 const API_BASE_URL = getAPIBaseURL()
 
 interface CallRequest {
   sender_id: number
   meeting_id: string
-  audio_format: string
-  date: string
+  transcription_results: TranscriptionResult[]
 }
 
 interface CallResponse {
-  id: number
-  meeting_notes: string
+  meeting_id: string
+  success: boolean
 }
 
 export interface UserCall {
   meeting_id: string
   meeting_name: string
+}
+
+export interface CrossQuestion {
+  id: number
+  question: string
+  answer?: string
+  created_at: string
+  updated_at: string
 }
 
 export interface CallDetails {
@@ -27,6 +35,7 @@ export interface CallDetails {
   meeting_notes: string
   meeting_transcription: string
   azure_blob_url: string
+  cross_questions?: CrossQuestion[]
 }
 
 export const createCall = async (

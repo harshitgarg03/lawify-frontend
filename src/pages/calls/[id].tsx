@@ -8,6 +8,7 @@ import IconButton from '@components/Button/IconButton'
 import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { parseTimestamps, removeTimestamps } from '@helpers/call'
 
 const CallDetailsPage = () => {
   const router = useRouter()
@@ -37,47 +38,79 @@ const CallDetailsPage = () => {
       <div className="p-8 h-full relative">
         <div className="px-8">
           {/* Header with back button */}
-          <div className="flex items-center gap-4 mb-6">
+          <div className="flex items-center gap-4 mb-8">
             <IconButton icon={<FaArrowLeft />} onClick={handleBack} size={5} />
-            <h2 className="text-2xl font-semibold">{callDetails.meeting_name}</h2>
+            <h1 className="text-2xl font-semibold text-gray-900">{callDetails.meeting_name}</h1>
           </div>
 
           {/* Content sections */}
           <div className="space-y-8">
-            {/* Transcription Section */}
-            <div className="rounded-lg border border-border_color-primary overflow-hidden">
-              <div className="bg-gray-50 px-6 py-4 border-b border-border_color-primary">
-                <h3 className="font-semibold text-lg">Transcription</h3>
-              </div>
-              <div className="p-6">
-                <MarkdownRenderer markdownContent={callDetails.meeting_transcription} />
-              </div>
-            </div>
-
             {/* Notes Section */}
-            <div className="rounded-lg border border-border_color-primary overflow-hidden">
-              <div className="bg-gray-50 px-6 py-4 border-b border-border_color-primary">
-                <h3 className="font-semibold text-lg">Call Notes</h3>
+            <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">Call Notes</h2>
               </div>
               <div className="p-6">
-                <MarkdownRenderer markdownContent={callDetails.meeting_notes} />
+                <MarkdownRenderer markdownContent={parseTimestamps(callDetails.meeting_notes)} />
               </div>
             </div>
 
-            {/* Audio Section */}
-            {callDetails.azure_blob_url && (
-              <div className="rounded-lg border border-border_color-primary overflow-hidden">
-                <div className="bg-gray-50 px-6 py-4 border-b border-border_color-primary">
-                  <h3 className="font-semibold text-lg">Audio Recording</h3>
+            {/* Cross Questions Section */}
+            {callDetails.cross_questions && callDetails.cross_questions.length > 0 && (
+              <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+                <div className="px-6 py-4 border-b border-gray-200">
+                  <h2 className="text-lg font-semibold text-gray-900">Cross Questions</h2>
                 </div>
                 <div className="p-6">
-                  <audio controls className="w-full">
-                    <source src={callDetails.azure_blob_url} type="audio/mpeg" />
-                    Your browser does not support the audio element.
-                  </audio>
+                  <div className="space-y-4">
+                    {callDetails.cross_questions.map((question, index) => (
+                      <div key={question.id}>
+                        <div className="flex items-start gap-3">
+                          <span className="flex-shrink-0 text-sm font-medium text-gray-500 mt-1">
+                            {index + 1}.
+                          </span>
+                          <div className="flex-1">
+                            <p className="text-gray-900 font-medium mb-3">{question.question}</p>
+                            {question.answer ? (
+                              <div className="bg-gray-50 rounded-md p-3 border border-gray-100">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  <span className="text-sm font-medium text-gray-700">Answer</span>
+                                </div>
+                                <p className="text-gray-700 text-sm leading-relaxed">
+                                  {question.answer}
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="bg-amber-50 rounded-md p-3 border border-amber-100">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                                  <span className="text-sm font-medium text-amber-700">
+                                    Pending Response
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
+
+            {/* Transcription Section */}
+            <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900">Transcription</h2>
+              </div>
+              <div className="p-6">
+                <MarkdownRenderer
+                  markdownContent={removeTimestamps(callDetails.meeting_transcription)}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>

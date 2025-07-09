@@ -1,42 +1,48 @@
 import { NextPage } from 'next'
 import { useRouter } from 'next/router'
 import Layout from '@components/Layout/Layout'
-import { useSelector } from 'react-redux'
-import { RootState } from '@redux/store'
-import { useUserCaseQueue, useCaseBasicInfo, useCaseDetails } from '@api/caseSearch'
+import { useCaseDetails } from '@api/caseSearch'
 import Button from '@components/Button/Button'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
 import { FaFileAlt, FaHistory, FaExchangeAlt, FaGavel } from 'react-icons/fa'
+import { Party, ActAndSection, CaseHistory, CaseTransfer, Order } from '@models/caseSearch'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: queueItems } = useUserCaseQueue(userId)
-  const { data: caseInfo, isLoading: isLoadingCaseInfo } = useCaseBasicInfo(cnrno as string)
-  const { data: detailedCaseInfo, isLoading: isLoadingDetailedInfo } = useCaseDetails(
+  const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
     cnrno as string
   )
-
-  // Find the specific case from queue
-  const queueItem = queueItems?.find((item) => item.cnr_number === cnrno)
 
   const handleBack = () => {
     router.push('/track')
   }
 
-  if (!queueItem) {
+  if (isLoadingCaseInfo) {
+    return (
+      <Layout>
+        <div className="p-8 text-center">Loading case details...</div>
+      </Layout>
+    )
+  }
+
+  if (!caseDetailsResponse || !caseDetailsResponse.success) {
     return (
       <Layout>
         <div className="p-8">
           <div className="flex items-center gap-4 mb-6">
             <Button text="Back" onClick={handleBack} bg="black" />
           </div>
-          <div className="text-center text-gray-500">Case not found</div>
+          <div className="text-center text-gray-500">
+            Failed to load case details.
+            {caseDetailsResponse?.message && ` Error: ${caseDetailsResponse.message}`}
+          </div>
         </div>
       </Layout>
     )
   }
+
+  const { data: caseInfo } = caseDetailsResponse
 
   return (
     <Layout>
@@ -52,10 +58,10 @@ const CaseDetailsPage: NextPage = () => {
               <div>
                 <h1 className="text-2xl font-semibold mb-2">Case Details</h1>
                 <div className="text-text_color-secondary font-medium">
-                  CNR Number: {queueItem.cnr_number}
+                  CNR Number: {caseInfo.cnr_number}
                 </div>
               </div>
-              <CaseQueueStatusBadge status={queueItem.status} />
+              <CaseQueueStatusBadge status={caseInfo.queue_information.status} />
             </div>
           </div>
 
@@ -70,42 +76,36 @@ const CaseDetailsPage: NextPage = () => {
                   <h2 className="text-lg font-medium">Basic Information</h2>
                 </div>
                 <div className="space-y-4">
-                  {isLoadingCaseInfo ? (
-                    <div className="animate-pulse space-y-4">
-                      {[...Array(6)].map((_, i) => (
-                        <div key={i} className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      ))}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <div className="text-sm text-gray-500">Case Type</div>
+                      <div className="font-medium">{caseInfo.basic_information.case_type}</div>
                     </div>
-                  ) : caseInfo ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <div className="text-sm text-gray-500">Case Type</div>
-                        <div className="font-medium">{caseInfo['Case Type']}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Filing Number</div>
-                        <div className="font-medium">{caseInfo['Filing Number']}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Filing Date</div>
-                        <div className="font-medium">{caseInfo['Filing Date']}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Registration Number</div>
-                        <div className="font-medium">{caseInfo['Registration Number']}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Registration Date</div>
-                        <div className="font-medium">{caseInfo['Registration Date']}</div>
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500">Case Stage</div>
-                        <div className="font-medium">{caseInfo['Case Stage']}</div>
+                    <div>
+                      <div className="text-sm text-gray-500">Filing Number</div>
+                      <div className="font-medium">{caseInfo.basic_information.filing_number}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-gray-500">Filing Date</div>
+                      <div className="font-medium">{caseInfo.basic_information.filing_date}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-gray-500">Registration Number</div>
+                      <div className="font-medium">
+                        {caseInfo.basic_information.registration_number}
                       </div>
                     </div>
-                  ) : (
-                    <div className="text-gray-500">Failed to load case information</div>
-                  )}
+                    <div>
+                      <div className="text-sm text-gray-500">Registration Date</div>
+                      <div className="font-medium">
+                        {caseInfo.basic_information.registration_date}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-gray-500">Case Stage</div>
+                      <div className="font-medium">{caseInfo.basic_information.case_stage}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -116,58 +116,66 @@ const CaseDetailsPage: NextPage = () => {
                   <h2 className="text-lg font-medium">Party Information</h2>
                 </div>
                 <div className="space-y-6">
-                  {isLoadingCaseInfo ? (
-                    <div className="animate-pulse space-y-4">
-                      {[...Array(4)].map((_, i) => (
-                        <div key={i} className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      ))}
+                  <>
+                    <div>
+                      <h3 className="text-sm font-medium text-gray-500 mb-3">
+                        Petitioner/Applicant
+                      </h3>
+                      <div className="space-y-3">
+                        {caseInfo.party_information.petitioners &&
+                        caseInfo.party_information.petitioners.length > 0 ? (
+                          caseInfo.party_information.petitioners.map(
+                            (petitioner: Party, index: number) => (
+                              <div
+                                key={`petitioner-${petitioner.party_name}-${index}`}
+                                className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                              >
+                                <div className="font-medium">{petitioner.party_name}</div>
+                                {petitioner.advocate_name && (
+                                  <div className="text-sm text-gray-600 mt-1">
+                                    Advocate: {petitioner.advocate_name}
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          )
+                        ) : (
+                          <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                            No Petitioner/Applicant details available.
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  ) : caseInfo ? (
-                    <>
-                      <div>
-                        <h3 className="text-sm font-medium text-gray-500 mb-3">
-                          Petitioner/Applicant
-                        </h3>
-                        <div className="space-y-3">
-                          {caseInfo['Petitioner/Applicant Details'].map((petitioner, index) => (
-                            <div
-                              key={index}
-                              className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                            >
-                              <div className="font-medium">{petitioner.Petitioner}</div>
-                              {petitioner.Advocate && (
-                                <div className="text-sm text-gray-600 mt-1">
-                                  Advocate: {petitioner.Advocate}
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                    <div>
+                      <h3 className="text-sm font-medium text-gray-500 mb-3">
+                        Respondent/Defendant
+                      </h3>
+                      <div className="space-y-3">
+                        {caseInfo.party_information.respondents &&
+                        caseInfo.party_information.respondents.length > 0 ? (
+                          caseInfo.party_information.respondents.map(
+                            (respondent: Party, index: number) => (
+                              <div
+                                key={`respondent-${respondent.party_name}-${index}`}
+                                className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                              >
+                                <div className="font-medium">{respondent.party_name}</div>
+                                {respondent.advocate_name && (
+                                  <div className="text-sm text-gray-600 mt-1">
+                                    Advocate: {respondent.advocate_name}
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          )
+                        ) : (
+                          <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                            No Respondent/Defendant details available.
+                          </div>
+                        )}
                       </div>
-                      <div>
-                        <h3 className="text-sm font-medium text-gray-500 mb-3">
-                          Respondent/Defendant
-                        </h3>
-                        <div className="space-y-3">
-                          {caseInfo['Respondent/Defendant Details'].map((respondent, index) => (
-                            <div
-                              key={index}
-                              className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                            >
-                              <div className="font-medium">{respondent.Respondent}</div>
-                              {respondent.Advocate && (
-                                <div className="text-sm text-gray-600 mt-1">
-                                  Advocate: {respondent.Advocate}
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-gray-500">Failed to load party information</div>
-                  )}
+                    </div>
+                  </>
                 </div>
               </div>
             </div>
@@ -181,135 +189,139 @@ const CaseDetailsPage: NextPage = () => {
                   <div>
                     <div className="text-sm text-gray-500">Added At</div>
                     <div className="font-medium">
-                      {new Date(queueItem.added_at).toLocaleString()}
+                      {new Date(caseInfo.queue_information.added_at).toLocaleString()}
                     </div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-500">Processed At</div>
                     <div className="font-medium">
-                      {queueItem.processed_at
-                        ? new Date(queueItem.processed_at).toLocaleString()
+                      {caseInfo.queue_information.processed_at
+                        ? new Date(caseInfo.queue_information.processed_at).toLocaleString()
                         : '-'}
                     </div>
                   </div>
-                  {queueItem.error_message && (
+                  {caseInfo.queue_information.error_message && (
                     <div>
                       <div className="text-sm text-gray-500">Error Message</div>
-                      <div className="font-medium text-red-600">{queueItem.error_message}</div>
+                      <div className="font-medium text-red-600">
+                        {caseInfo.queue_information.error_message}
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Acts Information */}
-              {!isLoadingDetailedInfo &&
-                detailedCaseInfo?.Acts &&
-                detailedCaseInfo.Acts.length > 0 && (
-                  <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <FaFileAlt className="text-primary-600 text-xl" />
-                      <h2 className="text-lg font-medium">Acts & Sections</h2>
+              <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <FaFileAlt className="text-primary-600 text-xl" />
+                  <h2 className="text-lg font-medium">Acts & Sections</h2>
+                </div>
+                <div className="space-y-3">
+                  {caseInfo.acts_and_sections && caseInfo.acts_and_sections.length > 0 ? (
+                    caseInfo.acts_and_sections.map((act: ActAndSection, index: number) => (
+                      <div
+                        key={`act-${act.act_name}-${index}`}
+                        className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                      >
+                        <div className="font-medium">{act.act_name}</div>
+                        <div className="text-sm text-gray-600 mt-1">{act.section}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-sm text-gray-500">
+                      No Acts & Sections information available.
                     </div>
-                    <div className="space-y-3">
-                      {detailedCaseInfo.Acts.map((act, index) => (
-                        <div
-                          key={index}
-                          className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                        >
-                          <div className="font-medium">{act['Under Act(s)']}</div>
-                          <div className="text-sm text-gray-600 mt-1">
-                            {act['Under Section(s)']}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Case History & Transfers */}
-          {!isLoadingDetailedInfo && detailedCaseInfo && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Case History */}
-              {detailedCaseInfo.History && detailedCaseInfo.History.length > 0 && (
-                <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-                  <div className="flex items-center gap-2 mb-6">
-                    <FaHistory className="text-primary-600 text-xl" />
-                    <h2 className="text-lg font-medium">Case History</h2>
-                  </div>
-                  <div className="space-y-4">
-                    {detailedCaseInfo.History.map((history, index) => (
-                      <div key={index} className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="font-medium">{history.Judge}</div>
-                            <div className="text-sm text-gray-600 mt-1">
-                              {history['Purpose of Hearing']}
-                            </div>
-                          </div>
-                          <div className="text-sm text-gray-500">{history['Hearing Date']}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Case Transfers */}
-              {detailedCaseInfo['Case Transfers'] &&
-                detailedCaseInfo['Case Transfers'].length > 0 && (
-                  <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-                    <div className="flex items-center gap-2 mb-6">
-                      <FaExchangeAlt className="text-primary-600 text-xl" />
-                      <h2 className="text-lg font-medium">Case Transfers</h2>
-                    </div>
-                    <div className="space-y-4">
-                      {detailedCaseInfo['Case Transfers'].map((transfer, index) => (
-                        <div
-                          key={index}
-                          className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                        >
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <div className="font-medium">
-                                Transfer #{transfer['Registration Number']}
-                              </div>
-                              <div className="text-sm text-gray-600 mt-1">
-                                From: {transfer['From Court Number and Judge']}
-                              </div>
-                              <div className="text-sm text-gray-600">
-                                To: {transfer['To Court Number and Judge']}
-                              </div>
-                            </div>
-                            <div className="text-sm text-gray-500">{transfer['Transfer Date']}</div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+          {/* Case History */}
+          <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+            <div className="flex items-center gap-2 mb-6">
+              <FaHistory className="text-primary-600 text-xl" />
+              <h2 className="text-lg font-medium">Case History</h2>
             </div>
-          )}
+            <div className="space-y-4">
+              {caseInfo.history && caseInfo.history.length > 0 ? (
+                caseInfo.history.map((history: CaseHistory, index: number) => (
+                  <div
+                    key={`history-${history.hearing_date}-${index}`}
+                    className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                  >
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <div className="font-medium">{history.judge}</div>
+                        <div className="text-sm text-gray-600 mt-1">{history.purpose}</div>
+                      </div>
+                      <div className="text-sm text-gray-500">{history.hearing_date}</div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-sm text-gray-500">No case history available.</div>
+              )}
+            </div>
+          </div>
 
-          {/* Orders Section */}
-          {!isLoadingDetailedInfo &&
-            detailedCaseInfo?.Orders &&
-            detailedCaseInfo.Orders.length > 0 && (
-              <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-                <div className="flex items-center gap-2 mb-6">
-                  <FaGavel className="text-primary-600 text-xl" />
-                  <h2 className="text-lg font-medium">Orders</h2>
-                </div>
-                <div className="space-y-4">
-                  {detailedCaseInfo.Orders.map((order, index) => (
-                    <div key={index} className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+          {/* Case Transfers & Orders */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Case Transfers */}
+            <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+              <div className="flex items-center gap-2 mb-6">
+                <FaExchangeAlt className="text-primary-600 text-xl" />
+                <h2 className="text-lg font-medium">Case Transfers</h2>
+              </div>
+              <div className="space-y-4">
+                {caseInfo.transfers && caseInfo.transfers.length > 0 ? (
+                  caseInfo.transfers.map((transfer: CaseTransfer) => (
+                    <div
+                      key={transfer.id}
+                      className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                    >
                       <div className="flex justify-between items-start">
                         <div>
-                          <div className="font-medium">Order #{order['Order Number']}</div>
-                          <div className="text-sm text-gray-600 mt-1">{order['Order Details']}</div>
+                          <div className="font-medium">
+                            Transfer #{transfer.registration_number}
+                          </div>
+                          <div className="text-sm text-gray-600 mt-1">
+                            From: {transfer.from_court}
+                          </div>
+                          <div className="text-sm text-gray-600">To: {transfer.to_court}</div>
                         </div>
-                        <div className="text-sm text-gray-500">{order['Order Date']}</div>
+                        <div className="text-sm text-gray-500">{transfer.transfer_date}</div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-sm text-gray-500">
+                    No case transfer information available.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Orders Section */}
+            <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+              <div className="flex items-center gap-2 mb-6">
+                <FaGavel className="text-primary-600 text-xl" />
+                <h2 className="text-lg font-medium">Orders</h2>
+              </div>
+              <div className="space-y-4">
+                {caseInfo.orders && caseInfo.orders.length > 0 ? (
+                  caseInfo.orders.map((order: Order, index: number) => (
+                    <div
+                      key={`order-${order.order_number}-${index}`}
+                      className="bg-gray-50 p-4 rounded-lg border border-gray-100"
+                    >
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <div className="font-medium">Order #{order.order_number}</div>
+                          <div className="text-sm text-gray-600 mt-1">{order.order_details}</div>
+                        </div>
+                        <div className="text-sm text-gray-500">{order.order_date}</div>
                       </div>
                       {order.BlobUri && (
                         <a
@@ -322,10 +334,13 @@ const CaseDetailsPage: NextPage = () => {
                         </a>
                       )}
                     </div>
-                  ))}
-                </div>
+                  ))
+                ) : (
+                  <div className="text-sm text-gray-500">No order information available.</div>
+                )}
               </div>
-            )}
+            </div>
+          </div>
         </div>
       </div>
     </Layout>

@@ -4,7 +4,8 @@ import {
   District,
   CourtComplex,
   CourtEstablishment,
-  PartyNameSearchParams
+  PartyNameSearchParams,
+  CaseListItem
 } from '@models/caseSearch'
 import { usePartyNameSearch, useUserCnrQueueStatus } from '@api/caseSearch'
 import CaseStatusDropdown from '@components/Dropdown/CaseStatusDropdown'
@@ -102,7 +103,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   )
 
   // Define cell renderer for selection column
-  const renderSelectionCell = (item: any) => {
+  const renderSelectionCell = (item: CaseListItem) => {
     const isInQueue = item.cnr_number ? isCaseInQueue(item.cnr_number) : false
     return (
       <CaseSelectionCheckbox
@@ -118,7 +119,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   }
 
   // Define cell renderer for actions column
-  const renderActionsCell = (item: any) => {
+  const renderActionsCell = (item: CaseListItem) => {
     const cnrNumber = item.cnr_number
 
     if (cnrNumber && isCaseInQueue(cnrNumber)) {
