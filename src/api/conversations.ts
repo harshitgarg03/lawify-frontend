@@ -1,43 +1,30 @@
 import { useQuery } from '@tanstack/react-query'
-import axios from 'axios'
+import { privateClient, ApiError } from './client'
 import { categorizeConversations } from '@helpers/conversations'
 import { Conversation } from '@models/conversations'
-import { getAPIBaseURL } from '@constants/env.constants'
 
-const API_BASE_URL = getAPIBaseURL()
-
-export const getConversations = async (
-  sender_id: number,
-  accessToken?: string
-): Promise<Conversation[]> => {
+export const getConversations = async (sender_id: number): Promise<Conversation[]> => {
   try {
     if (!sender_id) return []
 
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<Conversation[]>(`${API_BASE_URL}/conversations/${sender_id}`, {
-      headers
-    })
+    const response = await privateClient.get<Conversation[]>(`/conversations/${sender_id}`)
     return response.data
   } catch (error) {
-    console.error('Error fetching conversations:', error)
+    if (error instanceof ApiError) {
+      console.error('Error fetching conversations:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     return []
   }
 }
 
-export const useConversations = (sender_id: number, accessToken?: string) => {
+export const useConversations = (sender_id: number) => {
   const query = useQuery({
-    queryKey: ['conversations', sender_id, accessToken],
-    queryFn: () => getConversations(sender_id, accessToken),
+    queryKey: ['conversations', sender_id],
+    queryFn: () => getConversations(sender_id),
     select: (data) => categorizeConversations(data),
-    enabled: sender_id > 0 && !!accessToken // Only fetch if we have a valid sender ID and access token
+    enabled: sender_id > 0 // Only fetch if we have a valid sender ID
   })
 
   return query

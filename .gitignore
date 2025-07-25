@@ -39,3 +39,6 @@ yarn-error.log*
 *.tar.gz
 node_modules.tar.gz
 
+
+# tsconfig tsbuildinfo
+tsconfig.tsbuildinfo

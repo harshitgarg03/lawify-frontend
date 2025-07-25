@@ -1,28 +1,10 @@
-import axios from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
+import { privateClient, ApiError } from './client'
 import { BackendMessage, SimpleMessage } from '@models/messages'
 import { convertBackendMessageToSimpleMessageArray } from '@helpers/messages'
 
-const API_BASE_URL = getAPIBaseURL()
-
-export const getConversationHistory = async (
-  conversation_id: number,
-  accessToken?: string
-): Promise<SimpleMessage[]> => {
+export const getConversationHistory = async (conversation_id: number): Promise<SimpleMessage[]> => {
   try {
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<BackendMessage[]>(
-      `${API_BASE_URL}/messages/${conversation_id}`,
-      { headers }
-    )
+    const response = await privateClient.get<BackendMessage[]>(`/messages/${conversation_id}`)
     const messages = response?.data || []
 
     // sort the messages by created_at - with the earliest message first
@@ -32,7 +14,11 @@ export const getConversationHistory = async (
     const simpleMessages = convertBackendMessageToSimpleMessageArray(messages)
     return simpleMessages
   } catch (error) {
-    console.error('Error fetching conversation history:', error)
+    if (error instanceof ApiError) {
+      console.error('Error fetching conversation history:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     return []
   }
 }

@@ -18,7 +18,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   const { id, accessToken } = useSelector((state: RootState) => state.user)
 
   useAuthSync()
-  useConversations(id, accessToken || undefined)
+  useConversations(id)
   useCaseTemplates()
   useVaultFiles(id, accessToken || undefined)
   useScanSheets(id, accessToken || undefined)
