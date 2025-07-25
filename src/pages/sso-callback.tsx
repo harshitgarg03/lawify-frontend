@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useClerk } from '@clerk/nextjs'
 import { useRouter } from 'next/router'
 import Layout from '@components/Layout/Layout'
@@ -10,7 +10,7 @@ export default function SSOCallback() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        await handleRedirectCallback()
+        await handleRedirectCallback({})
         router.push('/')
       } catch (error) {
         console.error('SSO callback error:', error)
