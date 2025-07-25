@@ -44,29 +44,29 @@ export default function Page() {
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4">
           <div className="w-full max-w-md animate-fade-in">
             {/* Logo/Brand Section */}
-            <div className="text-center mb-8 animate-slide-up">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-600 to-purple-600 rounded-3xl mb-6 shadow-xl transform transition-transform hover:scale-105">
-                <span className="text-2xl font-bold text-white">D</span>
+            <div className="text-center mb-7 animate-slide-up">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-5 shadow-lg transform transition-transform hover:scale-105">
+                <span className="text-xl font-bold text-white">D</span>
               </div>
-              <h1 className="text-4xl font-bold text-gray-900 mb-3 tracking-tight">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2 tracking-tight">
                 Welcome to Donna
               </h1>
-              <p className="text-gray-600 text-lg font-medium">Your AI-powered legal assistant</p>
+              <p className="text-gray-600 text-base font-medium">Your AI-powered legal assistant</p>
             </div>
 
             {/* Sign In Card */}
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 animate-slide-up-delay">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-2">Sign in to continue</h2>
-                <p className="text-gray-600">Access your legal workspace securely</p>
+            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-7 animate-slide-up-delay">
+              <div className="text-center mb-7">
+                <h2 className="text-xl font-semibold text-gray-900 mb-2">Sign in to continue</h2>
+                <p className="text-gray-600 text-sm">Access your legal workspace securely</p>
               </div>
 
               {/* Error Message */}
               {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl animate-shake">
+                <div className="mb-5 p-3 bg-red-50 border border-red-200 rounded-lg animate-shake">
                   <div className="flex items-center space-x-2">
                     <svg
-                      className="w-5 h-5 text-red-500 flex-shrink-0"
+                      className="w-4 h-4 text-red-500 flex-shrink-0"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -78,7 +78,7 @@ export default function Page() {
                         d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
-                    <p className="text-sm text-red-700 font-medium">{error}</p>
+                    <p className="text-xs text-red-700 font-medium">{error}</p>
                   </div>
                 </div>
               )}
@@ -87,14 +87,17 @@ export default function Page() {
               <button
                 onClick={signInWithGoogle}
                 disabled={!isLoaded || isLoading}
-                className="w-full group relative overflow-hidden bg-white border-2 border-gray-200 rounded-2xl px-6 py-4 text-gray-700 font-semibold text-lg transition-all duration-300 hover:border-gray-300 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20"
+                className="w-full group relative overflow-hidden bg-white border-2 border-gray-200 rounded-2xl px-6 py-3.5 text-gray-700 font-semibold text-base transition-all duration-300 hover:border-gray-300 hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-4 focus:ring-blue-500/20"
                 aria-label="Sign in with Google"
               >
-                <div className="flex items-center justify-center space-x-3">
+                {/* Hover effect - moved behind content */}
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-purple-50 opacity-0 group-hover:opacity-30 transition-opacity duration-300 rounded-2xl -z-10" />
+
+                <div className="relative z-10 flex items-center justify-center space-x-3">
                   {isLoading ? (
-                    <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
                   ) : (
-                    <svg className="w-6 h-6" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                       <path
                         fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -115,17 +118,14 @@ export default function Page() {
                   )}
                   <span>{isLoading ? 'Signing in...' : 'Continue with Google'}</span>
                 </div>
-
-                {/* Hover effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-50 to-purple-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
               </button>
 
               {/* Security Notice */}
-              <div className="mt-8 p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <div className="flex items-start space-x-3">
+              <div className="mt-6 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                <div className="flex items-start space-x-2">
                   <div className="flex-shrink-0">
                     <svg
-                      className="w-5 h-5 text-slate-600 mt-0.5"
+                      className="w-4 h-4 text-slate-600 mt-0.5"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -140,7 +140,7 @@ export default function Page() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-900 mb-1">
+                    <p className="text-xs font-medium text-slate-900 mb-1">
                       Enterprise-Grade Security
                     </p>
                     <p className="text-xs text-slate-600 leading-relaxed">
@@ -152,8 +152,8 @@ export default function Page() {
               </div>
 
               {/* Footer */}
-              <div className="mt-8 text-center">
-                <p className="text-sm text-gray-500 leading-relaxed">
+              <div className="mt-6 text-center">
+                <p className="text-xs text-gray-500 leading-relaxed">
                   By signing in, you agree to our{' '}
                   <a
                     href="/terms"
@@ -175,8 +175,8 @@ export default function Page() {
             </div>
 
             {/* Additional Info */}
-            <div className="mt-8 text-center animate-fade-in-delay">
-              <p className="text-sm text-gray-500">
+            <div className="mt-6 text-center animate-fade-in-delay">
+              <p className="text-xs text-gray-500">
                 Need help?{' '}
                 <a
                   href="/support"
