@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useSignIn } from '@clerk/nextjs'
-import Head from 'next/head'
 import Layout from '@components/Layout/Layout'
 
 export default function Page() {
@@ -28,36 +27,26 @@ export default function Page() {
 
   return (
     <>
-      <Head>
-        <title>Sign In - Donna Legal</title>
-        <meta
-          name="description"
-          content="Sign in to your Donna Legal account to access AI-powered legal assistance and case management tools."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta property="og:title" content="Sign In - Donna Legal" />
-        <meta property="og:description" content="Access your AI-powered legal assistant" />
-        <meta name="robots" content="noindex" />
-      </Head>
-
       <Layout>
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4">
+        <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4">
           <div className="w-full max-w-md animate-fade-in">
             {/* Logo/Brand Section */}
-            <div className="text-center mb-7 animate-slide-up">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-5 shadow-lg transform transition-transform hover:scale-105">
-                <span className="text-xl font-bold text-white">D</span>
+            <div className="text-center mb-10 animate-slide-up">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-5 shadow-lg transform transition-transform hover:scale-105">
+                <span className="text-xl font-bold text-white">L</span>
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2 tracking-tight">
-                Welcome to Donna
+              <h1 className="text-3xl font-bold text-gray-900 mb-3 tracking-tight">
+                Welcome to Lexi
               </h1>
-              <p className="text-gray-600 text-base font-medium">Your AI-powered legal assistant</p>
+              <p className="text-gray-600 text-base font-medium">
+                Your AI-powered Associates & Paralegals
+              </p>
             </div>
 
             {/* Sign In Card */}
             <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-7 animate-slide-up-delay">
               <div className="text-center mb-7">
-                <h2 className="text-xl font-semibold text-gray-900 mb-2">Sign in to continue</h2>
+                <h2 className="text-xl font-semibold text-gray-900 mb-3">Sign in to continue</h2>
                 <p className="text-gray-600 text-sm">Access your legal workspace securely</p>
               </div>
 
@@ -78,7 +67,7 @@ export default function Page() {
                         d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
-                    <p className="text-xs text-red-700 font-medium">{error}</p>
+                    <p className="text-sm text-red-700 font-medium">{error}</p>
                   </div>
                 </div>
               )}
@@ -140,10 +129,10 @@ export default function Page() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-900 mb-1">
+                    <p className="text-sm font-medium text-slate-900 mb-1">
                       Enterprise-Grade Security
                     </p>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Your data is protected with bank-level encryption. We never store your Google
                       credentials locally.
                     </p>
@@ -153,7 +142,7 @@ export default function Page() {
 
               {/* Footer */}
               <div className="mt-6 text-center">
-                <p className="text-xs text-gray-500 leading-relaxed">
+                <p className="text-sm text-gray-500 leading-relaxed">
                   By signing in, you agree to our{' '}
                   <a
                     href="/terms"
@@ -176,7 +165,7 @@ export default function Page() {
 
             {/* Additional Info */}
             <div className="mt-6 text-center animate-fade-in-delay">
-              <p className="text-xs text-gray-500">
+              <p className="text-sm text-gray-500">
                 Need help?{' '}
                 <a
                   href="/support"
