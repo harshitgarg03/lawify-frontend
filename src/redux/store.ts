@@ -6,11 +6,13 @@ import {
 import configSlice from './slices/configSlice'
 import userSlice from './slices/userSlice'
 import scanSlice from './slices/scanSlice'
+import subscriptionSlice from './slices/subscriptionSlice'
 
 export const combinedReducer = combineReducers({
   config: configSlice,
   user: userSlice,
-  scan: scanSlice
+  scan: scanSlice,
+  subscription: subscriptionSlice
 })
 
 async function setupStore(preloadedState?: PreloadedStateShapeFromReducersMapObject<RootState>) {

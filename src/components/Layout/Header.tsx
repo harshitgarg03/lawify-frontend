@@ -8,12 +8,18 @@ import { useDispatch, useSelector } from 'react-redux'
 import { toggleSidebar } from '@redux/slices/configSlice'
 import { RootState } from '@redux/store'
 import NewChatButton from '@components/Button/NewChatButton'
+import { SubscriptionBadge } from '@components/Subscription'
+import { useUserSubscription } from '@api/subscriptions'
 import { HOME_PAGE_ROUTE, PHONE_NUMBERS_PAGE_ROUTE } from '@constants/pages.constants'
 
 const Header = () => {
   const { isSignedIn } = useAuth()
   const dispatch = useDispatch()
   const { isSidebarOpen } = useSelector((state: RootState) => state.config)
+  const userId = useSelector((state: RootState) => state.user.id)
+
+  // Fetch subscription data
+  const { data: subscription } = useUserSubscription(userId)
 
   const handleSidebarClick = () => {
     dispatch(toggleSidebar())
@@ -37,7 +43,20 @@ const Header = () => {
         Lexi
       </Link>
 
-      <div className="ml-auto flex gap-2">
+      <div className="ml-auto flex items-center gap-3">
+        {/* Subscription Badge */}
+        {isSignedIn && subscription && (
+          <Link href="/pricing">
+            <div className="cursor-pointer">
+              <SubscriptionBadge
+                tier={subscription.tier}
+                size="sm"
+                className="hover:opacity-80 transition-opacity"
+              />
+            </div>
+          </Link>
+        )}
+
         {isSignedIn ? (
           // User Button
           <UserButton

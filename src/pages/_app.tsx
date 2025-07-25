@@ -13,6 +13,8 @@ import { Provider as ReduxProvider } from 'react-redux'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useKeyboardShortcuts } from '@hooks/useKeyboardShortcuts'
 import ApplicationProvider from '@components/ApplicationProvider'
+import { Elements } from '@stripe/react-stripe-js'
+import { getStripe } from '@utils/stripe'
 
 const queryClient = new QueryClient()
 
@@ -31,26 +33,28 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
   return (
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
-        <ClerkProvider
-          publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-          appearance={{
-            elements: {
-              footer: 'hidden'
-            }
-          }}
-        >
-          <ToastProvider>
-            <ModalProvider>
-              <ChatToolsProvider>
-                <MessagesProvider>
-                  <ApplicationProvider>
-                    <AppContent Component={Component} pageProps={pageProps} />
-                  </ApplicationProvider>
-                </MessagesProvider>
-              </ChatToolsProvider>
-            </ModalProvider>
-          </ToastProvider>
-        </ClerkProvider>
+        <Elements stripe={getStripe()}>
+          <ClerkProvider
+            publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+            appearance={{
+              elements: {
+                footer: 'hidden'
+              }
+            }}
+          >
+            <ToastProvider>
+              <ModalProvider>
+                <ChatToolsProvider>
+                  <MessagesProvider>
+                    <ApplicationProvider>
+                      <AppContent Component={Component} pageProps={pageProps} />
+                    </ApplicationProvider>
+                  </MessagesProvider>
+                </ChatToolsProvider>
+              </ModalProvider>
+            </ToastProvider>
+          </ClerkProvider>
+        </Elements>
       </QueryClientProvider>
     </ReduxProvider>
   )

@@ -5,7 +5,8 @@ import {
   FiPenTool,
   FiSearch,
   FiTool,
-  FiActivity
+  FiActivity,
+  FiCreditCard
 } from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { NextRouter } from 'next/router'
@@ -24,6 +25,7 @@ export const NEW_CASES_PAGE_ROUTE = `/chat/new?tools=${CRAFT_TOOL}`
 export const VAULT_PAGE_ROUTE = '/vault'
 export const SCAN_PAGE_ROUTE = '/scan'
 export const PHONE_NUMBERS_PAGE_ROUTE = '/phone-numbers'
+export const PRICING_PAGE_ROUTE = '/pricing'
 
 // Navigation Functions
 export const navigationFunctions = {
@@ -47,6 +49,9 @@ export const navigationFunctions = {
   },
   handleTrackClick: (router: NextRouter) => () => {
     router.push(TRACK_PAGE_ROUTE)
+  },
+  handlePricingClick: (router: NextRouter) => () => {
+    router.push(PRICING_PAGE_ROUTE)
   }
 }
 
@@ -102,6 +107,13 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     route: NEW_CHAT_PAGE_ROUTE,
     onClick: navigationFunctions.handleChatClick,
     description: 'Chat with an AI assistant to help you with your tasks and questions.'
+  },
+  {
+    icon: FiCreditCard,
+    label: 'Pricing',
+    route: PRICING_PAGE_ROUTE,
+    onClick: navigationFunctions.handlePricingClick,
+    description: 'Manage your subscription and billing preferences.'
   }
 ]
 

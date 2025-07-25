@@ -12,6 +12,7 @@
       "@pages/*": ["pages/*"],
       "@redux/*": ["redux/*"],
       "@styles/*": ["styles/*"],
+      "@utils/*": ["utils/*"],
       "@fonts/*": ["fonts/*"],
       "@img/*": ["../public/img/*"],
       "@svg/*": ["../public/svg/*"]
