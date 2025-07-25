@@ -12,17 +12,14 @@ import type { VaultFile } from '@api/vault'
 const ScanSheetPage = () => {
   const router = useRouter()
   const dispatch = useDispatch()
-  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
-  const { data: vaultFiles } = useVaultFiles(userId, accessToken || undefined)
+  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { data: vaultFiles } = useVaultFiles(userId)
   const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
   const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([])
   const [selectedFiles, setSelectedFiles] = useState<VaultFile[]>([])
 
   const reduxDocIds = useSelector((state: RootState) => state.scan.selectedDocumentIds)
-  const { data: conversationDocuments } = useConversationDocuments(
-    scanSheetId,
-    accessToken || undefined
-  )
+  const { data: conversationDocuments } = useConversationDocuments(scanSheetId)
 
   useEffect(() => {
     if (reduxDocIds) {

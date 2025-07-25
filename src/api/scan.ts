@@ -1,8 +1,5 @@
-import axios from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
+import { privateClient, ApiError } from './client'
 import { useQuery } from '@tanstack/react-query'
-
-const API_BASE_URL = getAPIBaseURL()
 
 interface ProcessDocumentsRequest {
   conversation_id: number
@@ -27,68 +24,51 @@ export interface ScanSheet {
   updated_at: string
 }
 
-export const listScanSheets = async (
-  senderId: number,
-  accessToken?: string
-): Promise<ScanSheet[]> => {
+export const listScanSheets = async (senderId: number): Promise<ScanSheet[]> => {
   try {
     if (!senderId || parseInt(senderId.toString()) == 0) return []
 
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<ScanSheet[]>(`${API_BASE_URL}/vault/conversations`, {
+    const response = await privateClient.get<ScanSheet[]>('/vault/conversations', {
       params: {
         sender_id: senderId.toString()
-      },
-      headers
+      }
     })
     return response.data
   } catch (error) {
-    console.error('Error fetching scan sheets:', error)
+    if (error instanceof ApiError) {
+      console.error('Error fetching scan sheets:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     return []
   }
 }
 
-export const useScanSheets = (senderId: number, accessToken?: string) => {
+export const useScanSheets = (senderId: number) => {
   const query = useQuery({
-    queryKey: ['scan-sheets', senderId, accessToken],
-    queryFn: () => listScanSheets(senderId, accessToken),
-    enabled: senderId > 0 && !!accessToken // Only fetch if we have a valid sender ID and access token
+    queryKey: ['scan-sheets', senderId],
+    queryFn: () => listScanSheets(senderId),
+    enabled: senderId > 0 // Only fetch if we have a valid sender ID
   })
 
   return query
 }
 
 export const processDocuments = async (
-  params: ProcessDocumentsRequest,
-  accessToken?: string
+  params: ProcessDocumentsRequest
 ): Promise<ProcessDocumentsResponse> => {
   try {
-    const headers: Record<string, string> = {
-      accept: 'application/json',
-      'Content-Type': 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<ProcessDocumentsResponse>(
-      `${API_BASE_URL}/vault/process-documents`,
-      params,
-      { headers }
+    const response = await privateClient.post<ProcessDocumentsResponse>(
+      '/vault/process-documents',
+      params
     )
     return response.data
   } catch (error) {
-    console.error('Error processing documents:', error)
+    if (error instanceof ApiError) {
+      console.error('Error processing documents:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     throw error
   }
 }
@@ -192,41 +172,29 @@ interface ScanSheetDetails {
   }[]
 }
 
-export const getScanSheetDetails = async (
-  conversationId: number,
-  accessToken?: string
-): Promise<ScanSheetDetails> => {
+export const getScanSheetDetails = async (conversationId: number): Promise<ScanSheetDetails> => {
   try {
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<ScanSheetDetails>(
-      `${API_BASE_URL}/vault/conversation-details`,
-      {
-        params: {
-          conversation_id: conversationId
-        },
-        headers
+    const response = await privateClient.get<ScanSheetDetails>('/vault/conversation-details', {
+      params: {
+        conversation_id: conversationId
       }
-    )
+    })
     return response.data
   } catch (error) {
-    console.error('Error fetching scan sheet details:', error)
+    if (error instanceof ApiError) {
+      console.error('Error fetching scan sheet details:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     throw error
   }
 }
 
-export const useScanSheetDetails = (conversationId: number, accessToken?: string) => {
+export const useScanSheetDetails = (conversationId: number) => {
   const query = useQuery({
-    queryKey: ['scan-sheet-details', conversationId, accessToken],
-    queryFn: () => getScanSheetDetails(conversationId, accessToken),
-    enabled: conversationId > 0 && !!accessToken // Only fetch if we have a valid conversation ID and access token
+    queryKey: ['scan-sheet-details', conversationId],
+    queryFn: () => getScanSheetDetails(conversationId),
+    enabled: conversationId > 0 // Only fetch if we have a valid conversation ID
   })
 
   return query
@@ -236,38 +204,29 @@ interface ConversationDocuments {
   document_ids: number[]
 }
 
-export const getConversationDocuments = async (
-  conversationId: number,
-  accessToken?: string
-): Promise<number[]> => {
+export const getConversationDocuments = async (conversationId: number): Promise<number[]> => {
   try {
     if (conversationId === 0) return []
 
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<ConversationDocuments>(
-      `${API_BASE_URL}/vault/conversation/${conversationId}/documents`,
-      { headers }
+    const response = await privateClient.get<ConversationDocuments>(
+      `/vault/conversation/${conversationId}/documents`
     )
     return response.data.document_ids
   } catch (error) {
-    console.error('Error fetching conversation documents:', error)
+    if (error instanceof ApiError) {
+      console.error('Error fetching conversation documents:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     return []
   }
 }
 
-export const useConversationDocuments = (conversationId: number, accessToken?: string) => {
+export const useConversationDocuments = (conversationId: number) => {
   const query = useQuery({
-    queryKey: ['conversation-documents', conversationId, accessToken],
-    queryFn: () => getConversationDocuments(conversationId, accessToken),
-    enabled: conversationId > 0 && !!accessToken // Only fetch if we have a valid conversation ID and access token
+    queryKey: ['conversation-documents', conversationId],
+    queryFn: () => getConversationDocuments(conversationId),
+    enabled: conversationId > 0 // Only fetch if we have a valid conversation ID
   })
 
   return query

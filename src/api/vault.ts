@@ -1,8 +1,5 @@
-import axios from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
+import { privateClient, ApiError } from './client'
 import { useQuery } from '@tanstack/react-query'
-
-const API_BASE_URL = getAPIBaseURL()
 
 export interface VaultFile {
   id: number
@@ -11,41 +8,32 @@ export interface VaultFile {
   tags: string[]
 }
 
-export const listVaultFiles = async (
-  userId: number,
-  accessToken?: string
-): Promise<VaultFile[]> => {
+export const listVaultFiles = async (userId: number): Promise<VaultFile[]> => {
   try {
     if (!userId) return []
 
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<VaultFile[]>(`${API_BASE_URL}/vault/list`, {
+    const response = await privateClient.get<VaultFile[]>('/vault/list', {
       params: {
         userid: userId
-      },
-      headers
+      }
     })
 
     const data = response?.data
     return data
   } catch (error) {
-    console.error('Error fetching vault files:', error)
+    if (error instanceof ApiError) {
+      console.error('Error fetching vault files:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
     return []
   }
 }
 
-export const useVaultFiles = (userId: number, accessToken?: string) => {
+export const useVaultFiles = (userId: number) => {
   const query = useQuery({
-    queryKey: ['vault-files', userId, accessToken],
-    queryFn: () => listVaultFiles(userId, accessToken)
+    queryKey: ['vault-files', userId],
+    queryFn: () => listVaultFiles(userId)
   })
 
   return query
