@@ -141,6 +141,7 @@ export default function Page() {
                     href="/terms"
                     className="text-blue-600 hover:text-blue-700  transition-colors focus:outline-none focus:underline"
                     tabIndex={0}
+                    target="_blank"
                   >
                     Terms of Service
                   </a>{' '}
@@ -149,6 +150,7 @@ export default function Page() {
                     href="/privacy"
                     className="text-blue-600 hover:text-blue-700  transition-colors focus:outline-none focus:underline"
                     tabIndex={0}
+                    target="_blank"
                   >
                     Privacy Policy
                   </a>
