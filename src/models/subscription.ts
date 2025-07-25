@@ -96,11 +96,11 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     currency: 'usd',
     interval: 'month',
     features: [
-      'Up to 50 cases',
-      'Document scanning',
-      'Basic AI assistance',
+      'Access to track and draft',
+      'Upload documents (scanned / native)',
+      'Basic document services',
       'Email support',
-      '5GB storage'
+      'Cancel anytime'
     ]
   },
   {
@@ -112,12 +112,11 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     interval: 'month',
     popular: true,
     features: [
-      'Up to 200 cases',
-      'Advanced document analysis',
-      'Premium AI assistance',
-      'Priority support',
-      '50GB storage',
-      'Team collaboration'
+      'Access to all products',
+      'Unlimited documents',
+      'Custom template support',
+      'Notify support',
+      'Cancel anytime'
     ]
   },
   {
@@ -128,13 +127,11 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     currency: 'usd',
     interval: 'month',
     features: [
-      'Unlimited cases',
-      'Custom integrations',
-      'Advanced AI features',
-      'Dedicated support',
-      'Unlimited storage',
-      'Advanced security',
-      'Custom workflows'
+      'Everything in Professional',
+      'Custom solutions',
+      'Role-based access control',
+      'Usage metrics',
+      'Cancel anytime'
     ]
   }
 ]

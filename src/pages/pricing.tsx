@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { NextPage } from 'next'
-import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useAuth } from '@clerk/nextjs'
 import { useSelector } from 'react-redux'
@@ -163,28 +162,10 @@ const PricingPage: NextPage = () => {
 
   return (
     <>
-      <Head>
-        <title>Pricing - Donna Legal AI Platform</title>
-        <meta
-          name="description"
-          content="Choose the perfect AI-powered subscription plan for your legal practice. Flexible pricing with features that scale with your needs. Start with a 14-day free trial."
-        />
-        <meta property="og:title" content="Pricing - Donna Legal AI Platform" />
-        <meta
-          property="og:description"
-          content="AI-powered legal tools with flexible pricing. 14-day free trial included."
-        />
-        <meta property="og:image" content="/img/pricing-og.png" />
-        <meta
-          name="keywords"
-          content="legal AI, case management, legal research, subscription pricing"
-        />
-      </Head>
-
-      <Layout>
+      <Layout title="Pricing | Lexi">
         <div className="relative">
           {/* Background decoration */}
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 via-white to-purple-50 pointer-events-none" />
+          <div className="absolute inset-0  pointer-events-none" />
 
           <div className="relative">
             {/* Hero Section */}
@@ -193,7 +174,7 @@ const PricingPage: NextPage = () => {
                 {/* Badge */}
                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full text-sm font-medium text-gray-700 mb-8">
                   <FiStar className="w-4 h-4 text-yellow-500" />
-                  <span>AI-Powered Legal Platform</span>
+                  <span>AI-Powered Associates</span>
                 </div>
 
                 {/* Main headline */}

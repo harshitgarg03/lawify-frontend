@@ -31,7 +31,7 @@ export const PricingTiers: React.FC<PricingTiersProps> = ({
   return (
     <div className={`relative ${className}`}>
       {/* Background decoration */}
-      <div className="absolute inset-0 bg-gradient-to-b from-gray-50/50 to-white pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-gray-50/50 to-white rounded-xl pointer-events-none" />
 
       <div className="relative py-16 px-4 sm:px-6 lg:px-8">
         {/* Header */}
@@ -71,7 +71,7 @@ export const PricingTiers: React.FC<PricingTiersProps> = ({
         </div>
 
         {/* Pricing cards */}
-        <div className="relative max-w-7xl mx-auto">
+        <div className="relative max-w-7xl mx-auto mt-24">
           {/* Background glow for popular plan */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-80 h-80 bg-gradient-to-r from-purple-300/20 to-blue-300/20 rounded-full blur-3xl" />
