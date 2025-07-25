@@ -35,18 +35,13 @@ export default function Page() {
               <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-5 shadow-lg transform transition-transform hover:scale-105">
                 <span className="text-xl font-bold text-white">L</span>
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-3 tracking-tight">
-                Welcome to Lexi
-              </h1>
-              <p className="text-gray-600 text-base font-medium">
-                Your AI-powered Associates & Paralegals
-              </p>
+              <h1 className="text-3xl  text-gray-900 mb-3 tracking-tight">Welcome to Lexi</h1>
             </div>
 
             {/* Sign In Card */}
             <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-7 animate-slide-up-delay">
               <div className="text-center mb-7">
-                <h2 className="text-xl font-semibold text-gray-900 mb-3">Sign in to continue</h2>
+                <h2 className="text-xl semibold text-gray-900 mb-3">Sign in to continue</h2>
                 <p className="text-gray-600 text-sm">Access your legal workspace securely</p>
               </div>
 
@@ -129,9 +124,7 @@ export default function Page() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-900 mb-1">
-                      Enterprise-Grade Security
-                    </p>
+                    <p className="text-sm  text-slate-900 mb-1">Enterprise-Grade Security</p>
                     <p className="text-sm text-slate-600 leading-relaxed">
                       Your data is protected with bank-level encryption. We never store your Google
                       credentials locally.
@@ -146,7 +139,7 @@ export default function Page() {
                   By signing in, you agree to our{' '}
                   <a
                     href="/terms"
-                    className="text-blue-600 hover:text-blue-700 font-medium transition-colors focus:outline-none focus:underline"
+                    className="text-blue-600 hover:text-blue-700  transition-colors focus:outline-none focus:underline"
                     tabIndex={0}
                   >
                     Terms of Service
@@ -154,7 +147,7 @@ export default function Page() {
                   and{' '}
                   <a
                     href="/privacy"
-                    className="text-blue-600 hover:text-blue-700 font-medium transition-colors focus:outline-none focus:underline"
+                    className="text-blue-600 hover:text-blue-700  transition-colors focus:outline-none focus:underline"
                     tabIndex={0}
                   >
                     Privacy Policy
@@ -169,7 +162,7 @@ export default function Page() {
                 Need help?{' '}
                 <a
                   href="mailto:hi@lexi.sg"
-                  className="text-blue-600 hover:text-blue-700 font-medium transition-colors focus:outline-none focus:underline"
+                  className="text-blue-600 hover:text-blue-700  transition-colors focus:outline-none focus:underline"
                   tabIndex={0}
                 >
                   Contact Support
