@@ -2,10 +2,9 @@ import { createSlice } from '@reduxjs/toolkit'
 import type { SubscriptionTier } from '@models/subscription'
 
 interface UserState {
+  clerkUserId: string
   name: string
   email: string
-  uniqueToken: string
-  id: number
   accessToken: string
   subscriptionTier: SubscriptionTier | null
   subscriptionStatus: string | null
@@ -13,10 +12,9 @@ interface UserState {
 }
 
 const initialState: UserState = {
+  clerkUserId: '',
   name: '',
   email: '',
-  uniqueToken: '',
-  id: 0,
   accessToken: '',
   subscriptionTier: null,
   subscriptionStatus: null,
@@ -30,8 +28,7 @@ const userSlice = createSlice({
     setUser: (state, action) => {
       state.name = action.payload.name
       state.email = action.payload.email
-      state.uniqueToken = action.payload.unique_token
-      state.id = action.payload.id
+      state.clerkUserId = action.payload.clerk_user_id
     },
     setAccessToken: (state, action) => {
       state.accessToken = action.payload

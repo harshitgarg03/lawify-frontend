@@ -6,23 +6,23 @@ const API_BASE_URL = getAPIBaseURL()
 interface UserLoginRequest {
   name: string
   email: string
-  unique_token: string
+  clerk_user_id: string
 }
 
 interface UserLoginResponse extends UserLoginRequest {
-  id: number
+  success: boolean
 }
 
 /* eslint-disable */
 export const loginUser = async (
-  uniqueToken: string,
+  clerkUserId: string,
   name: string,
   email: string,
   accessToken?: string
 ) => {
   try {
     const request: UserLoginRequest = {
-      unique_token: uniqueToken,
+      clerk_user_id: clerkUserId,
       name: name,
       email: email
     }
@@ -40,12 +40,13 @@ export const loginUser = async (
     const response = await axios.post<UserLoginResponse>(`${API_BASE_URL}/users/login`, request, {
       headers
     })
+
     return response.data
   } catch (error) {
     console.error('Login error:', error)
     return {
-      id: -1,
-      unique_token: '',
+      success: false,
+      clerk_user_id: '',
       name: '',
       email: ''
     }
