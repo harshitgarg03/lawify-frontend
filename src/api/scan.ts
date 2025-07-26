@@ -24,15 +24,9 @@ export interface ScanSheet {
   updated_at: string
 }
 
-export const listScanSheets = async (senderId: number): Promise<ScanSheet[]> => {
+export const listScanSheets = async (): Promise<ScanSheet[]> => {
   try {
-    if (!senderId || parseInt(senderId.toString()) == 0) return []
-
-    const response = await privateClient.get<ScanSheet[]>('/vault/conversations', {
-      params: {
-        sender_id: senderId.toString()
-      }
-    })
+    const response = await privateClient.get<ScanSheet[]>('/vault/conversations')
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
@@ -44,11 +38,11 @@ export const listScanSheets = async (senderId: number): Promise<ScanSheet[]> => 
   }
 }
 
-export const useScanSheets = (senderId: number) => {
+export const useScanSheets = (senderId: string) => {
   const query = useQuery({
     queryKey: ['scan-sheets', senderId],
-    queryFn: () => listScanSheets(senderId),
-    enabled: senderId > 0 // Only fetch if we have a valid sender ID
+    queryFn: () => listScanSheets(),
+    enabled: !!senderId
   })
 
   return query
