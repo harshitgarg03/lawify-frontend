@@ -87,6 +87,33 @@ export interface SubscriptionUsage {
   periodEnd: string
 }
 
+export interface CustomerPortalRequest {
+  userId: number
+  returnUrl: string
+}
+
+export interface CustomerPortalResponse {
+  url: string
+}
+
+export interface ApiErrorResponse {
+  message: string
+  code: string
+  details?: Record<string, any>
+}
+
+export interface StripeErrorResponse {
+  message: string
+  code: string
+  stripeError: {
+    type: string
+    message: string
+    code?: string
+    decline_code?: string
+    param?: string
+  }
+}
+
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'plus_monthly',
