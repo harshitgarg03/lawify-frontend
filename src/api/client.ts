@@ -1,6 +1,5 @@
 import axios, { AxiosInstance, AxiosError, AxiosResponse } from 'axios'
 import { getAPIBaseURL } from '@constants/env.constants'
-import { store } from '@redux/store'
 
 const API_BASE_URL = getAPIBaseURL()
 
@@ -60,10 +59,27 @@ export const privateClient: AxiosInstance = axios.create({
   }
 })
 
-// Request interceptor for private client - automatically adds token from Redux
-privateClient.interceptors.request.use((config) => {
-  // Get the latest token from Redux store on every request
-  const token = store.getState().user.accessToken
+// Helper function to get token from Clerk
+const getClerkToken = async (): Promise<string | null> => {
+  try {
+    // Access Clerk instance from window object (available after Clerk is loaded)
+    if (typeof window !== 'undefined' && (window as any).__clerk) {
+      const clerk = (window as any).__clerk
+      if (clerk.session) {
+        return await clerk.session.getToken()
+      }
+    }
+    return null
+  } catch (error) {
+    console.error('Error getting Clerk token:', error)
+    return null
+  }
+}
+
+// Request interceptor for private client - automatically adds token from Clerk
+privateClient.interceptors.request.use(async (config) => {
+  // Get the latest token from Clerk on every request
+  const token = await getClerkToken()
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
