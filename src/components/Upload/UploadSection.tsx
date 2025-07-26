@@ -25,8 +25,8 @@ const UploadSection = ({
   title = 'Upload Documents',
   subtitle = 'Add your documents here.'
 }: UploadSectionProps) => {
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { refetch: refetchVaultFiles } = useVaultFiles(userId)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { refetch: refetchVaultFiles } = useVaultFiles(clerkUserId)
   const { addToast } = useToast()
   const [isDragging, setIsDragging] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<FileWithDetails[]>([])
@@ -116,7 +116,7 @@ const UploadSection = ({
   }
 
   const handleUpload = async () => {
-    if (!userId) {
+    if (!clerkUserId) {
       createErrorToast(addToast, 'Please sign in to upload files')
       return
     }
@@ -124,7 +124,7 @@ const UploadSection = ({
     setIsUploading(true)
     const uploadPromises = selectedFiles.map(async (fileData) => {
       try {
-        const fileUrl = await uploadToVault(fileData.file, userId, fileData.tags, fileData.name)
+        const fileUrl = await uploadToVault(fileData.file, fileData.tags, fileData.name)
         if (!fileUrl) {
           throw new Error(`Failed to upload ${fileData.name}`)
         }

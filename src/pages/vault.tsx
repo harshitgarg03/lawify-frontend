@@ -9,8 +9,8 @@ import EmptyLoader from '@components/Loader/EmptyLoader'
 import { DataTable, Column } from '@components/Table'
 
 const VaultPage = () => {
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: vaultFiles, isLoading } = useVaultFiles(userId)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: vaultFiles, isLoading } = useVaultFiles(clerkUserId)
 
   const handleViewFile = (fileUrl: string) => {
     window.open(fileUrl, '_blank')

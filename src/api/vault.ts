@@ -8,15 +8,9 @@ export interface VaultFile {
   tags: string[]
 }
 
-export const listVaultFiles = async (userId: number): Promise<VaultFile[]> => {
+export const listVaultFiles = async (): Promise<VaultFile[]> => {
   try {
-    if (!userId) return []
-
-    const response = await privateClient.get<VaultFile[]>('/vault/list', {
-      params: {
-        userid: userId
-      }
-    })
+    const response = await privateClient.get<VaultFile[]>('/vault/list')
 
     const data = response?.data
     return data
@@ -30,10 +24,11 @@ export const listVaultFiles = async (userId: number): Promise<VaultFile[]> => {
   }
 }
 
-export const useVaultFiles = (userId: number) => {
+export const useVaultFiles = (userId: string) => {
   const query = useQuery({
     queryKey: ['vault-files', userId],
-    queryFn: () => listVaultFiles(userId)
+    queryFn: () => listVaultFiles(),
+    enabled: !!userId
   })
 
   return query

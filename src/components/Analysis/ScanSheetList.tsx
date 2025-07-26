@@ -7,8 +7,8 @@ import ScanSheetItem from './ScanSheetItem'
 import { capitalizeWords } from '@helpers/text'
 
 const ScanSheetList = () => {
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: scanSheets, isLoading } = useScanSheets(userId)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: scanSheets, isLoading } = useScanSheets(clerkUserId)
 
   const empty = !scanSheets || scanSheets.length === 0
 

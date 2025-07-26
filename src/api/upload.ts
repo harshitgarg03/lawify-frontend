@@ -35,7 +35,6 @@ interface VaultUploadResponse {
 
 export const uploadToVault = async (
   file: File,
-  userId: number,
   tags?: string[],
   customFileName?: string
 ): Promise<string> => {
@@ -50,7 +49,6 @@ export const uploadToVault = async (
       formData.append('file', file)
     }
 
-    formData.append('userid', userId.toString())
     // Add tags if provided
     if (tags && tags.length > 0) {
       // Convert tags array to comma-separated string
