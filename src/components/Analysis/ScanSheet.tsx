@@ -47,7 +47,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
         const response = await processDocuments({
           conversation_id: scansheetId,
           document_ids: selectedFiles.map((file) => file.id),
-          question: newQuestion.trim(),
+          question: newQuestion.trim()
         })
 
         if (scansheetId === 0) {
