@@ -5,7 +5,6 @@ interface UserState {
   clerkUserId: string
   name: string
   email: string
-  accessToken: string
   subscriptionTier: SubscriptionTier | null
   subscriptionStatus: string | null
   subscriptionId: string | null
@@ -15,7 +14,6 @@ const initialState: UserState = {
   clerkUserId: '',
   name: '',
   email: '',
-  accessToken: '',
   subscriptionTier: null,
   subscriptionStatus: null,
   subscriptionId: null
@@ -29,9 +27,6 @@ const userSlice = createSlice({
       state.name = action.payload.name
       state.email = action.payload.email
       state.clerkUserId = action.payload.clerk_user_id
-    },
-    setAccessToken: (state, action) => {
-      state.accessToken = action.payload
     },
     setSubscriptionData: (state, action) => {
       state.subscriptionTier = action.payload.tier
@@ -49,7 +44,6 @@ const userSlice = createSlice({
   }
 })
 
-export const { setUser, setAccessToken, setSubscriptionData, clearSubscriptionData, clearUser } =
-  userSlice.actions
+export const { setUser, setSubscriptionData, clearSubscriptionData, clearUser } = userSlice.actions
 
 export default userSlice.reducer

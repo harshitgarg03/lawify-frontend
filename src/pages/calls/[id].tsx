@@ -13,11 +13,7 @@ import { parseTimestamps, removeTimestamps } from '@helpers/call'
 const CallDetailsPage = () => {
   const router = useRouter()
   const { id: callId } = router.query
-  const { accessToken } = useSelector((state: RootState) => state.user)
-  const { data: callDetails, isLoading } = useCallDetails(
-    callId as string,
-    accessToken || undefined
-  )
+  const { data: callDetails, isLoading } = useCallDetails(callId as string)
 
   const handleBack = () => {
     router.push(TRANSCRIPTION_PAGE_ROUTE)

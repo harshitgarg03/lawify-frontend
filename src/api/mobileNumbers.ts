@@ -1,8 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import axios from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
-
-const API_BASE_URL = getAPIBaseURL()
+import { privateClient } from './client'
 
 // Types
 export interface UserMobileNumber {
@@ -38,24 +35,12 @@ export interface SetDefaultMobileNumberResponse {
 }
 
 // API Functions
-export const getUserMobileNumbers = async (
-  user_id: number,
-  accessToken?: string
-): Promise<UserMobileNumber[]> => {
+export const getUserMobileNumbers = async (user_id: number): Promise<UserMobileNumber[]> => {
   try {
     if (!user_id) return []
 
-    const headers: Record<string, string> = {
-      accept: 'application/json'
-    }
-
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.get<UserMobileNumber[]>(
-      `${API_BASE_URL}/user-mobile-numbers/user/${user_id}`,
-      { headers }
+    const response = await privateClient.get<UserMobileNumber[]>(
+      `/user-mobile-numbers/user/${user_id}`
     )
     return response.data
   } catch (error) {
@@ -65,24 +50,10 @@ export const getUserMobileNumbers = async (
 }
 
 export const createMobileNumber = async (
-  data: CreateMobileNumberRequest,
-  accessToken?: string
+  data: CreateMobileNumberRequest
 ): Promise<UserMobileNumber> => {
   try {
-    const headers: Record<string, string> = {
-      accept: 'application/json',
-      'Content-Type': 'application/json'
-    }
-
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<UserMobileNumber>(
-      `${API_BASE_URL}/user-mobile-numbers`,
-      data,
-      { headers }
-    )
+    const response = await privateClient.post<UserMobileNumber>('/user-mobile-numbers', data)
     return response.data
   } catch (error) {
     console.error('Error creating mobile number:', error)
@@ -91,23 +62,12 @@ export const createMobileNumber = async (
 }
 
 export const deleteMobileNumber = async (
-  data: DeleteMobileNumberRequest,
-  accessToken?: string
+  data: DeleteMobileNumberRequest
 ): Promise<DeleteUserMobileNumberResponse> => {
   try {
-    const headers: Record<string, string> = {
-      accept: 'application/json',
-      'Content-Type': 'application/json'
-    }
-
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<DeleteUserMobileNumberResponse>(
-      `${API_BASE_URL}/user-mobile-numbers/delete`,
-      data,
-      { headers }
+    const response = await privateClient.post<DeleteUserMobileNumberResponse>(
+      '/user-mobile-numbers/delete',
+      data
     )
     return response.data
   } catch (error) {
@@ -117,23 +77,12 @@ export const deleteMobileNumber = async (
 }
 
 export const setDefaultMobileNumber = async (
-  data: SetDefaultMobileNumberRequest,
-  accessToken?: string
+  data: SetDefaultMobileNumberRequest
 ): Promise<SetDefaultMobileNumberResponse> => {
   try {
-    const headers: Record<string, string> = {
-      accept: 'application/json',
-      'Content-Type': 'application/json'
-    }
-
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<SetDefaultMobileNumberResponse>(
-      `${API_BASE_URL}/user-mobile-numbers/set-default`,
-      data,
-      { headers }
+    const response = await privateClient.post<SetDefaultMobileNumberResponse>(
+      '/user-mobile-numbers/set-default',
+      data
     )
     return response.data
   } catch (error) {
@@ -143,19 +92,19 @@ export const setDefaultMobileNumber = async (
 }
 
 // React Query Hooks
-export const useUserMobileNumbers = (user_id: number, accessToken?: string) => {
+export const useUserMobileNumbers = (user_id: number) => {
   return useQuery({
-    queryKey: ['mobileNumbers', user_id, accessToken],
-    queryFn: () => getUserMobileNumbers(user_id, accessToken),
-    enabled: user_id > 0 && !!accessToken
+    queryKey: ['mobileNumbers', user_id],
+    queryFn: () => getUserMobileNumbers(user_id),
+    enabled: user_id > 0
   })
 }
 
-export const useCreateMobileNumber = (accessToken?: string) => {
+export const useCreateMobileNumber = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: CreateMobileNumberRequest) => createMobileNumber(data, accessToken),
+    mutationFn: (data: CreateMobileNumberRequest) => createMobileNumber(data),
     onSuccess: (_, variables) => {
       // Invalidate and refetch mobile numbers for the user
       queryClient.invalidateQueries({ queryKey: ['mobileNumbers', variables.user_id] })
@@ -163,11 +112,11 @@ export const useCreateMobileNumber = (accessToken?: string) => {
   })
 }
 
-export const useDeleteMobileNumber = (accessToken?: string) => {
+export const useDeleteMobileNumber = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: DeleteMobileNumberRequest) => deleteMobileNumber(data, accessToken),
+    mutationFn: (data: DeleteMobileNumberRequest) => deleteMobileNumber(data),
     onSuccess: (response) => {
       if (response.deleted) {
         // Invalidate and refetch all mobile numbers queries
@@ -178,11 +127,11 @@ export const useDeleteMobileNumber = (accessToken?: string) => {
   })
 }
 
-export const useSetDefaultMobileNumber = (accessToken?: string) => {
+export const useSetDefaultMobileNumber = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: SetDefaultMobileNumberRequest) => setDefaultMobileNumber(data, accessToken),
+    mutationFn: (data: SetDefaultMobileNumberRequest) => setDefaultMobileNumber(data),
     onSuccess: (response) => {
       if (response.updated) {
         // Invalidate and refetch all mobile numbers queries

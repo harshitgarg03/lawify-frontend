@@ -1,7 +1,4 @@
-import axios from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
-
-const API_BASE_URL = getAPIBaseURL()
+import { privateClient } from './client'
 
 interface UserLoginRequest {
   name: string
@@ -27,19 +24,8 @@ export const loginUser = async (
       email: email
     }
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<UserLoginResponse>(`${API_BASE_URL}/users/login`, request, {
-      headers
-    })
+    // Use privateClient which automatically handles authentication
+    const response = await privateClient.post<UserLoginResponse>('/users/login', request)
 
     return response.data
   } catch (error) {

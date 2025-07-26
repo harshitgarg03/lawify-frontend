@@ -1,17 +1,10 @@
-import axios from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
-
-const API_BASE_URL = getAPIBaseURL()
+import { privateClient } from './client'
 
 interface UploadResponse {
   file_url: string
 }
 
-export const uploadFile = async (
-  file: File,
-  customFileName?: string,
-  accessToken?: string
-): Promise<string> => {
+export const uploadFile = async (file: File, customFileName?: string): Promise<string> => {
   try {
     const formData = new FormData()
 
@@ -23,17 +16,10 @@ export const uploadFile = async (
       formData.append('file', file)
     }
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'multipart/form-data'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<UploadResponse>(`${API_BASE_URL}/upload`, formData, {
-      headers
+    const response = await privateClient.post<UploadResponse>('/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
     })
 
     return response.data.file_url
@@ -51,8 +37,7 @@ export const uploadToVault = async (
   file: File,
   userId: number,
   tags?: string[],
-  customFileName?: string,
-  accessToken?: string
+  customFileName?: string
 ): Promise<string> => {
   try {
     const formData = new FormData()
@@ -72,21 +57,11 @@ export const uploadToVault = async (
       formData.append('tags', tags.join(','))
     }
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'multipart/form-data',
-      accept: 'application/json'
-    }
-
-    // Add Authorization header if accessToken is provided
-    if (accessToken) {
-      headers['Authorization'] = `Bearer ${accessToken}`
-    }
-
-    const response = await axios.post<VaultUploadResponse>(
-      `${API_BASE_URL}/vault/upload`,
-      formData,
-      { headers }
-    )
+    const response = await privateClient.post<VaultUploadResponse>('/vault/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    })
 
     return response.data.file_url
   } catch (error) {

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useAuth, useUser } from '@clerk/nextjs'
 import { loginUser } from '@api/user'
-import { setUser, clearUser, setAccessToken } from '@redux/slices/userSlice'
+import { setUser, clearUser } from '@redux/slices/userSlice'
 import { useDispatch } from 'react-redux'
 
 export const useAuthSync = () => {
@@ -23,11 +23,8 @@ export const useAuthSync = () => {
         // Get user details from Clerk
         const primaryEmail = user.primaryEmailAddress?.emailAddress
 
-        // Get the access token from Clerk
+        // Get the access token from Clerk (for backend sync)
         const token = await getToken()
-        if (token) {
-          dispatch(setAccessToken(token))
-        }
 
         // Sync with our backend
         const response = await loginUser(
