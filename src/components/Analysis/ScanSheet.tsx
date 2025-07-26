@@ -19,7 +19,7 @@ interface ScanSheetProps {
 }
 
 const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
-  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
   const { addToast } = useToast()
   const [questions, setQuestions] = useState<Question[]>([])
   const [newQuestion, setNewQuestion] = useState('')
@@ -28,7 +28,7 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const router = useRouter()
   const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
   const { data: scanSheetDetails } = useScanSheetDetails(scanSheetId)
-  const { refetch: refetchScanSheets } = useScanSheets(userId)
+  const { refetch: refetchScanSheets } = useScanSheets(clerkUserId)
 
   useEffect(() => {
     if (scanSheetDetails && Array.isArray(scanSheetDetails)) {
@@ -48,7 +48,6 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
           conversation_id: scansheetId,
           document_ids: selectedFiles.map((file) => file.id),
           question: newQuestion.trim(),
-          sender_id: userId.toString()
         })
 
         if (scansheetId === 0) {

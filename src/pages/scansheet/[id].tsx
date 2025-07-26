@@ -12,8 +12,8 @@ import type { VaultFile } from '@api/vault'
 const ScanSheetPage = () => {
   const router = useRouter()
   const dispatch = useDispatch()
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: vaultFiles } = useVaultFiles(userId)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: vaultFiles } = useVaultFiles(clerkUserId)
   const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
   const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([])
   const [selectedFiles, setSelectedFiles] = useState<VaultFile[]>([])

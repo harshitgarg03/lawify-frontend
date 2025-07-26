@@ -5,7 +5,6 @@ interface ProcessDocumentsRequest {
   conversation_id: number
   document_ids: number[]
   question: string
-  sender_id: string
 }
 
 interface ProcessDocumentsResponse {
