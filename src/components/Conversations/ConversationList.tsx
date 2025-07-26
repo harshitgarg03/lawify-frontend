@@ -7,8 +7,8 @@ import { useSelector } from 'react-redux'
 import { FiMessageSquare } from 'react-icons/fi'
 
 const ConversationList = () => {
-  const { id } = useSelector((state: RootState) => state.user)
-  const { data: conversations, isLoading } = useConversations(id)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: conversations, isLoading } = useConversations(clerkUserId)
 
   const empty =
     !conversations ||
