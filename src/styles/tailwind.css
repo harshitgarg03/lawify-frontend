@@ -111,4 +111,8 @@
       transform: translateX(5px);
     }
   }
+
+  .border-test {
+    border: 1px dotted red;
+  }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSignIn } from '@clerk/nextjs'
+import Image from 'next/image'
 import Layout from '@components/Layout/Layout'
 
 export default function Page() {
@@ -32,10 +33,10 @@ export default function Page() {
           <div className="w-full max-w-md animate-fade-in">
             {/* Logo/Brand Section */}
             <div className="text-center mb-10 animate-slide-up">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl mb-5 shadow-lg transform transition-transform hover:scale-105">
-                <span className="text-xl font-bold text-white">L</span>
+              <div className="flex flex-row gap-4 items-center justify-center">
+                <Image src="/img/logos/lexi_logo.png" alt="Lexi" width={50} height={50} />
+                <h1 className="text-2xl  text-gray-900 tracking-tight">Welcome to Lexi</h1>
               </div>
-              <h1 className="text-3xl  text-gray-900 mb-3 tracking-tight">Welcome to Lexi</h1>
             </div>
 
             {/* Sign In Card */}
