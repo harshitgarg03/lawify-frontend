@@ -59,30 +59,89 @@ export const privateClient: AxiosInstance = axios.create({
   }
 })
 
-// Helper function to get token from Clerk
-const getClerkToken = async (): Promise<string | null> => {
-  try {
-    // Access Clerk instance from window object (available after Clerk is loaded)
-    if (typeof window !== 'undefined' && (window as any).__clerk) {
-      const clerk = (window as any).__clerk
-      if (clerk.session) {
-        return await clerk.session.getToken()
-      }
+// Token manager to handle Clerk token retrieval
+class ClerkTokenManager {
+  private tokenPromise: Promise<string | null> | null = null
+
+  async getToken(): Promise<string | null> {
+    // Reuse existing promise if one is in flight
+    if (this.tokenPromise) {
+      return this.tokenPromise
     }
-    return null
-  } catch (error) {
-    console.error('Error getting Clerk token:', error)
-    return null
+
+    this.tokenPromise = this.fetchTokenFromClerk()
+
+    try {
+      const token = await this.tokenPromise
+      this.tokenPromise = null // Reset after completion
+      return token
+    } catch (error) {
+      this.tokenPromise = null // Reset on error
+      throw error
+    }
+  }
+
+  private async fetchTokenFromClerk(): Promise<string | null> {
+    try {
+      // Check if we're in browser environment
+      if (typeof window === 'undefined') {
+        return null
+      }
+
+      // Try multiple approaches to get the Clerk instance
+      let clerkInstance: any = null
+
+      // Approach 1: Check for Clerk on window
+      if ((window as any).Clerk) {
+        clerkInstance = (window as any).Clerk
+      }
+
+      // Approach 2: Check for __clerk_db_jwt (Clerk's internal token storage)
+      if (!clerkInstance && (window as any).__clerk_db_jwt) {
+        return (window as any).__clerk_db_jwt
+      }
+
+      // Approach 3: Try to get from document
+      if (!clerkInstance && typeof document !== 'undefined') {
+        const clerkScript = document.querySelector('script[data-clerk-js-version]')
+        if (clerkScript && (window as any).Clerk) {
+          clerkInstance = (window as any).Clerk
+        }
+      }
+
+      // If we have a Clerk instance, try to get the session token
+      if (clerkInstance && clerkInstance.session) {
+        return await clerkInstance.session.getToken()
+      }
+
+      // Try to get token from localStorage as fallback
+      const storedToken = localStorage.getItem('__clerk_token')
+      if (storedToken) {
+        return storedToken
+      }
+
+      return null
+    } catch (error) {
+      console.error('Error fetching Clerk token:', error)
+      return null
+    }
   }
 }
 
+const tokenManager = new ClerkTokenManager()
+
 // Request interceptor for private client - automatically adds token from Clerk
 privateClient.interceptors.request.use(async (config) => {
-  // Get the latest token from Clerk on every request
-  const token = await getClerkToken()
+  try {
+    // Get the latest token from Clerk on every request
+    const token = await tokenManager.getToken()
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+  } catch (error) {
+    console.error('Error getting token for request:', error)
+    // Continue with request even if token fetch fails
   }
 
   return config
