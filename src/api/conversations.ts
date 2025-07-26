@@ -3,11 +3,9 @@ import { privateClient, ApiError } from './client'
 import { categorizeConversations } from '@helpers/conversations'
 import { Conversation } from '@models/conversations'
 
-export const getConversations = async (sender_id: number): Promise<Conversation[]> => {
+export const getConversations = async (): Promise<Conversation[]> => {
   try {
-    if (!sender_id) return []
-
-    const response = await privateClient.get<Conversation[]>(`/conversations/${sender_id}`)
+    const response = await privateClient.get<Conversation[]>(`/conversations`)
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
@@ -19,12 +17,12 @@ export const getConversations = async (sender_id: number): Promise<Conversation[
   }
 }
 
-export const useConversations = (sender_id: number) => {
+export const useConversations = (sender_id: string) => {
   const query = useQuery({
     queryKey: ['conversations', sender_id],
-    queryFn: () => getConversations(sender_id),
+    queryFn: () => getConversations(),
     select: (data) => categorizeConversations(data),
-    enabled: sender_id > 0 // Only fetch if we have a valid sender ID
+    enabled: !!sender_id
   })
 
   return query
