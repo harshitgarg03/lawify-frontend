@@ -11,7 +11,11 @@ import {
   FiAward
 } from 'react-icons/fi'
 import { handleStripeError } from '@utils/stripe'
-import { createPaymentIntent, createSubscription, useSubscriptionRefetch } from '@api/subscriptions'
+import {
+  createSetupIntent,
+  createSubscriptionFromSetupIntent,
+  useSubscriptionRefetch
+} from '@api/subscriptions'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import type { SubscriptionPlan } from '@models/subscription'
@@ -89,15 +93,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         throw new Error('Card element not found')
       }
 
-      // Create payment intent
-      const paymentIntent = await createPaymentIntent({
-        tier: plan.tier,
-        currency: 'usd'
-      })
+      // Create setup intent (no payment happens here)
+      const setupIntent = await createSetupIntent()
 
-      // Confirm payment
-      const { error, paymentIntent: confirmedPayment } = await stripe.confirmCardPayment(
-        paymentIntent.clientSecret,
+      // Confirm setup intent (collects payment method without charging)
+      const { error, setupIntent: confirmedSetupIntent } = await stripe.confirmCardSetup(
+        setupIntent.client_secret,
         {
           payment_method: {
             card: cardElement
@@ -107,11 +108,11 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
       if (error) {
         onError(handleStripeError(error))
-      } else if (confirmedPayment && confirmedPayment.status === 'succeeded') {
-        // Create subscription after successful payment
-        const subscription = await createSubscription({
+      } else if (confirmedSetupIntent && confirmedSetupIntent.status === 'succeeded') {
+        // Create subscription using the confirmed setup intent
+        const subscription = await createSubscriptionFromSetupIntent({
           tier: plan.tier,
-          paymentMethodId: confirmedPayment.payment_method as string
+          setupIntentId: confirmedSetupIntent.id
         })
 
         // Refetch subscription data

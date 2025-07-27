@@ -3,7 +3,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   UserSubscription,
   PaymentIntent,
+  SetupIntent,
   CreateSubscriptionRequest,
+  CreateSubscriptionFromSetupIntentRequest,
   UpdateSubscriptionRequest,
   CancelSubscriptionRequest,
   CreatePaymentIntentRequest,
@@ -46,6 +48,20 @@ export const createPaymentIntent = async (
   }
 }
 
+export const createSetupIntent = async (): Promise<SetupIntent> => {
+  try {
+    const response = await privateClient.post<SetupIntent>('/api/subscriptions/setup-intent')
+    return response.data
+  } catch (error) {
+    if (error instanceof ApiError) {
+      console.error('Error creating setup intent:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
+    throw error
+  }
+}
+
 export const createSubscription = async (
   request: CreateSubscriptionRequest
 ): Promise<UserSubscription> => {
@@ -55,6 +71,25 @@ export const createSubscription = async (
   } catch (error) {
     if (error instanceof ApiError) {
       console.error('Error creating subscription:', error.message)
+    } else {
+      console.error('Unexpected error:', error)
+    }
+    throw error
+  }
+}
+
+export const createSubscriptionFromSetupIntent = async (
+  request: CreateSubscriptionFromSetupIntentRequest
+): Promise<UserSubscription> => {
+  try {
+    const response = await privateClient.post<UserSubscription>(
+      '/api/subscriptions/from-setup-intent',
+      request
+    )
+    return response.data
+  } catch (error) {
+    if (error instanceof ApiError) {
+      console.error('Error creating subscription from setup intent:', error.message)
     } else {
       console.error('Unexpected error:', error)
     }

@@ -64,9 +64,26 @@ export interface PaymentIntent {
     | 'canceled'
 }
 
+export interface SetupIntent {
+  id: string
+  client_secret: string
+  status:
+    | 'requires_payment_method'
+    | 'requires_confirmation'
+    | 'requires_action'
+    | 'processing'
+    | 'succeeded'
+    | 'canceled'
+}
+
 export interface CreatePaymentIntentRequest {
   tier: SubscriptionTier
   currency?: string
+}
+
+export interface CreateSubscriptionFromSetupIntentRequest {
+  tier: SubscriptionTier
+  setupIntentId: string
 }
 
 export interface SubscriptionLimits {
