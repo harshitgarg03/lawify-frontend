@@ -14,7 +14,7 @@ export const FeedbackForm = ({
   onClose,
   messageId
 }: Omit<FeedbackFormProps, 'userId' | 'onSubmit'>) => {
-  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
   const [overallScore, setOverallScore] = useState<number | null>(null)
   const [showDetailedFeedback, setShowDetailedFeedback] = useState(false)
   const [feedbackText, setFeedbackText] = useState('')
@@ -59,7 +59,7 @@ export const FeedbackForm = ({
       const feedbackData = {
         // Core feedback data
         message_id: messageId,
-        user_id: userId,
+        user_id: clerkUserId,
         overall_rating: overallScore,
 
         // Detailed feedback scores (only included if detailed feedback is enabled)
@@ -73,7 +73,7 @@ export const FeedbackForm = ({
         ...(feedbackText && { feedback_text: feedbackText })
       }
 
-      const success = await createFeedback(feedbackData, accessToken)
+      const success = await createFeedback(feedbackData)
 
       if (success) {
         markFeedbackReceived(messageId)

@@ -49,10 +49,10 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
   const [searchEnabled, setSearchEnabled] = useState(false)
 
   // Get user ID from Redux store
-  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   // Fetch CNR queue status
-  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId?.toString() || null)
+  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(clerkUserId)
 
   // Case selection and queue functionality
   const {
@@ -67,7 +67,7 @@ const DistrictCaseSearchOptionsPartyName: React.FC<DistrictCaseSearchOptionsCase
     areAllCasesSelected,
     toggleAllCasesSelection
   } = useMultiCaseSelection({
-    userId,
+    userId: clerkUserId,
     sourceType: 'party_name_search',
     additionalParams: {
       party_name: formData.partyName.trim()

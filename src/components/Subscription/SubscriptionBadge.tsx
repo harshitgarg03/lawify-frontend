@@ -24,11 +24,11 @@ export const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
 
   const getIconComponent = () => {
     switch (tier) {
-      case 'plus':
+      case 'PLUS':
         return FiStar
-      case 'pro':
+      case 'PRO':
         return FiZap
-      case 'enterprise':
+      case 'ENTERPRISE':
         return FiAward
       default:
         return FiStar
@@ -64,18 +64,18 @@ export const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
 
     if (variant === 'minimal') {
       const minimalStyles = {
-        plus: 'bg-blue-50 text-blue-700 border border-blue-200',
-        pro: 'bg-purple-50 text-purple-700 border border-purple-200',
-        enterprise: 'bg-yellow-50 text-yellow-700 border border-yellow-200'
+        PLUS: 'bg-blue-50 text-blue-700 border border-blue-200',
+        PRO: 'bg-purple-50 text-purple-700 border border-purple-200',
+        ENTERPRISE: 'bg-yellow-50 text-yellow-700 border border-yellow-200'
       }
       return `inline-flex items-center ${sizeConfig.gap} ${sizeConfig.padding} ${sizeConfig.text} font-medium rounded-lg ${minimalStyles[tier]}`
     }
 
     if (variant === 'premium') {
       const premiumStyles = {
-        plus: 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow-lg shadow-blue-500/25',
-        pro: 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25',
-        enterprise:
+        PLUS: 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow-lg shadow-blue-500/25',
+        PRO: 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25',
+        ENTERPRISE:
           'bg-gradient-to-r from-yellow-500 to-orange-500 text-white shadow-lg shadow-yellow-500/25'
       }
       return `inline-flex items-center ${sizeConfig.gap} ${sizeConfig.padding} ${sizeConfig.text} font-semibold rounded-xl ${premiumStyles[tier]}`
@@ -83,9 +83,9 @@ export const SubscriptionBadge: React.FC<SubscriptionBadgeProps> = ({
 
     // Default variant
     const defaultStyles = {
-      plus: 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border border-blue-200',
-      pro: 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border border-purple-200',
-      enterprise:
+      PLUS: 'bg-gradient-to-r from-blue-100 to-cyan-100 text-blue-800 border border-blue-200',
+      PRO: 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border border-purple-200',
+      ENTERPRISE:
         'bg-gradient-to-r from-yellow-100 to-orange-100 text-yellow-800 border border-yellow-200'
     }
     return `inline-flex items-center ${sizeConfig.gap} ${sizeConfig.padding} ${sizeConfig.text} font-medium rounded-full ${defaultStyles[tier]}`

@@ -39,7 +39,7 @@ const RecordingPage = () => {
   const router = useRouter()
   const { addToast } = useToast()
   const [meetingId] = useState(() => uuidv4())
-  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
   const [isConnecting, setIsConnecting] = useState(false)
   const [isEndingCall, setIsEndingCall] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState<
@@ -141,7 +141,7 @@ const RecordingPage = () => {
       speakerId: message.speakerId,
       timestamp: parseFloat(message.timestamp),
       meetingId: meetingId,
-      userId: userId?.toString() || ''
+      userId: clerkUserId
     }))
   }
 
@@ -370,7 +370,7 @@ const RecordingPage = () => {
 
     try {
       await createCall({
-        sender_id: userId,
+        sender_id: clerkUserId,
         meeting_id: meetingId,
         transcription_results: allFinalizedMessages
       })

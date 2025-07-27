@@ -15,7 +15,6 @@ export const loginUser = async (
   clerkUserId: string,
   name: string,
   email: string,
-  accessToken?: string
 ) => {
   try {
     const request: UserLoginRequest = {

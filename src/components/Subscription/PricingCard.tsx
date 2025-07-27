@@ -32,11 +32,11 @@ export const PricingCard: React.FC<PricingCardProps> = ({
 
   const getTierIcon = () => {
     switch (plan.tier) {
-      case 'plus':
+      case 'PLUS':
         return <FiStar className="w-6 h-6" />
-      case 'pro':
+      case 'PRO':
         return <FiZap className="w-6 h-6" />
-      case 'enterprise':
+      case 'ENTERPRISE':
         return <FiAward className="w-6 h-6" />
       default:
         return <FiStar className="w-6 h-6" />
@@ -120,9 +120,9 @@ export const PricingCard: React.FC<PricingCardProps> = ({
         </div>
 
         <p className="text-gray-600 text-sm">
-          {plan.tier === 'plus' && 'Perfect for small firms getting started'}
-          {plan.tier === 'pro' && 'Ideal for growing legal practices'}
-          {plan.tier === 'enterprise' && 'Complete solution for large firms'}
+          {plan.tier === 'PLUS' && 'Perfect for small firms getting started'}
+          {plan.tier === 'PRO' && 'Ideal for growing legal practices'}
+          {plan.tier === 'ENTERPRISE' && 'Complete solution for large firms'}
         </p>
       </div>
 

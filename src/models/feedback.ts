@@ -1,6 +1,6 @@
 export interface MessageFeedback {
   message_id: number
-  user_id: number
+  user_id: string
   overall_rating: number
   accuracy_score?: number
   completeness_score?: number

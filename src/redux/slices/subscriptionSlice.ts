@@ -30,14 +30,14 @@ const initialState: SubscriptionState = {
 
 export const fetchUserSubscription = createAsyncThunk(
   'subscription/fetchUserSubscription',
-  async (userId: number, { rejectWithValue }) => {
+  async (userId: string, { rejectWithValue }) => {
     try {
       // Mock API call - will be replaced with actual API
       const mockSubscription: UserSubscription = {
         id: 'sub_mock_123',
         userId,
-        tier: 'plus',
-        status: 'active',
+        tier: 'PLUS',
+        status: 'ACTIVE',
         currentPeriodStart: new Date().toISOString(),
         currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         cancelAtPeriodEnd: false,
@@ -59,7 +59,7 @@ export const createPaymentIntent = createAsyncThunk(
   async (request: CreatePaymentIntentRequest, { rejectWithValue }) => {
     try {
       // Mock payment intent creation
-      const tierPrices = { plus: 3500, pro: 7000, enterprise: 10000 }
+      const tierPrices = { PLUS: 3500, PRO: 7000, ENTERPRISE: 10000 }
       const mockPaymentIntent: PaymentIntent = {
         id: 'pi_mock_' + Date.now(),
         clientSecret: 'pi_mock_secret_' + Date.now(),
@@ -82,9 +82,9 @@ export const createSubscription = createAsyncThunk(
     try {
       const mockSubscription: UserSubscription = {
         id: 'sub_new_' + Date.now(),
-        userId: request.userId,
+        userId: 'user_123',
         tier: request.tier,
-        status: 'active',
+        status: 'ACTIVE',
         currentPeriodStart: new Date().toISOString(),
         currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         cancelAtPeriodEnd: false,
@@ -140,7 +140,7 @@ export const cancelSubscription = createAsyncThunk(
 
       const canceledSubscription: UserSubscription = {
         ...currentSub,
-        status: request.cancelAtPeriodEnd ? 'active' : 'canceled',
+        status: request.cancelAtPeriodEnd ? 'ACTIVE' : 'CANCELED',
         cancelAtPeriodEnd: request.cancelAtPeriodEnd,
         updatedAt: new Date().toISOString()
       }

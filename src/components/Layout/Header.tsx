@@ -16,10 +16,10 @@ const Header = () => {
   const { isSignedIn } = useAuth()
   const dispatch = useDispatch()
   const { isSidebarOpen } = useSelector((state: RootState) => state.config)
-  const userId = useSelector((state: RootState) => state.user.id)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   // Fetch subscription data
-  const { data: subscription } = useUserSubscription(userId)
+  const { data: subscription } = useUserSubscription(clerkUserId)
 
   const handleSidebarClick = () => {
     dispatch(toggleSidebar())

@@ -31,10 +31,10 @@ const DistrictCaseSearchOptionsCNR = () => {
   const [searchEnabled, setSearchEnabled] = useState(false)
 
   // Get user ID from Redux store
-  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   // Fetch CNR queue status
-  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId?.toString() || null)
+  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(clerkUserId)
 
   // Case selection and queue functionality
   const {
@@ -49,7 +49,7 @@ const DistrictCaseSearchOptionsCNR = () => {
     areAllCasesSelected,
     toggleAllCasesSelection
   } = useMultiCaseSelection({
-    userId,
+    userId: clerkUserId,
     sourceType: 'cnr_search',
     additionalParams: {
       cnr_number: cnrNumber.trim()

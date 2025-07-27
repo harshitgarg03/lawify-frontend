@@ -2,7 +2,7 @@ import { privateClient, ApiError } from './client'
 import { GPT_4O_MODEL } from '@constants/models.constants'
 
 interface AddBaseMessageRequest {
-  sender_id: number
+  sender_id: string
   conversation_id: number
   user_message: string
   model_id: string
@@ -15,7 +15,7 @@ interface AddBaseMessageResponse {
   message_id: number
 }
 
-export const addBaseMessage = async (userId: number, conversationId: number, content: string) => {
+export const addBaseMessage = async (userId: string, conversationId: number, content: string) => {
   try {
     const request: AddBaseMessageRequest = {
       sender_id: userId,
@@ -50,7 +50,7 @@ interface AddCaseMessageResponse extends AddBaseMessageResponse {
 }
 
 export const addCaseMessage = async (
-  userId: number,
+  userId: string,
   conversationId: number,
   content: string,
   caseId: number
@@ -90,7 +90,7 @@ export const addCaseMessage = async (
 }
 
 interface AddMessageParams {
-  userId: number
+  userId: string
   conversationId: number
   content: string
   caseId?: number | null

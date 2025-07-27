@@ -5,16 +5,13 @@ import Button from '@components/Button/Button'
 import { useToast } from '@apideck/components'
 import { createErrorToast, createSuccessToast } from '@helpers/toast'
 import { useCreateMobileNumber } from '@api/mobileNumbers'
-import { useSelector } from 'react-redux'
-import { RootState } from '@redux/store'
 
 interface AddPhoneNumberProps {
   onSuccess?: () => void
 }
 
 const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
-  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
-  const createMobile = useCreateMobileNumber(accessToken || undefined)
+  const createMobile = useCreateMobileNumber()
   const { addToast } = useToast()
   const [phoneNumber, setPhoneNumber] = useState('')
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(DEFAULT_COUNTRY)
@@ -126,7 +123,6 @@ const AddPhoneNumber: React.FC<AddPhoneNumberProps> = ({ onSuccess }) => {
 
       createMobile.mutate(
         {
-          user_id: userId,
           mobile_number: mobileNumber
         },
         {

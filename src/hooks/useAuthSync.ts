@@ -23,15 +23,11 @@ export const useAuthSync = () => {
         // Get user details from Clerk
         const primaryEmail = user.primaryEmailAddress?.emailAddress
 
-        // Get the access token from Clerk (for backend sync)
-        const token = await getToken()
-
         // Sync with our backend
         const response = await loginUser(
           user.id, // Using Clerk's user ID as the unique token
           user.fullName ?? user.firstName ?? 'Anonymous',
-          primaryEmail ?? 'anonymous@example.com',
-          token ?? undefined // Pass the token to the loginUser function
+          primaryEmail ?? 'anonymous@example.com'
         )
 
         dispatch(setUser(response))

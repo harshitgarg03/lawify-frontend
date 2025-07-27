@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { TranscriptionResult } from '@models/scribe'
 
 interface CallRequest {
-  sender_id: number
+  sender_id: string
   meeting_id: string
   transcription_results: TranscriptionResult[]
 }

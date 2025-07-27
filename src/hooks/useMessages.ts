@@ -21,8 +21,8 @@ export function MessagesProvider({ children }: MessagesProviderProps): React.Rea
   const [messages, setMessages] = useState<SimpleMessage[]>([])
   const [conversationId, setConversationId] = useState<NumericConversationId>(0)
   const [isLoadingAnswer, setIsLoadingAnswer] = useState(false)
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { refetch: refetchConversations } = useConversations(userId)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { refetch: refetchConversations } = useConversations(clerkUserId)
   const { selectedCase } = useChatTools()
 
   const clearMessages = () => {
@@ -54,7 +54,7 @@ export function MessagesProvider({ children }: MessagesProviderProps): React.Rea
     // else parse int
     setIsLoadingAnswer(true)
     const response = await addMessageApi({
-      userId,
+      userId: clerkUserId,
       conversationId,
       content: userMessage,
       caseId: selectedCase?.id
