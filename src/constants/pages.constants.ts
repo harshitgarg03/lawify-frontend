@@ -75,10 +75,10 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
   },
   {
     icon: FiTool,
-    label: 'Craft',
+    label: 'Draft',
     route: NEW_CASES_PAGE_ROUTE,
     onClick: navigationFunctions.handleCraftClick,
-    description: 'Craft clauses, contracts and cases instantly with AI-powered assistance.'
+    description: 'Draft clauses, contracts and cases instantly with AI-powered assistance.'
   },
   {
     icon: FiFolder,
