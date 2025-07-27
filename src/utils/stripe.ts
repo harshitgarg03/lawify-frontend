@@ -23,27 +23,27 @@ export const formatCurrency = (amount: number, currency = 'usd'): string => {
 
 export const getTierDisplayName = (tier: SubscriptionTier): string => {
   const displayNames = {
-    plus: 'Plus',
-    pro: 'Pro',
-    enterprise: 'Enterprise'
+    PLUS: 'Plus',
+    PRO: 'Pro',
+    ENTERPRISE: 'Enterprise'
   }
   return displayNames[tier]
 }
 
 export const getTierPrice = (tier: SubscriptionTier): number => {
   const prices = {
-    plus: 3500, // $35.00 in cents
-    pro: 7000, // $70.00 in cents
-    enterprise: 10000 // $100.00 in cents
+    PLUS: 3500, // $35.00 in cents
+    PRO: 7000, // $70.00 in cents
+    ENTERPRISE: 10000 // $100.00 in cents
   }
   return prices[tier]
 }
 
 export const getTierColor = (tier: SubscriptionTier): string => {
   const colors = {
-    plus: 'bg-blue-500',
-    pro: 'bg-purple-500',
-    enterprise: 'bg-gold-500'
+    PLUS: 'bg-blue-500',
+    PRO: 'bg-purple-500',
+    ENTERPRISE: 'bg-gold-500'
   }
   return colors[tier]
 }
@@ -77,7 +77,7 @@ export const getSubscriptionStatus = (
   status: string,
   cancelAtPeriodEnd: boolean
 ): { text: string; color: string; bgColor: string } => {
-  if (cancelAtPeriodEnd && status === 'active') {
+  if (cancelAtPeriodEnd && status === 'ACTIVE') {
     return {
       text: 'Canceling',
       color: 'text-orange-600',
@@ -86,37 +86,37 @@ export const getSubscriptionStatus = (
   }
 
   switch (status) {
-    case 'active':
+    case 'ACTIVE':
       return {
         text: 'Active',
         color: 'text-green-600',
         bgColor: 'bg-green-100'
       }
-    case 'canceled':
+    case 'CANCELED':
       return {
         text: 'Canceled',
         color: 'text-red-600',
         bgColor: 'bg-red-100'
       }
-    case 'past_due':
+    case 'PAST_DUE':
       return {
         text: 'Past Due',
         color: 'text-red-600',
         bgColor: 'bg-red-100'
       }
-    case 'incomplete':
+    case 'INCOMPLETE':
       return {
         text: 'Incomplete',
         color: 'text-yellow-600',
         bgColor: 'bg-yellow-100'
       }
-    case 'trialing':
+    case 'TRIALING':
       return {
         text: 'Trial',
         color: 'text-blue-600',
         bgColor: 'bg-blue-100'
       }
-    case 'unpaid':
+    case 'UNPAID':
       return {
         text: 'Unpaid',
         color: 'text-red-600',
@@ -140,7 +140,7 @@ export const calculateDaysUntilRenewal = (currentPeriodEnd: string): number => {
 }
 
 export const isSubscriptionActive = (status: string, currentPeriodEnd: string): boolean => {
-  if (status !== 'active') return false
+  if (status !== 'ACTIVE') return false
 
   const endDate = new Date(currentPeriodEnd)
   const now = new Date()

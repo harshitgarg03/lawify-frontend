@@ -1,12 +1,12 @@
 export type SubscriptionTier = 'PLUS' | 'PRO' | 'ENTERPRISE'
 
 export type SubscriptionStatus =
-  | 'active'
-  | 'canceled'
-  | 'past_due'
-  | 'incomplete'
-  | 'trialing'
-  | 'unpaid'
+  | 'ACTIVE'
+  | 'CANCELED'
+  | 'PAST_DUE'
+  | 'INCOMPLETE'
+  | 'TRIALING'
+  | 'UNPAID'
 
 export interface SubscriptionPlan {
   id: string

@@ -11,6 +11,7 @@ import { useScanSheets } from '@api/scan'
 import { useUserCalls } from '@api/scribe'
 import { useUserCnrQueueStatus } from '@api/caseSearch'
 import { useUserMobileNumbers } from '@api/mobileNumbers'
+import { useUserSubscription } from '@api/subscriptions'
 
 // Initialize Stripe
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '')
@@ -30,6 +31,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useUserCalls(clerkUserId)
   useUserMobileNumbers(clerkUserId)
   useUserCnrQueueStatus(clerkUserId)
+  useUserSubscription(clerkUserId)
 
   return <Elements stripe={stripePromise}>{children}</Elements>
 }

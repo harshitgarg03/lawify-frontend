@@ -1,5 +1,5 @@
 import { privateClient, ApiError } from './client'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import type {
   UserSubscription,
   PaymentIntent,
@@ -173,12 +173,11 @@ export const createCustomerPortalSession = async (request: {
 
 // React Query Hooks
 
-export const useUserSubscription = () => {
+export const useUserSubscription = (userId: string) => {
   return useQuery({
-    queryKey: ['subscription'],
+    queryKey: ['subscription', userId],
     queryFn: () => getUserSubscription(),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000 // 10 minutes
+    enabled: !!userId
   })
 }
 
@@ -189,16 +188,4 @@ export const useSubscriptionUsage = () => {
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000 // 5 minutes
   })
-}
-
-// Manual API call functions for use with React Query refetching
-export const useSubscriptionRefetch = () => {
-  const queryClient = useQueryClient()
-
-  const refetchSubscriptionData = () => {
-    queryClient.invalidateQueries({ queryKey: ['subscription'] })
-    queryClient.invalidateQueries({ queryKey: ['subscription-usage'] })
-  }
-
-  return { refetchSubscriptionData }
 }

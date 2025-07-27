@@ -42,11 +42,11 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
 
   const getTierIcon = (tier: string) => {
     switch (tier) {
-      case 'plus':
+      case 'PLUS':
         return <FiStar className="w-6 h-6" />
-      case 'pro':
+      case 'PRO':
         return <FiZap className="w-6 h-6" />
-      case 'enterprise':
+      case 'ENTERPRISE':
         return <FiAward className="w-6 h-6" />
       default:
         return <FiStar className="w-6 h-6" />
@@ -55,30 +55,21 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'active':
+      case 'ACTIVE':
         return <FiCheckCircle className="w-5 h-5 text-green-500" />
-      case 'canceled':
-      case 'past_due':
-      case 'unpaid':
+      case 'CANCELED':
+      case 'PAST_DUE':
+      case 'UNPAID':
         return <FiXCircle className="w-5 h-5 text-red-500" />
-      case 'trialing':
+      case 'TRIALING':
         return <FiClock className="w-5 h-5 text-blue-500" />
       default:
         return <FiAlertTriangle className="w-5 h-5 text-yellow-500" />
     }
   }
 
-  const getTierGradient = (tier: string) => {
-    switch (tier) {
-      case 'plus':
-        return 'from-blue-500 to-cyan-500'
-      case 'pro':
-        return 'from-purple-500 to-pink-500'
-      case 'enterprise':
-        return 'from-yellow-500 to-orange-500'
-      default:
-        return 'from-gray-500 to-gray-600'
-    }
+  const getTierGradient = () => {
+    return 'from-gray-500 to-gray-600'
   }
 
   return (
@@ -86,7 +77,7 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
       className={`bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden ${className}`}
     >
       {/* Header with gradient */}
-      <div className={`bg-gradient-to-r ${getTierGradient(subscription.tier)} p-6`}>
+      <div className={`bg-gradient-to-r ${getTierGradient()} p-6`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-white">
@@ -126,7 +117,7 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
             Manage your subscription and billing preferences
           </div>
 
-          {subscription.status === 'active' && subscription.tier !== 'enterprise' && onUpgrade && (
+          {subscription.status === 'ACTIVE' && subscription.tier !== 'ENTERPRISE' && onUpgrade && (
             <button
               onClick={onUpgrade}
               className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl hover:from-purple-700 hover:to-purple-800 transition-all duration-200 hover:scale-105 shadow-lg shadow-purple-500/25"
@@ -138,21 +129,19 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
         </div>
 
         {/* Billing cycle */}
-        {subscription.status === 'active' && (
+        {subscription.status === 'ACTIVE' && (
           <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
             <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
               <FiCalendar className="w-5 h-5 text-gray-600" />
             </div>
             <div className="flex-1">
-              <h4 className="font-semibold text-gray-900 mb-1">
+              <div className=" text-gray-900 mb-1">
                 {subscription.cancelAtPeriodEnd ? 'Subscription Ends' : 'Next Billing Date'}
-              </h4>
+              </div>
               <div className="flex items-center gap-3">
-                <p className="text-gray-700 font-medium">
-                  {formatDate(subscription.currentPeriodEnd)}
-                </p>
+                <p className="text-gray-700">{formatDate(subscription.currentPeriodEnd)}</p>
                 {!subscription.cancelAtPeriodEnd && daysUntilRenewal > 0 && (
-                  <span className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
+                  <span className="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-700 text-xs  rounded-full">
                     {daysUntilRenewal} days left
                   </span>
                 )}
@@ -184,7 +173,7 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
           )}
 
           {/* Past due notice */}
-          {subscription.status === 'past_due' && (
+          {subscription.status === 'PAST_DUE' && (
             <div className="relative bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-xl p-5 overflow-hidden">
               <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-red-400 to-pink-400" />
               <div className="flex items-start gap-4">

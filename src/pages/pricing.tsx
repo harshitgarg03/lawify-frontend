@@ -8,11 +8,7 @@ import { FiShield, FiClock, FiCheck, FiStar, FiUsers, FiTrendingUp } from 'react
 import Layout from '@components/Layout/Layout'
 import { PricingTiers, SubscriptionStatus, PaymentModal } from '@components/Subscription'
 import LoadingOverlay from '@components/Loader/LoadingOverlay'
-import {
-  useUserSubscription,
-  createCustomerPortalSession,
-  useSubscriptionRefetch
-} from '@api/subscriptions'
+import { useUserSubscription, createCustomerPortalSession } from '@api/subscriptions'
 import { useToast } from '@apideck/components'
 import type { RootState } from '@redux/store'
 import { SUBSCRIPTION_PLANS, SubscriptionPlan } from '@models/subscription'
@@ -29,12 +25,10 @@ const PricingPage: NextPage = () => {
   // Fetch user subscription
   const {
     data: subscription,
+    refetch: refetchSubscriptionData,
     isLoading: subscriptionLoading,
     error: subscriptionError
-  } = useUserSubscription()
-
-  // Subscription refetch helper
-  const { refetchSubscriptionData } = useSubscriptionRefetch()
+  } = useUserSubscription(clerkUserId)
 
   useEffect(() => {
     if (authLoaded && !isSignedIn) {
