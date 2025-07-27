@@ -1,4 +1,4 @@
-export type SubscriptionTier = 'plus' | 'pro' | 'enterprise'
+export type SubscriptionTier = 'PLUS' | 'PRO' | 'ENTERPRISE'
 
 export type SubscriptionStatus =
   | 'active'
@@ -23,7 +23,7 @@ export interface SubscriptionPlan {
 
 export interface UserSubscription {
   id: string
-  userId: number
+  userId: string
   tier: SubscriptionTier
   status: SubscriptionStatus
   currentPeriodStart: string
@@ -36,7 +36,6 @@ export interface UserSubscription {
 }
 
 export interface CreateSubscriptionRequest {
-  userId: number
   tier: SubscriptionTier
   paymentMethodId: string
 }
@@ -66,7 +65,6 @@ export interface PaymentIntent {
 }
 
 export interface CreatePaymentIntentRequest {
-  userId: number
   tier: SubscriptionTier
   currency?: string
 }
@@ -88,7 +86,7 @@ export interface SubscriptionUsage {
 }
 
 export interface CustomerPortalRequest {
-  userId: number
+  userId: string
   returnUrl: string
 }
 
@@ -118,7 +116,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'plus_monthly',
     name: 'Plus',
-    tier: 'plus',
+    tier: 'PLUS',
     price: 35,
     currency: 'usd',
     interval: 'month',
@@ -133,7 +131,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'pro_monthly',
     name: 'Pro',
-    tier: 'pro',
+    tier: 'PRO',
     price: 70,
     currency: 'usd',
     interval: 'month',
@@ -149,7 +147,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'enterprise_monthly',
     name: 'Enterprise',
-    tier: 'enterprise',
+    tier: 'ENTERPRISE',
     price: 100,
     currency: 'usd',
     interval: 'month',
@@ -164,21 +162,21 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
 ]
 
 export const SUBSCRIPTION_LIMITS: Record<SubscriptionTier, SubscriptionLimits> = {
-  plus: {
+  PLUS: {
     maxCases: 50,
     maxDocuments: 500,
     maxUsers: 3,
     prioritySupport: false,
     advancedFeatures: false
   },
-  pro: {
+  PRO: {
     maxCases: 200,
     maxDocuments: 2000,
     maxUsers: 10,
     prioritySupport: true,
     advancedFeatures: true
   },
-  enterprise: {
+  ENTERPRISE: {
     maxCases: -1, // Unlimited
     maxDocuments: -1, // Unlimited
     maxUsers: -1, // Unlimited

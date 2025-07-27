@@ -91,7 +91,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
       // Create payment intent
       const paymentIntent = await createPaymentIntent({
-        userId: parseInt(clerkUserId),
         tier: plan.tier,
         currency: 'usd'
       })
@@ -111,7 +110,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       } else if (confirmedPayment && confirmedPayment.status === 'succeeded') {
         // Create subscription after successful payment
         const subscription = await createSubscription({
-          userId: parseInt(clerkUserId),
           tier: plan.tier,
           paymentMethodId: confirmedPayment.payment_method as string
         })
@@ -132,11 +130,11 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
   const getTierIcon = () => {
     switch (plan.tier) {
-      case 'plus':
+      case 'PLUS':
         return <FiStar className="w-5 h-5" />
-      case 'pro':
+      case 'PRO':
         return <FiZap className="w-5 h-5" />
-      case 'enterprise':
+      case 'ENTERPRISE':
         return <FiAward className="w-5 h-5" />
       default:
         return <FiStar className="w-5 h-5" />
