@@ -1,6 +1,3 @@
-process.env.CLERK_API_URL = 'https://api.clerk.com'
-process.env.CLERK_FRONTEND_API = 'moving-sturgeon-62.clerk.accounts.dev'
-
 import '@styles/scrollbar.css'
 import '@styles/tailwind.css'
 import { ModalProvider, ToastProvider } from '@apideck/components'
@@ -15,6 +12,7 @@ import { useKeyboardShortcuts } from '@hooks/useKeyboardShortcuts'
 import ApplicationProvider from '@components/ApplicationProvider'
 import { Elements } from '@stripe/react-stripe-js'
 import { getStripe } from '@utils/stripe'
+import { getClerkPublishableKey } from '@constants/env.constants'
 
 const queryClient = new QueryClient()
 const stripePromise = getStripe()
@@ -36,7 +34,7 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
       <QueryClientProvider client={queryClient}>
         <Elements stripe={stripePromise}>
           <ClerkProvider
-            publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+            publishableKey={getClerkPublishableKey()}
             appearance={{
               elements: {
                 footer: 'hidden'

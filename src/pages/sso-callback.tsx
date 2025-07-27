@@ -10,10 +10,17 @@ export default function SSOCallback() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
+        console.log('Starting SSO callback handling...')
         await handleRedirectCallback({})
+        console.log('SSO callback successful, redirecting to /')
         router.push('/')
       } catch (error) {
         console.error('SSO callback error:', error)
+        // Log more details about the error
+        if (error instanceof Error) {
+          console.error('Error message:', error.message)
+          console.error('Error stack:', error.stack)
+        }
         router.push('/sign-in?error=oauth_callback_error')
       }
     }

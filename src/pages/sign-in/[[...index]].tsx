@@ -14,6 +14,10 @@ export default function Page() {
     try {
       setIsLoading(true)
       setError(null)
+      console.log('Starting Google OAuth flow...')
+      console.log('Redirect URL:', '/sso-callback')
+      console.log('Redirect URL Complete:', '/')
+      
       await signIn.authenticateWithRedirect({
         strategy: 'oauth_google',
         redirectUrl: '/sso-callback',
@@ -21,6 +25,11 @@ export default function Page() {
       })
     } catch (error) {
       console.error('OAuth error:', error)
+      // Log more details about the error
+      if (error instanceof Error) {
+        console.error('OAuth error message:', error.message)
+        console.error('OAuth error stack:', error.stack)
+      }
       setError('Failed to sign in. Please try again.')
       setIsLoading(false)
     }
