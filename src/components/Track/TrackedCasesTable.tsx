@@ -31,20 +31,14 @@ const TrackedCasesTable: React.FC = () => {
     {
       key: 'advocate',
       header: 'Advocate',
-      maxWidth: '200px',
-      render: () => 'Naresh Garg'
+      maxWidth: '250px',
+      render: (item: QueueItem) => item.advocate_names.join(', ')
     },
     {
       key: 'status',
       header: 'Status',
       maxWidth: '150px',
       render: (item: QueueItem) => <CaseQueueStatusBadge status={item.status} />
-    },
-    {
-      key: 'added_at',
-      header: 'Added At',
-      maxWidth: '200px',
-      render: (item: QueueItem) => new Date(item.added_at).toLocaleString()
     },
     {
       key: 'processed_at',

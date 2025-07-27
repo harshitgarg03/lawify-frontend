@@ -70,10 +70,7 @@ export interface QueueItem {
   added_at: string
   processed_at: string | null
   error_message: string | null
-  case_details: {
-    source: string
-    advocate_name: string
-  }
+  advocate_names: string[]
 }
 
 /**
