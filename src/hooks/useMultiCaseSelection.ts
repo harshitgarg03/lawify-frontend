@@ -12,7 +12,7 @@ interface Case {
 }
 
 interface UseMultiCaseSelectionProps {
-  userId: number | null
+  userId: string
   sourceType: 'advocate_search' | 'party_name_search' | 'case_number_search' | 'cnr_search'
   additionalParams?: Record<string, string>
 }
@@ -27,7 +27,7 @@ export const useMultiCaseSelection = ({
   const { addToast } = useToast()
 
   // Get CNR queue status to check if cases are already in the queue
-  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId?.toString() || null)
+  const { data: cnrQueueStatusData } = useUserCnrQueueStatus(userId)
 
   // Check if a case is already in the queue
   const isCaseInQueue = useCallback(
@@ -141,11 +141,6 @@ export const useMultiCaseSelection = ({
 
   // Add selected cases to queue
   const addSelectedCasesToQueue = useCallback(() => {
-    if (!userId) {
-      createErrorToast(addToast, 'User ID not found. Please log in again.')
-      return
-    }
-
     if (selectedCases.size === 0) {
       createErrorToast(addToast, 'Please select at least one case to add to the queue.')
       return
@@ -196,11 +191,6 @@ export const useMultiCaseSelection = ({
 
       if (!cnrNumber) {
         createErrorToast(addToast, 'Case has no CNR number and cannot be added to the queue.')
-        return
-      }
-
-      if (!userId) {
-        createErrorToast(addToast, 'User ID not found. Please log in again.')
         return
       }
 

@@ -12,10 +12,10 @@ import { FaFileExport } from 'react-icons/fa6'
 const TrackedCasesTable: React.FC = () => {
   const router = useRouter()
   // Get user ID from Redux store
-  const { id: userId } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   // Fetch user's case queue
-  const { data: queueItems, isLoading, isError, error } = useUserCaseQueue(userId)
+  const { data: queueItems, isLoading, isError, error } = useUserCaseQueue(clerkUserId)
 
   const handleViewCase = (cnrNumber: string) => {
     router.push(`/track/cases/${cnrNumber}`)

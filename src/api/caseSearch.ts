@@ -1,8 +1,6 @@
-import axios from 'axios'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getAPIBaseURL } from '@constants/env.constants'
 import { createCnrStatusMap } from '@helpers/caseQueue'
-import { privateClient } from './client'
+import { privateClient, publicClient } from './client'
 
 import {
   AdvocateSearchParams,
@@ -22,33 +20,18 @@ import {
   CaseDetailsResponse
 } from '@models/caseSearch'
 
-const API_BASE_URL = getAPIBaseURL()
-
 // Advocate Search API Functions
 export const fetchCasesByAdvocateName = async (
   data: AdvocateSearchParams
 ): Promise<AdvocateSearchResponse> => {
   try {
-    const response = await axios.post<AdvocateSearchResponse>(
-      `${API_BASE_URL}/district-court-track/fetch-by-advocate-name`,
-      data,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          accept: 'application/json'
-        }
-      }
+    const response = await publicClient.post<AdvocateSearchResponse>(
+      '/district-court-track/fetch-by-advocate-name',
+      data
     )
     return response.data
   } catch (error) {
     console.error('Error fetching cases by advocate name:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('Advocate search error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }
@@ -66,26 +49,13 @@ export const fetchCasesByPartyName = async (
   data: PartyNameSearchParams
 ): Promise<CaseNumberSearchResponse> => {
   try {
-    const response = await axios.post<CaseNumberSearchResponse>(
-      `${API_BASE_URL}/district-court-track/fetch-by-party-name`,
-      data,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          accept: 'application/json'
-        }
-      }
+    const response = await publicClient.post<CaseNumberSearchResponse>(
+      '/district-court-track/fetch-by-party-name',
+      data
     )
     return response.data
   } catch (error) {
     console.error('Error fetching cases by party name:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('Party name search error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }
@@ -103,29 +73,16 @@ export const fetchCasesByCaseNumber = async (
   data: CaseNumberSearchParams
 ): Promise<CaseNumberSearchResponse> => {
   try {
-    const response = await axios.post<CaseNumberSearchResponse>(
-      `${API_BASE_URL}/district-court-track/fetch-by-case-number`,
+    const response = await publicClient.post<CaseNumberSearchResponse>(
+      '/district-court-track/fetch-by-case-number',
       {
         ...data,
         rgyear: data.case_year // API expects rgyear but we've standardized on case_year in our interface
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          accept: 'application/json'
-        }
       }
     )
     return response.data
   } catch (error) {
     console.error('Error fetching cases by case number:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('Case number search error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }
@@ -141,8 +98,8 @@ export const useCaseNumberSearch = (data: CaseNumberSearchParams | null, enabled
 // States API Functions
 export const fetchStates = async (activeOnly = true): Promise<State[]> => {
   try {
-    const response = await axios.get<{ states: State[] }>(
-      `${API_BASE_URL}/district-court-track/states?active_only=${activeOnly}`
+    const response = await publicClient.get<{ states: State[] }>(
+      `/district-court-track/states?active_only=${activeOnly}`
     )
     return response.data.states || []
   } catch (error) {
@@ -162,8 +119,8 @@ export const useStates = (activeOnly = true, courtType: string | null = null) =>
 // Districts API Functions
 export const fetchDistricts = async (stateId: number): Promise<District[]> => {
   try {
-    const response = await axios.get<{ districts: District[] }>(
-      `${API_BASE_URL}/district-court-track/districts/state/${stateId}`
+    const response = await publicClient.get<{ districts: District[] }>(
+      `/district-court-track/districts/state/${stateId}`
     )
     return response.data.districts || []
   } catch (error) {
@@ -183,8 +140,8 @@ export const useDistricts = (stateId: number | null) => {
 // Court Complexes API Functions
 export const fetchCourtComplexes = async (districtId: number): Promise<CourtComplex[]> => {
   try {
-    const response = await axios.get<{ court_complexes: CourtComplex[] } | CourtComplex[]>(
-      `${API_BASE_URL}/district-court-track/court-complexes/district/${districtId}?active_only=true`
+    const response = await publicClient.get<{ court_complexes: CourtComplex[] } | CourtComplex[]>(
+      `/district-court-track/court-complexes/district/${districtId}?active_only=true`
     )
 
     // Handle different response formats
@@ -213,11 +170,9 @@ export const fetchCourtEstablishments = async (
   complexOrgId: number
 ): Promise<CourtEstablishment[]> => {
   try {
-    const response = await axios.get<
+    const response = await publicClient.get<
       { court_establishments: CourtEstablishment[] } | CourtEstablishment[]
-    >(
-      `${API_BASE_URL}/district-court-track/court-establishments/complex/${complexOrgId}?active_only=true`
-    )
+    >(`/district-court-track/court-establishments/complex/${complexOrgId}?active_only=true`)
 
     // Handle different response formats
     if (response.data && Array.isArray(response.data)) {
@@ -253,8 +208,8 @@ export const fetchCaseTypes = async (
       court_complex_id: complexOrgId.toString()
     })
 
-    const response = await axios.get<{ case_types: CaseType[] }>(
-      `${API_BASE_URL}/district-court-track/case-types/criteria?${params.toString()}`
+    const response = await publicClient.get<{ case_types: CaseType[] }>(
+      `/district-court-track/case-types/criteria?${params.toString()}`
     )
 
     return response.data.case_types || []
@@ -279,11 +234,9 @@ export const useCaseTypes = (
 }
 
 // Case Queue API Functions
-export const fetchUserCaseQueue = async (userId: number): Promise<QueueItem[]> => {
+export const fetchUserCaseQueue = async (): Promise<QueueItem[]> => {
   try {
-    const response = await axios.get<{ queue_items: QueueItem[] }>(
-      `${API_BASE_URL}/cnr-queue/user/${userId}`
-    )
+    const response = await privateClient.get<{ queue_items: QueueItem[] }>(`/cnr-queue/user`)
     return response.data.queue_items || []
   } catch (error) {
     console.error('Error fetching user case queue:', error)
@@ -291,10 +244,10 @@ export const fetchUserCaseQueue = async (userId: number): Promise<QueueItem[]> =
   }
 }
 
-export const useUserCaseQueue = (userId: number | null) => {
+export const useUserCaseQueue = (userId: string) => {
   return useQuery({
     queryKey: ['userCaseQueue', userId],
-    queryFn: () => fetchUserCaseQueue(userId as number),
+    queryFn: () => fetchUserCaseQueue(),
     enabled: !!userId
   })
 }
@@ -347,7 +300,6 @@ interface CnrMapping {
 }
 
 interface AddCasesToQueueParams {
-  user_id: number | string
   cnr_mappings: CnrMapping[]
   case_details: {
     source: string
@@ -357,22 +309,10 @@ interface AddCasesToQueueParams {
 
 export const addCasesToQueue = async (params: AddCasesToQueueParams) => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/cnr-queue/add`, params, {
-      headers: {
-        'Content-Type': 'application/json',
-        accept: 'application/json'
-      }
-    })
+    const response = await privateClient.post('/cnr-queue/add', params)
     return response.data
   } catch (error) {
     console.error('Error adding cases to queue:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('API Error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }
@@ -382,11 +322,11 @@ export const useAddCasesToQueue = () => {
 
   return useMutation({
     mutationFn: (params: AddCasesToQueueParams) => addCasesToQueue(params),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       // Invalidate the user's case queue to refresh it after adding new cases
-      queryClient.invalidateQueries({ queryKey: ['userCaseQueue', variables.user_id] })
+      queryClient.invalidateQueries({ queryKey: ['userCaseQueue'] })
       // Also invalidate the CNR queue status query
-      queryClient.invalidateQueries({ queryKey: ['userCnrQueueStatus', variables.user_id] })
+      queryClient.invalidateQueries({ queryKey: ['userCnrQueueStatus'] })
     }
   })
 }
@@ -394,26 +334,13 @@ export const useAddCasesToQueue = () => {
 // CNR Search API Functions
 export const fetchCaseByCnr = async (data: CnrSearchParams): Promise<CnrSearchResponse> => {
   try {
-    const response = await axios.post<CnrSearchResponse>(
-      `${API_BASE_URL}/district-court-track/basic-info-by-cnr`,
-      data,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        }
-      }
+    const response = await publicClient.post<CnrSearchResponse>(
+      '/district-court-track/basic-info-by-cnr',
+      data
     )
     return response.data
   } catch (error) {
     console.error('Error fetching case by CNR number:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('CNR search error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }
@@ -430,8 +357,8 @@ export const useCnrSearch = (data: CnrSearchParams | null, enabled = false) => {
 export const fetchHighCourtStates = async (activeOnly = true): Promise<State[]> => {
   try {
     console.log('Fetching high court states with activeOnly:', activeOnly)
-    const response = await axios.get<{ states: State[] }>(
-      `${API_BASE_URL}/high-court-track/states?active_only=${activeOnly}`
+    const response = await publicClient.get<{ states: State[] }>(
+      `/high-court-track/states?active_only=${activeOnly}`
     )
     console.log('High court states response:', response.data)
     return response.data.states || []
@@ -453,8 +380,8 @@ export const useHighCourtStates = (activeOnly = true, courtType: string | null =
 export const fetchHighCourtBenches = async (stateId: number): Promise<District[]> => {
   try {
     console.log('Fetching high court benches with stateId:', stateId)
-    const response = await axios.get<{ benches: District[] }>(
-      `${API_BASE_URL}/high-court-track/benches?org_stateid=${stateId}`
+    const response = await publicClient.get<{ benches: District[] }>(
+      `/high-court-track/benches?org_stateid=${stateId}`
     )
     console.log('High court benches response:', response.data)
     return response.data.benches || []
@@ -475,26 +402,11 @@ export const useHighCourtBenches = (stateId: number | null) => {
 // Case Details API Functions
 export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetailsResponse> => {
   try {
-    const response = await axios.get<CaseDetailsResponse>(
-      `${API_BASE_URL}/case-details/${cnrNumber}`,
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        }
-      }
-    )
+    const response = await privateClient.get<CaseDetailsResponse>(`/case-details/${cnrNumber}`)
 
     return response.data
   } catch (error) {
     console.error('Error fetching case details:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('Case details error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }
@@ -510,26 +422,13 @@ export const useCaseDetails = (cnrNumber: string | null) => {
 // Case Basic Info API Functions
 export const fetchCaseBasicInfo = async (cnrNumber: string): Promise<CnrSearchResponse> => {
   try {
-    const response = await axios.post<CnrSearchResponse>(
-      `${API_BASE_URL}/district-court-track/basic-info-by-cnr`,
-      { cnr_number: cnrNumber },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        }
-      }
+    const response = await publicClient.post<CnrSearchResponse>(
+      '/district-court-track/basic-info-by-cnr',
+      { cnr_number: cnrNumber }
     )
     return response.data
   } catch (error) {
     console.error('Error fetching case basic info:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('Case basic info error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     throw error
   }
 }

@@ -9,8 +9,8 @@ import { useRouter } from 'next/router'
 
 const Track: NextPage = () => {
   const router = useRouter()
-  const { id: userId } = useSelector((state: RootState) => state.user)
-  const { data: queueItems } = useUserCaseQueue(userId)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: queueItems } = useUserCaseQueue(clerkUserId)
 
   // Calculate statistics
   const totalCases = queueItems?.length ?? 0
