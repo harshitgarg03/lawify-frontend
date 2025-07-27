@@ -1,6 +1,4 @@
 import { ReactNode } from 'react'
-import { loadStripe } from '@stripe/stripe-js'
-import { Elements } from '@stripe/react-stripe-js'
 import { useAuthSync } from '@hooks/useAuthSync'
 import { useConversations } from '@api/conversations'
 import { useSelector } from 'react-redux'
@@ -12,9 +10,6 @@ import { useUserCalls } from '@api/scribe'
 import { useUserCnrQueueStatus } from '@api/caseSearch'
 import { useUserMobileNumbers } from '@api/mobileNumbers'
 import { useUserSubscription } from '@api/subscriptions'
-
-// Initialize Stripe
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '')
 
 interface ApplicationProviderProps {
   children: ReactNode
@@ -33,7 +28,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useUserCnrQueueStatus(clerkUserId)
   useUserSubscription(clerkUserId)
 
-  return <Elements stripe={stripePromise}>{children}</Elements>
+  return <>{children}</>
 }
 
 export default ApplicationProvider

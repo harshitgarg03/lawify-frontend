@@ -17,6 +17,7 @@ import { Elements } from '@stripe/react-stripe-js'
 import { getStripe } from '@utils/stripe'
 
 const queryClient = new QueryClient()
+const stripePromise = getStripe()
 
 type AppContentProps = {
   Component: AppProps['Component']
@@ -33,7 +34,7 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
   return (
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
-        <Elements stripe={getStripe()}>
+        <Elements stripe={stripePromise}>
           <ClerkProvider
             publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
             appearance={{

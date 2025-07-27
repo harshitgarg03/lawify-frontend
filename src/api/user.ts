@@ -11,11 +11,7 @@ interface UserLoginResponse extends UserLoginRequest {
 }
 
 /* eslint-disable */
-export const loginUser = async (
-  clerkUserId: string,
-  name: string,
-  email: string,
-) => {
+export const loginUser = async (clerkUserId: string, name: string, email: string) => {
   try {
     const request: UserLoginRequest = {
       clerk_user_id: clerkUserId,
