@@ -17,7 +17,7 @@ export default function Page() {
       console.log('Starting Google OAuth flow...')
       console.log('Redirect URL:', '/sso-callback')
       console.log('Redirect URL Complete:', '/')
-      
+
       await signIn.authenticateWithRedirect({
         strategy: 'oauth_google',
         redirectUrl: '/sso-callback',
