@@ -15,16 +15,16 @@ interface ApplicationProviderProps {
 }
 
 const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
-  const { id, accessToken } = useSelector((state: RootState) => state.user)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   useAuthSync()
-  useConversations(id)
   useCaseTemplates()
-  useVaultFiles(id)
-  useScanSheets(id)
-  useUserCalls(id, accessToken || undefined)
-  useUserMobileNumbers(id, accessToken || undefined)
-  useUserCnrQueueStatus(id?.toString() || '')
+  useConversations(clerkUserId)
+  useVaultFiles(clerkUserId)
+  useScanSheets(clerkUserId)
+  useUserCalls(clerkUserId)
+  useUserMobileNumbers(clerkUserId)
+  useUserCnrQueueStatus(clerkUserId)
   return <>{children}</>
 }
 
