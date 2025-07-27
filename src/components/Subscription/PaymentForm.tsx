@@ -14,7 +14,7 @@ import { handleStripeError } from '@utils/stripe'
 import {
   createSetupIntent,
   createSubscriptionFromSetupIntent,
-  useSubscriptionRefetch
+  useUserSubscription
 } from '@api/subscriptions'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
@@ -40,13 +40,13 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const stripe = useStripe()
   const elements = useElements()
   const { clerkUserId } = useSelector((state: RootState) => state.user)
-  const { refetchSubscriptionData } = useSubscriptionRefetch()
 
   const [formData, setFormData] = useState({
     cardComplete: false
   })
   const [processing, setProcessing] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
+  const { refetch: refetchSubscriptionData } = useUserSubscription(clerkUserId)
 
   const handleCardChange = (event: { complete: boolean; error?: { message: string } }) => {
     setFormData((prev) => ({

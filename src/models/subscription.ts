@@ -103,7 +103,6 @@ export interface SubscriptionUsage {
 }
 
 export interface CustomerPortalRequest {
-  userId: string
   returnUrl: string
 }
 

@@ -83,7 +83,6 @@ const PricingPage: NextPage = () => {
 
     try {
       const portalSession = await createCustomerPortalSession({
-        userId: parseInt(clerkUserId),
         returnUrl: window.location.href
       })
 

@@ -152,7 +152,6 @@ export const getSubscriptionUsage = async (): Promise<SubscriptionUsage> => {
 }
 
 export const createCustomerPortalSession = async (request: {
-  userId: number
   returnUrl: string
 }): Promise<{ url: string }> => {
   try {
