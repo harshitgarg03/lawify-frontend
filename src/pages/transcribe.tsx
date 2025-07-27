@@ -11,8 +11,8 @@ import EmptyLoader from '@components/Loader/EmptyLoader'
 const TranscriptionPage = () => {
   const router = useRouter()
   const { addToast } = useToast()
-  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
-  const { data: userCalls, isLoading } = useUserCalls(userId, accessToken || undefined)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: userCalls, isLoading } = useUserCalls(clerkUserId)
 
   const handleStartRecording = async () => {
     try {

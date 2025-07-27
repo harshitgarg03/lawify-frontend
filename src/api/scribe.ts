@@ -45,17 +45,10 @@ export const createCall = async (params: CallRequest): Promise<CallResponse> => 
   }
 }
 
-export const listUserCalls = async (userId: number): Promise<UserCall[]> => {
+export const listUserCalls = async (): Promise<UserCall[]> => {
   try {
-    if (!userId || parseInt(userId.toString()) === 0) return []
-
     const response = await privateClient.get<{ meetings: UserCall[] }>(
-      '/meeting-notes/user-meetings',
-      {
-        params: {
-          user_id: userId.toString()
-        }
-      }
+      '/meeting-notes/user-meetings'
     )
     return response?.data?.meetings || []
   } catch (error) {
@@ -64,11 +57,11 @@ export const listUserCalls = async (userId: number): Promise<UserCall[]> => {
   }
 }
 
-export const useUserCalls = (userId: number) => {
+export const useUserCalls = (userId: string) => {
   const query = useQuery({
     queryKey: ['user-calls', userId],
-    queryFn: () => listUserCalls(userId),
-    enabled: userId > 0
+    queryFn: () => listUserCalls(),
+    enabled: !!userId
   })
 
   return query
