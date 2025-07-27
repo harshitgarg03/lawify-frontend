@@ -2,6 +2,7 @@ import axios from 'axios'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAPIBaseURL } from '@constants/env.constants'
 import { createCnrStatusMap } from '@helpers/caseQueue'
+import { privateClient } from './client'
 
 import {
   AdvocateSearchParams,
@@ -301,22 +302,11 @@ export const useUserCaseQueue = (userId: number | null) => {
 // New API function: Fetch CNR Queue Status
 /**
  * Fetches the status of CNR numbers in the user's queue
- * @param userId - The user ID to fetch the queue for
  * @returns A response containing queue items with CNR numbers and their statuses
  */
-export const fetchUserCnrQueueStatus = async (
-  userId: string
-): Promise<UserCaseQueueStatusResponse> => {
+export const fetchUserCnrQueueStatus = async (): Promise<UserCaseQueueStatusResponse> => {
   try {
-    const response = await axios.get<{ queue_items: QueueItem[] }>(
-      `${API_BASE_URL}/cnr-queue/user/${userId}`,
-      {
-        headers: {
-          Accept: 'application/json, text/plain, */*',
-          'Content-Type': 'application/json'
-        }
-      }
-    )
+    const response = await privateClient.get<{ queue_items: QueueItem[] }>('/cnr-queue/user')
 
     // Create a map of CNR numbers to statuses
     const cnrStatusMap = createCnrStatusMap(response.data.queue_items || [])
@@ -327,13 +317,6 @@ export const fetchUserCnrQueueStatus = async (
     }
   } catch (error) {
     console.error('Error fetching user CNR queue status:', error)
-    if (axios.isAxiosError(error)) {
-      console.error('API Error details:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      })
-    }
     // Return empty results
     return {
       queueItems: [],
@@ -347,12 +330,11 @@ export const fetchUserCnrQueueStatus = async (
  * @param userId - The user ID to fetch the queue for
  * @returns A query result with the user's CNR queue status
  */
-export const useUserCnrQueueStatus = (userId: string | null) => {
+export const useUserCnrQueueStatus = (userId: string) => {
   return useQuery({
     queryKey: ['userCnrQueueStatus', userId],
-    queryFn: () => fetchUserCnrQueueStatus(userId as string),
+    queryFn: () => fetchUserCnrQueueStatus(),
     enabled: !!userId,
-    // Refresh data every 30 seconds (30000 ms) to keep the status up-to-date
     refetchInterval: 30000
   })
 }
