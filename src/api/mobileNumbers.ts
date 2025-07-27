@@ -10,17 +10,14 @@ export interface UserMobileNumber {
 }
 
 export interface CreateMobileNumberRequest {
-  user_id: number
   mobile_number: string
 }
 
 export interface DeleteMobileNumberRequest {
-  user_id: number
   mobile_id: number
 }
 
 export interface SetDefaultMobileNumberRequest {
-  user_id: number
   mobile_id: number
 }
 
@@ -35,13 +32,9 @@ export interface SetDefaultMobileNumberResponse {
 }
 
 // API Functions
-export const getUserMobileNumbers = async (user_id: number): Promise<UserMobileNumber[]> => {
+export const getUserMobileNumbers = async (): Promise<UserMobileNumber[]> => {
   try {
-    if (!user_id) return []
-
-    const response = await privateClient.get<UserMobileNumber[]>(
-      `/user-mobile-numbers/user/${user_id}`
-    )
+    const response = await privateClient.get<UserMobileNumber[]>(`/user-mobile-numbers/user`)
     return response.data
   } catch (error) {
     console.error('Error fetching user mobile numbers:', error)
@@ -92,11 +85,11 @@ export const setDefaultMobileNumber = async (
 }
 
 // React Query Hooks
-export const useUserMobileNumbers = (user_id: number) => {
+export const useUserMobileNumbers = (user_id: string) => {
   return useQuery({
     queryKey: ['mobileNumbers', user_id],
-    queryFn: () => getUserMobileNumbers(user_id),
-    enabled: user_id > 0
+    queryFn: () => getUserMobileNumbers(),
+    enabled: !!user_id
   })
 }
 
@@ -105,9 +98,9 @@ export const useCreateMobileNumber = () => {
 
   return useMutation({
     mutationFn: (data: CreateMobileNumberRequest) => createMobileNumber(data),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       // Invalidate and refetch mobile numbers for the user
-      queryClient.invalidateQueries({ queryKey: ['mobileNumbers', variables.user_id] })
+      queryClient.invalidateQueries({ queryKey: ['mobileNumbers'] })
     }
   })
 }

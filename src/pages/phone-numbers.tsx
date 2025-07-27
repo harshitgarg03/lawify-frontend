@@ -14,10 +14,10 @@ import ConfirmationModal from '@components/Modal/ConfirmationModal'
 import AddPhoneNumber from '@components/PhoneNumber/AddPhoneNumber'
 
 const PhoneNumbersPage = () => {
-  const { id: userId, accessToken } = useSelector((state: RootState) => state.user)
-  const { data: mobileNumbers, isLoading } = useUserMobileNumbers(userId, accessToken || undefined)
-  const deleteMobile = useDeleteMobileNumber(accessToken || undefined)
-  const setDefaultMobile = useSetDefaultMobileNumber(accessToken || undefined)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { data: mobileNumbers, isLoading } = useUserMobileNumbers(clerkUserId)
+  const deleteMobile = useDeleteMobileNumber()
+  const setDefaultMobile = useSetDefaultMobileNumber()
   const { addToast } = useToast()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedMobileId, setSelectedMobileId] = useState<number | null>(null)
@@ -41,7 +41,6 @@ const PhoneNumbersPage = () => {
     if (modalType === 'delete') {
       deleteMobile.mutate(
         {
-          user_id: userId,
           mobile_id: selectedMobileId
         },
         {
@@ -64,7 +63,6 @@ const PhoneNumbersPage = () => {
     } else {
       setDefaultMobile.mutate(
         {
-          user_id: userId,
           mobile_id: selectedMobileId
         },
         {
