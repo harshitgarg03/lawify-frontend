@@ -3,7 +3,6 @@ import { FiFileText, FiUsers, FiBriefcase } from 'react-icons/fi'
 import { useSubscriptionUsage } from '@api/subscriptions'
 
 interface UsageTrackerProps {
-  userId: number
   className?: string
 }
 
@@ -95,8 +94,8 @@ const UsageError: React.FC<{ onRetry: () => void }> = ({ onRetry }) => (
   </div>
 )
 
-export const UsageTracker: React.FC<UsageTrackerProps> = ({ userId, className = '' }) => {
-  const { data: usage, isLoading: loading, error, refetch } = useSubscriptionUsage(userId)
+export const UsageTracker: React.FC<UsageTrackerProps> = ({ className = '' }) => {
+  const { data: usage, isLoading: loading, error, refetch } = useSubscriptionUsage()
 
   if (loading) {
     return (

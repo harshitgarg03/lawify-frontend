@@ -147,29 +147,32 @@ export const isSubscriptionActive = (status: string, currentPeriodEnd: string): 
   return endDate > now
 }
 
-// Mock Stripe payment processing for development
-export const mockProcessPayment = async (
-  paymentMethodId: string,
-  _paymentIntentSecret: string
-): Promise<{ success: boolean; error?: string }> => {
-  // Simulate payment processing delay
-  await new Promise((resolve) => setTimeout(resolve, 2000))
+// Real Stripe error handling utilities
+export const handleStripeError = (error: unknown): string => {
+  const stripeError = error as { type?: string; code?: string; message?: string }
 
-  // Mock different scenarios based on payment method ID
-  if (paymentMethodId.includes('fail')) {
-    return {
-      success: false,
-      error: 'Your card was declined. Please try a different payment method.'
+  if (stripeError?.type === 'card_error') {
+    switch (stripeError.code) {
+      case 'card_declined':
+        return 'Your card was declined. Please try a different payment method.'
+      case 'insufficient_funds':
+        return 'Your card has insufficient funds. Please try a different payment method.'
+      case 'expired_card':
+        return 'Your card has expired. Please use a different payment method.'
+      case 'incorrect_cvc':
+        return "Your card's security code is incorrect. Please try again."
+      case 'processing_error':
+        return 'An error occurred while processing your card. Please try again.'
+      default:
+        return (
+          stripeError.message || 'Your card was declined. Please try a different payment method.'
+        )
     }
   }
 
-  if (paymentMethodId.includes('require_action')) {
-    return {
-      success: false,
-      error: 'Additional authentication required. Please contact your bank.'
-    }
+  if (stripeError?.type === 'validation_error') {
+    return stripeError.message || 'Please check your payment information and try again.'
   }
 
-  // Default to success
-  return { success: true }
+  return stripeError?.message || 'An unexpected error occurred. Please try again.'
 }

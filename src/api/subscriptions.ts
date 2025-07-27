@@ -1,5 +1,5 @@
 import { privateClient, ApiError } from './client'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   UserSubscription,
   PaymentIntent,
@@ -10,11 +10,9 @@ import type {
   SubscriptionUsage
 } from '@models/subscription'
 
-export const getUserSubscription = async (userId: number): Promise<UserSubscription | null> => {
+export const getUserSubscription = async (): Promise<UserSubscription | null> => {
   try {
-    if (!userId) return null
-
-    const response = await privateClient.get<UserSubscription>(`/api/subscriptions/user/${userId}`)
+    const response = await privateClient.get<UserSubscription>('/api/subscriptions/user')
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
@@ -104,15 +102,9 @@ export const cancelSubscription = async (
   }
 }
 
-export const getSubscriptionUsage = async (userId: number): Promise<SubscriptionUsage> => {
+export const getSubscriptionUsage = async (): Promise<SubscriptionUsage> => {
   try {
-    if (!userId) {
-      throw new Error('User ID is required')
-    }
-
-    const response = await privateClient.get<SubscriptionUsage>(
-      `/api/subscriptions/usage/${userId}`
-    )
+    const response = await privateClient.get<SubscriptionUsage>('/api/subscriptions/usage')
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
@@ -146,89 +138,32 @@ export const createCustomerPortalSession = async (request: {
 
 // React Query Hooks
 
-export const useUserSubscription = (userId: number) => {
+export const useUserSubscription = () => {
   return useQuery({
-    queryKey: ['subscription', userId],
-    queryFn: () => getUserSubscription(userId),
-    enabled: userId > 0,
+    queryKey: ['subscription'],
+    queryFn: () => getUserSubscription(),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000 // 10 minutes
   })
 }
 
-export const useSubscriptionUsage = (userId: number) => {
+export const useSubscriptionUsage = () => {
   return useQuery({
-    queryKey: ['subscription-usage', userId],
-    queryFn: () => getSubscriptionUsage(userId),
-    enabled: userId > 0,
+    queryKey: ['subscription-usage'],
+    queryFn: () => getSubscriptionUsage(),
     staleTime: 2 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000 // 5 minutes
   })
 }
 
-export const useCreatePaymentIntent = () => {
-  return useMutation({
-    mutationFn: createPaymentIntent,
-    onError: (error) => {
-      console.error('Payment intent creation failed:', error)
-    }
-  })
-}
-
-export const useCreateSubscription = () => {
+// Manual API call functions for use with React Query refetching
+export const useSubscriptionRefetch = () => {
   const queryClient = useQueryClient()
 
-  return useMutation({
-    mutationFn: createSubscription,
-    onSuccess: (data) => {
-      // Invalidate and refetch subscription data
-      queryClient.invalidateQueries({ queryKey: ['subscription', data.userId] })
-      queryClient.invalidateQueries({ queryKey: ['subscription-usage', data.userId] })
-    },
-    onError: (error) => {
-      console.error('Subscription creation failed:', error)
-    }
-  })
-}
+  const refetchSubscriptionData = () => {
+    queryClient.invalidateQueries({ queryKey: ['subscription'] })
+    queryClient.invalidateQueries({ queryKey: ['subscription-usage'] })
+  }
 
-export const useUpdateSubscription = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: updateSubscription,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['subscription', data.userId] })
-      queryClient.invalidateQueries({ queryKey: ['subscription-usage', data.userId] })
-    },
-    onError: (error) => {
-      console.error('Subscription update failed:', error)
-    }
-  })
-}
-
-export const useCancelSubscription = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: cancelSubscription,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['subscription', data.userId] })
-      queryClient.invalidateQueries({ queryKey: ['subscription-usage', data.userId] })
-    },
-    onError: (error) => {
-      console.error('Subscription cancelation failed:', error)
-    }
-  })
-}
-
-export const useCustomerPortal = () => {
-  return useMutation({
-    mutationFn: createCustomerPortalSession,
-    onSuccess: (data) => {
-      window.location.href = data.url
-    },
-    onError: (error) => {
-      console.error('Customer portal creation failed:', error)
-    }
-  })
+  return { refetchSubscriptionData }
 }

@@ -6,36 +6,35 @@ import { useSelector } from 'react-redux'
 import { FiShield, FiClock, FiCheck, FiStar, FiUsers, FiTrendingUp } from 'react-icons/fi'
 
 import Layout from '@components/Layout/Layout'
-import { PricingTiers, SubscriptionStatus } from '@components/Subscription'
+import { PricingTiers, SubscriptionStatus, PaymentModal } from '@components/Subscription'
 import LoadingOverlay from '@components/Loader/LoadingOverlay'
 import {
   useUserSubscription,
-  useCreatePaymentIntent,
-  useCreateSubscription
+  createCustomerPortalSession,
+  useSubscriptionRefetch
 } from '@api/subscriptions'
 import { useToast } from '@apideck/components'
 import type { RootState } from '@redux/store'
-import { SUBSCRIPTION_PLANS } from '@models/subscription'
+import { SUBSCRIPTION_PLANS, SubscriptionPlan } from '@models/subscription'
 
 const PricingPage: NextPage = () => {
   const router = useRouter()
   const { isSignedIn, isLoaded: authLoaded } = useAuth()
   const { addToast } = useToast()
 
-  const userId = useSelector((state: RootState) => state.user.id)
-  const [, setSelectedPlan] = useState<string | null>(null)
-  const [isProcessing, setIsProcessing] = useState(false)
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null)
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
 
   // Fetch user subscription
   const {
     data: subscription,
     isLoading: subscriptionLoading,
     error: subscriptionError
-  } = useUserSubscription(userId)
+  } = useUserSubscription()
 
-  // Mutations
-  const createPaymentIntentMutation = useCreatePaymentIntent()
-  const createSubscriptionMutation = useCreateSubscription()
+  // Subscription refetch helper
+  const { refetchSubscriptionData } = useSubscriptionRefetch()
 
   useEffect(() => {
     if (authLoaded && !isSignedIn) {
@@ -44,7 +43,7 @@ const PricingPage: NextPage = () => {
   }, [authLoaded, isSignedIn, router])
 
   const handleSelectPlan = async (planId: string) => {
-    if (!userId) {
+    if (!clerkUserId) {
       addToast({
         title: 'Authentication Required',
         description: 'Please sign in to subscribe to a plan.',
@@ -73,61 +72,35 @@ const PricingPage: NextPage = () => {
       return
     }
 
-    setSelectedPlan(planId)
-    setIsProcessing(true)
-
-    try {
-      // Create payment intent
-      await createPaymentIntentMutation.mutateAsync({
-        userId,
-        tier: plan.tier,
-        currency: 'usd'
-      })
-
-      // In a real implementation, you would now show the payment form
-      // For now, we'll simulate a successful payment
-      setTimeout(async () => {
-        try {
-          await createSubscriptionMutation.mutateAsync({
-            userId,
-            tier: plan.tier,
-            paymentMethodId: 'pm_mock_success'
-          })
-
-          addToast({
-            title: 'Subscription Created',
-            description: `Successfully subscribed to the ${plan.name} plan!`,
-            type: 'success'
-          })
-        } catch (error) {
-          addToast({
-            title: 'Subscription Failed',
-            description: 'Failed to create subscription. Please try again.',
-            type: 'error'
-          })
-        } finally {
-          setIsProcessing(false)
-          setSelectedPlan(null)
-        }
-      }, 2000)
-    } catch (error) {
-      addToast({
-        title: 'Payment Setup Failed',
-        description: 'Failed to setup payment. Please try again.',
-        type: 'error'
-      })
-      setIsProcessing(false)
-      setSelectedPlan(null)
-    }
+    // Open payment modal
+    setSelectedPlan(plan)
+    setShowPaymentModal(true)
   }
 
-  const handleManageSubscription = () => {
-    // In a real implementation, this would open the customer portal
-    addToast({
-      title: 'Manage Subscription',
-      description: 'Redirecting to subscription management...',
-      type: 'info'
-    })
+  const handleManageSubscription = async () => {
+    if (!clerkUserId) {
+      addToast({
+        title: 'Authentication Required',
+        description: 'Please sign in to manage your subscription.',
+        type: 'error'
+      })
+      return
+    }
+
+    try {
+      const portalSession = await createCustomerPortalSession({
+        userId: parseInt(clerkUserId),
+        returnUrl: window.location.href
+      })
+
+      window.location.href = portalSession.url
+    } catch (error) {
+      addToast({
+        title: 'Portal Access Failed',
+        description: 'Failed to open customer portal. Please try again.',
+        type: 'error'
+      })
+    }
   }
 
   const handleUpgrade = () => {
@@ -136,6 +109,33 @@ const PricingPage: NextPage = () => {
     if (pricingSection) {
       pricingSection.scrollIntoView({ behavior: 'smooth' })
     }
+  }
+
+  const handlePaymentSuccess = (_subscriptionId: string) => {
+    setShowPaymentModal(false)
+    setSelectedPlan(null)
+
+    addToast({
+      title: 'Payment Successful!',
+      description: 'Your subscription has been activated successfully.',
+      type: 'success'
+    })
+
+    // Refetch subscription data
+    refetchSubscriptionData()
+  }
+
+  const handlePaymentError = (error: string) => {
+    addToast({
+      title: 'Payment Failed',
+      description: error,
+      type: 'error'
+    })
+  }
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false)
+    setSelectedPlan(null)
   }
 
   // Show loading while auth is loading
@@ -258,7 +258,7 @@ const PricingPage: NextPage = () => {
                 <PricingTiers
                   currentTier={subscription?.tier}
                   onSelectPlan={handleSelectPlan}
-                  loading={subscriptionLoading || isProcessing}
+                  loading={subscriptionLoading}
                 />
               </section>
 
@@ -335,28 +335,14 @@ const PricingPage: NextPage = () => {
               </section>
             </div>
 
-            {/* Processing overlay */}
-            {isProcessing && (
-              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-                <div className="bg-white rounded-2xl p-8 max-w-sm mx-4 shadow-2xl">
-                  <div className="text-center">
-                    <div className="w-16 h-16 mx-auto mb-6 bg-gradient-to-r from-purple-100 to-blue-100 rounded-2xl flex items-center justify-center">
-                      <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">
-                      Processing Your Subscription
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      Please wait while we set up your account and process your payment securely.
-                    </p>
-                    <div className="mt-6 flex items-center justify-center gap-2 text-sm text-gray-500">
-                      <FiShield className="w-4 h-4" />
-                      <span>Secure payment processing</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Payment Modal */}
+            <PaymentModal
+              isOpen={showPaymentModal}
+              plan={selectedPlan}
+              onSuccess={handlePaymentSuccess}
+              onError={handlePaymentError}
+              onClose={handleClosePaymentModal}
+            />
           </div>
         </div>
       </Layout>

@@ -6,8 +6,6 @@ import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FaArrowLeft } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
 import { TRANSCRIPTION_PAGE_ROUTE } from '@constants/pages.constants'
-import { useSelector } from 'react-redux'
-import { RootState } from '@redux/store'
 import { parseTimestamps, removeTimestamps } from '@helpers/call'
 
 const CallDetailsPage = () => {

@@ -197,10 +197,15 @@ export const SubscriptionStatus: React.FC<SubscriptionStatusProps> = ({
                     Your payment failed. Please update your payment method to continue accessing all
                     features.
                   </p>
-                  <button className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
-                    <FiCreditCard className="w-4 h-4" />
-                    Update Payment Method
-                  </button>
+                  {onManageSubscription && (
+                    <button
+                      onClick={onManageSubscription}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors"
+                    >
+                      <FiCreditCard className="w-4 h-4" />
+                      Update Payment Method
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
