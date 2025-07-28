@@ -15,7 +15,7 @@ export const LOADING_TEXT_LIST = [
   'Working on your answer.........',
   'Connecting the dots.........',
   'Almost there, just finalizing.........',
-  'Lexi is thinking.........',
+  'Lawify is thinking.........',
   'Looking into that for you.........',
   'Give me a moment to process that.........'
 ]

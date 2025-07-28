@@ -35,12 +35,12 @@ const Header = () => {
       {/* New Chat Button */}
       {!isSidebarOpen && <NewChatButton />}
 
-      {/* Lexi Logo */}
+      {/* Lawify Logo */}
       <Link
         href={HOME_PAGE_ROUTE}
         className="text-xl font-medium p-2 hover:bg-bg_color-hover rounded-md"
       >
-        Lexi
+        Lawify
       </Link>
 
       <div className="ml-auto flex items-center gap-3">

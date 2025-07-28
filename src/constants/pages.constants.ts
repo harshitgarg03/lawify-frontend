@@ -123,7 +123,7 @@ export const NAVIGATION_ITEMS_WITH_HOME: NavigationItem[] = [
     label: 'Home',
     route: HOME_PAGE_ROUTE,
     onClick: navigationFunctions.handleHomeClick,
-    description: 'Welcome to Lexi, your AI-powered legal research assistant.'
+    description: 'Welcome to Lawify, your AI-powered legal research assistant.'
   },
   ...NAVIGATION_ITEMS_WiTHOUT_HOME
 ]

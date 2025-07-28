@@ -43,8 +43,8 @@ export default function Page() {
             {/* Logo/Brand Section */}
             <div className="text-center mb-10 animate-slide-up">
               <div className="flex flex-row gap-4 items-center justify-center">
-                <Image src="/img/logos/lexi_logo.png" alt="Lexi" width={50} height={50} />
-                <h1 className="text-2xl  text-gray-900 tracking-tight">Welcome to Lexi</h1>
+                <Image src="/img/logos/lexi_logo.png" alt="Lawify" width={50} height={50} />
+                <h1 className="text-2xl  text-gray-900 tracking-tight">Welcome to Lawify</h1>
               </div>
             </div>
 
@@ -173,7 +173,7 @@ export default function Page() {
               <p className="text-sm text-gray-500">
                 Need help?{' '}
                 <a
-                  href="mailto:hi@lexi.sg"
+                  href="mailto:hi@lawify.sg"
                   className="text-blue-600 hover:text-blue-700  transition-colors focus:outline-none focus:underline"
                   tabIndex={0}
                 >

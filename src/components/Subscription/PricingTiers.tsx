@@ -180,7 +180,7 @@ export const PricingTiers: React.FC<PricingTiersProps> = ({
               <div className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-full border border-gray-200">
                 <span className="text-gray-600 text-sm">Still have questions?</span>
                 <a
-                  href="mailto:support@lexi.com"
+                  href="mailto:support@lawify.com"
                   className="text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
                 >
                   Contact our team

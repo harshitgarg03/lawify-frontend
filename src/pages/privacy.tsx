@@ -6,21 +6,21 @@ const terms = `
 
 _Last updated: July 25, 2025_
 
-At **Lexi**, your privacy is important to us. This Privacy Policy explains how we collect, use, disclose, and protect your personal data when you use our services. By accessing or using Lexi, you agree to the terms of this Privacy Policy.
+At **Lawify**, your privacy is important to us. This Privacy Policy explains how we collect, use, disclose, and protect your personal data when you use our services. By accessing or using Lawify, you agree to the terms of this Privacy Policy.
 
-If you are using Lexi on behalf of a company or organization, this policy applies to both individual and organizational data as relevant.
+If you are using Lawify on behalf of a company or organization, this policy applies to both individual and organizational data as relevant.
 
 ---
 
 ## 1. Who We Are
 
-Lexi Pte. Ltd. (“Lexi,” “we,” “our,” or “us”) is a Singapore-based legal technology company building AI-powered tools to accelerate legal workflows.
+Lawify Pte. Ltd. (“Lawify,” “we,” “our,” or “us”) is a Singapore-based legal technology company building AI-powered tools to accelerate legal workflows.
 
 ---
 
 ## 2. Data We Collect
 
-We collect the following types of data when you use Lexi:
+We collect the following types of data when you use Lawify:
 
 ### a. Account Information
 - Name, email address, job title
@@ -33,7 +33,7 @@ We collect the following types of data when you use Lexi:
 - AI feature usage patterns for performance and debugging
 
 ### c. User-Provided Data
-- Legal text you upload or input into Lexi
+- Legal text you upload or input into Lawify
 - Feedback, comments, and support requests
 
 ### d. Cookies and Analytics
@@ -45,7 +45,7 @@ We use cookies and third-party analytics tools (e.g., Google Analytics, PostHog)
 
 We use your data to:
 
-- Provide, maintain, and improve Lexi’s services
+- Provide, maintain, and improve Lawify’s services
 - Authenticate users and manage access
 - Generate AI-based outputs based on your inputs
 - Communicate updates, support, or policy changes
@@ -70,7 +70,7 @@ All third-party providers are bound by data protection agreements.
 
 ## 5. Data Retention
 
-We retain personal data only as long as necessary for the purposes stated in this policy or as required by law. You can request deletion of your data at any time by emailing us at [hi@lexi.sg](mailto:hi@lexi.sg).
+We retain personal data only as long as necessary for the purposes stated in this policy or as required by law. You can request deletion of your data at any time by emailing us at [hi@lawify.sg](mailto:hi@lawify.sg).
 
 ---
 
@@ -96,25 +96,25 @@ Depending on your location, you may have the following rights:
 - Data portability
 - Withdraw consent (where applicable)
 
-To exercise these rights, email us at [hi@lexi.sg](mailto:hi@lexi.sg). We may need to verify your identity before fulfilling your request.
+To exercise these rights, email us at [hi@lawify.sg](mailto:hi@lawify.sg). We may need to verify your identity before fulfilling your request.
 
 ---
 
 ## 8. International Transfers
 
-Lexi is headquartered in Singapore, and your data may be processed or stored in other countries. We take steps to ensure such transfers comply with applicable laws, including the GDPR and Singapore’s PDPA.
+Lawify is headquartered in Singapore, and your data may be processed or stored in other countries. We take steps to ensure such transfers comply with applicable laws, including the GDPR and Singapore’s PDPA.
 
 ---
 
 ## 9. Children's Privacy
 
-Lexi is not intended for use by individuals under 18 years of age. We do not knowingly collect data from minors.
+Lawify is not intended for use by individuals under 18 years of age. We do not knowingly collect data from minors.
 
 ---
 
 ## 10. Changes to This Policy
 
-We may update this Privacy Policy from time to time. Material changes will be communicated via email or through the platform. Continued use of Lexi after changes indicates acceptance of the updated policy.
+We may update this Privacy Policy from time to time. Material changes will be communicated via email or through the platform. Continued use of Lawify after changes indicates acceptance of the updated policy.
 
 ---
 
@@ -122,15 +122,15 @@ We may update this Privacy Policy from time to time. Material changes will be co
 
 If you have questions or concerns about this Privacy Policy, contact us at:
 
-**Lexi Pte. Ltd.**  
+**Lawify Pte. Ltd.**  
 Singapore  
-📧 hi@lexi.sg  
-🌐 [https://lexi.sg](https://lexi.sg)
+📧 hi@lawify.sg  
+🌐 [https://lawify.sg](https://lawify.sg)
 
 `
 const PrivacyPage = () => {
   return (
-    <Layout title="Privacy Policy | Lexi">
+    <Layout title="Privacy Policy | Lawify">
       <div className="max-w-4xl mx-auto py-8 px-4">
         <MarkdownRenderer markdownContent={terms} />
       </div>

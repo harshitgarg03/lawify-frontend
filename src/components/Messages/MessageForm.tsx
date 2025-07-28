@@ -65,7 +65,7 @@ const MessageForm = () => {
         <textarea
           rows={1}
           ref={textAreaRef}
-          placeholder="Message Lexi"
+          placeholder="Message Lawify"
           value={content}
           autoFocus
           className="w-full !px-6 !py-4 mb-2 rounded-t-xl text-text_color-primary border-none shadow-none backdrop-blur outline-none ring-0 focus:border-none focus:outline-none focus:ring-0 dark:text-text_color-inverted dark:placeholder-text_color-tertiary bg-transparent resize-none"

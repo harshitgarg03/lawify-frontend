@@ -155,7 +155,7 @@ const PricingPage: NextPage = () => {
 
   return (
     <>
-      <Layout title="Pricing | Lexi">
+      <Layout title="Pricing | Lawify">
         <div className="relative">
           {/* Background decoration */}
           <div className="absolute inset-0  pointer-events-none" />

@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { useMessages } from 'hooks/useMessages'
-import ChatGPTPng from '@img/logos/lexi.png'
+import ChatGPTPng from '@img/logos/lawify.png'
 import Typewriter from '@components/Text/TypeWriterEffect'
 import { LOADING_TEXT_LIST } from '@constants/chat.constants'
 import RenderMessage from './RenderMessage'
