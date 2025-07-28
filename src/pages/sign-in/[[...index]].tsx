@@ -43,7 +43,7 @@ export default function Page() {
             {/* Logo/Brand Section */}
             <div className="text-center mb-10 animate-slide-up">
               <div className="flex flex-row gap-4 items-center justify-center">
-                <Image src="/img/logos/lexi_logo.png" alt="Lawify" width={50} height={50} />
+                <Image src="/img/logos/lawify_logo.png" alt="Lawify" width={50} height={50} />
                 <h1 className="text-2xl  text-gray-900 tracking-tight">Welcome to Lawify</h1>
               </div>
             </div>
