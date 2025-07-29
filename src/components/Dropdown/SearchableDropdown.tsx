@@ -4,6 +4,7 @@ import { IoIosArrowDown, IoIosArrowUp, IoIosClose } from 'react-icons/io'
 interface Option {
   value: string
   label: string
+  enabled?: boolean
 }
 
 interface SearchableDropdownProps {
@@ -54,6 +55,7 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
 
   // Handle option selection
   const handleSelect = (option: Option) => {
+    if (option.enabled === false) return
     onChange(option)
     setSearchTerm('')
     setIsOpen(false)
@@ -152,10 +154,16 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
             filteredOptions.map((option) => (
               <div
                 key={option.value}
-                className={`px-3 py-2 cursor-pointer hover:bg-bg_color-hover ${
+                className={`px-3 py-2 ${
+                  option.enabled === false 
+                    ? 'cursor-not-allowed text-text_color-tertiary bg-slate-50' 
+                    : 'cursor-pointer hover:bg-bg_color-hover'
+                } ${
                   value?.value === option.value
                     ? 'bg-primary-100 text-primary-700'
-                    : 'text-text_color-primary'
+                    : option.enabled === false 
+                      ? 'text-text_color-tertiary' 
+                      : 'text-text_color-primary'
                 }`}
                 onClick={() => handleSelect(option)}
               >

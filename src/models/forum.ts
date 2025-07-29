@@ -4,6 +4,7 @@
 export interface Option {
   value: string
   label: string
+  enabled?: boolean
 }
 
 /**
@@ -19,7 +20,7 @@ export enum CourtForum {
  * Array of forum options for dropdowns
  */
 export const FORUM_OPTIONS: Option[] = [
-  { value: CourtForum.DISTRICT_COURT, label: 'District Court' },
-  { value: CourtForum.HIGH_COURT, label: 'High Court' },
-  { value: CourtForum.SUPREME_COURT, label: 'Supreme Court' }
+  { value: CourtForum.DISTRICT_COURT, label: 'District Court', enabled: true },
+  { value: CourtForum.HIGH_COURT, label: 'High Court', enabled: false },
+  { value: CourtForum.SUPREME_COURT, label: 'Supreme Court', enabled: false }
 ]
