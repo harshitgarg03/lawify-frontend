@@ -10,6 +10,7 @@ import { useUserCalls } from '@api/scribe'
 import { useUserCnrQueueStatus } from '@api/caseSearch'
 import { useUserMobileNumbers } from '@api/mobileNumbers'
 import { useUserSubscription } from '@api/subscriptions'
+import { useUsage } from '@api/usage'
 
 interface ApplicationProviderProps {
   children: ReactNode
@@ -27,6 +28,7 @@ const ApplicationProvider = ({ children }: ApplicationProviderProps) => {
   useUserMobileNumbers(clerkUserId)
   useUserCnrQueueStatus(clerkUserId)
   useUserSubscription(clerkUserId)
+  useUsage(clerkUserId)
 
   return <>{children}</>
 }
