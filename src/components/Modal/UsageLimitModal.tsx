@@ -30,6 +30,38 @@ const UsageLimitModal: React.FC = () => {
 
   if (!isOpen) return null
 
+  // Dynamic content based on usage status
+  const getModalTitle = () => {
+    if (!stats) return 'Usage Information'
+    if (stats.isAtLimit) return 'Usage Limit Reached'
+    if (stats.isNearLimit) return 'Usage Limit Warning'
+    return 'Usage Information'
+  }
+
+  const getMainMessage = () => {
+    if (!stats) return 'Loading your usage information...'
+    if (stats.isAtLimit) {
+      return "You've reached your usage limit and cannot make any more tool calls. Your past data will remain accessible."
+    }
+    if (stats.isNearLimit) {
+      return `You're approaching your usage limit with only ${stats.remaining} calls remaining. Consider upgrading to continue without interruption.`
+    }
+    return `You have ${stats.remaining} calls remaining out of your ${
+      usage?.toolCallsLimit || 0
+    } call limit.`
+  }
+
+  const getBottomMessage = () => {
+    if (!stats) return ''
+    if (stats.isAtLimit) {
+      return 'Upgrade to a paid plan to continue using advanced features, or continue with limited access on the free plan.'
+    }
+    if (stats.isNearLimit) {
+      return 'Upgrade now to avoid any service interruption when you reach your limit.'
+    }
+    return 'Upgrade to a paid plan for unlimited access to all features.'
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
@@ -49,7 +81,7 @@ const UsageLimitModal: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border_color-primary/50">
           <h3 id="usage-modal-title" className="text-lg font-semibold text-text_color-primary">
-            Usage Limit Reached
+            {getModalTitle()}
           </h3>
           <IconButton
             icon={<FaXmark />}
@@ -68,13 +100,8 @@ const UsageLimitModal: React.FC = () => {
             </div>
           ) : (
             <>
-              <p className="text-text_color-secondary text-base leading-relaxed mb-4">
-                You&apos;ve reached your usage limit. You cannot invoke any more tool calls, but
-                your past data will still be visible.
-              </p>
-
-              <p className="text-text_color-secondary text-sm leading-relaxed mb-6">
-                Here&apos;s your current usage:
+              <p className="text-text_color-secondary text-base leading-relaxed mb-6">
+                {getMainMessage()}
               </p>
 
               {/* Usage Statistics */}
@@ -91,7 +118,13 @@ const UsageLimitModal: React.FC = () => {
                 {/* Progress Bar */}
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
-                    className="bg-red-500 h-2 rounded-full transition-all duration-300"
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      stats?.isAtLimit
+                        ? 'bg-red-500'
+                        : stats?.isNearLimit
+                        ? 'bg-yellow-500'
+                        : 'bg-blue-500'
+                    }`}
                     style={{ width: `${Math.min(stats?.percentage || 0, 100)}%` }}
                   />
                 </div>
@@ -101,10 +134,7 @@ const UsageLimitModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="text-sm text-text_color-secondary mb-4">
-                To continue using advanced features, you can either upgrade to a paid plan or
-                continue with limited access on the free plan.
-              </div>
+              <div className="text-sm text-text_color-secondary mb-4">{getBottomMessage()}</div>
             </>
           )}
         </div>

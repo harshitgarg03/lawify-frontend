@@ -16,9 +16,9 @@ export const UsageProgressBar: React.FC<UsageProgressBarProps> = ({
   className = ''
 }) => {
   const getProgressColor = () => {
-    if (stats.isAtLimit) return 'text-red-600'
-    if (stats.isNearLimit) return 'text-yellow-600'
-    return 'text-blue-600'
+    if (stats.isAtLimit) return 'text-red-500'
+    if (stats.isNearLimit) return 'text-yellow-500'
+    return 'text-blue-500'
   }
 
   const getBorderColor = () => {
