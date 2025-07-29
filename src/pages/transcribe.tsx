@@ -6,6 +6,8 @@ import { RECORDING_PAGE_ROUTE, CALL_DETAILS_PAGE_ROUTE } from '@constants/pages.
 import { useUserCalls } from '@api/scribe'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { useUsageStats, checkFeatureAccess } from '@api/usage'
+import { useUsageLimitModal } from '@hooks/useUsageLimitModal'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 
 const TranscriptionPage = () => {
@@ -13,8 +15,16 @@ const TranscriptionPage = () => {
   const { addToast } = useToast()
   const { clerkUserId } = useSelector((state: RootState) => state.user)
   const { data: userCalls, isLoading } = useUserCalls(clerkUserId)
+  const { usage } = useUsageStats(clerkUserId)
+  const { showUsageLimitModal } = useUsageLimitModal()
 
   const handleStartRecording = async () => {
+    // Check if user has access to start recording
+    if (usage && !checkFeatureAccess(usage)) {
+      showUsageLimitModal()
+      return
+    }
+
     try {
       const permissionStatus = await navigator.permissions.query({
         name: 'microphone' as PermissionName

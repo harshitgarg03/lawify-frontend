@@ -1,5 +1,9 @@
 import { useMessages } from 'hooks/useMessages'
 import { useState, useRef } from 'react'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
+import { useUsageStats, checkFeatureAccess } from '@api/usage'
+import { useUsageLimitModal } from '@hooks/useUsageLimitModal'
 import MessageSubmitButton from '@components/Button/MessageSubmitButton'
 import FileUploadButton from '@components/Button/FileUploadButton'
 import CreateCaseButton from '@components/Button/CreateCaseButton'
@@ -8,6 +12,9 @@ const MessageForm = () => {
   const [content, setContent] = useState('')
   const textAreaRef = useRef<HTMLTextAreaElement>(null)
   const { addMessage } = useMessages()
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
+  const { usage } = useUsageStats(clerkUserId)
+  const { showUsageLimitModal } = useUsageLimitModal()
 
   const handleUpload = async (e: React.FormEvent) => {
     e?.preventDefault()
@@ -24,6 +31,13 @@ const MessageForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e?.preventDefault()
     if (!content.trim()) return
+
+    // Check if user has access to send messages
+    if (usage && !checkFeatureAccess(usage)) {
+      showUsageLimitModal()
+      return
+    }
+
     addMessage(content)
     resetTextArea()
   }
