@@ -19,7 +19,7 @@ export interface UsageStats {
  */
 export const getUserUsage = async (): Promise<UsageResponse> => {
   try {
-    const response = await privateClient.get<UsageResponse>('/usage')
+    const response = await privateClient.get<UsageResponse>('/api/usage')
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
