@@ -5,7 +5,8 @@ import { RootState } from '@redux/store'
 import { useUsageStats, checkFeatureAccess } from '@api/usage'
 import { useUsageLimitModal } from '@hooks/useUsageLimitModal'
 import MessageSubmitButton from '@components/Button/MessageSubmitButton'
-import FileUploadButton from '@components/Button/FileUploadButton'
+// TODO: Uncomment below when we handle file uploads
+// import FileUploadButton from '@components/Button/FileUploadButton'
 import CreateCaseButton from '@components/Button/CreateCaseButton'
 
 const MessageForm = () => {
@@ -16,10 +17,11 @@ const MessageForm = () => {
   const { usage } = useUsageStats(clerkUserId)
   const { showUsageLimitModal } = useUsageLimitModal()
 
-  const handleUpload = async (e: React.FormEvent) => {
-    e?.preventDefault()
-    console.log('upload')
-  }
+  // TODO: Uncomment below when we handle file uploads
+  // const handleUpload = async (e: React.FormEvent) => {
+  //   e?.preventDefault()
+  //   console.log('upload')
+  // }
 
   const resetTextArea = () => {
     setContent('')
@@ -89,7 +91,8 @@ const MessageForm = () => {
 
         <div className="flex flex-row mb-2 mx-2 items-center">
           <div className="flex flex-row gap-2 justify-center items-center mr-auto ml-2">
-            <FileUploadButton handleUpload={handleUpload} />
+            {/* // TODO: Uncomment below when we handle file uploads  */}
+            {/* <FileUploadButton handleUpload={handleUpload} /> */}
             <CreateCaseButton />
           </div>
           <div className="ml-auto mr-2">
