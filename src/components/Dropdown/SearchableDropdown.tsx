@@ -155,15 +155,15 @@ const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
               <div
                 key={option.value}
                 className={`px-3 py-2 ${
-                  option.enabled === false 
-                    ? 'cursor-not-allowed text-text_color-tertiary bg-slate-50' 
+                  option.enabled === false
+                    ? 'cursor-not-allowed text-text_color-tertiary bg-slate-50'
                     : 'cursor-pointer hover:bg-bg_color-hover'
                 } ${
                   value?.value === option.value
                     ? 'bg-primary-100 text-primary-700'
-                    : option.enabled === false 
-                      ? 'text-text_color-tertiary' 
-                      : 'text-text_color-primary'
+                    : option.enabled === false
+                    ? 'text-text_color-tertiary'
+                    : 'text-text_color-primary'
                 }`}
                 onClick={() => handleSelect(option)}
               >
