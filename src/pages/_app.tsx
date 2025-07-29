@@ -13,6 +13,7 @@ import ApplicationProvider from '@components/ApplicationProvider'
 import { Elements } from '@stripe/react-stripe-js'
 import { getStripe } from '@utils/stripe'
 import { getClerkPublishableKey } from '@constants/env.constants'
+import UsageLimitModal from '@components/Modal/UsageLimitModal'
 
 const queryClient = new QueryClient()
 const stripePromise = getStripe()
@@ -47,6 +48,7 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
                   <MessagesProvider>
                     <ApplicationProvider>
                       <AppContent Component={Component} pageProps={pageProps} />
+                      <UsageLimitModal />
                     </ApplicationProvider>
                   </MessagesProvider>
                 </ChatToolsProvider>
