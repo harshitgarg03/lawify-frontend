@@ -9,7 +9,10 @@ import { toggleSidebar } from '@redux/slices/configSlice'
 import { RootState } from '@redux/store'
 import NewChatButton from '@components/Button/NewChatButton'
 import { SubscriptionBadge } from '@components/Subscription'
+import { UsageProgressBar } from '@components/Usage'
 import { useUserSubscription } from '@api/subscriptions'
+import { useUsageStats } from '@api/usage'
+import { useUsageLimitModal } from '@hooks/useUsageLimitModal'
 import { HOME_PAGE_ROUTE, PHONE_NUMBERS_PAGE_ROUTE } from '@constants/pages.constants'
 
 const Header = () => {
@@ -20,6 +23,8 @@ const Header = () => {
 
   // Fetch subscription data
   const { data: subscription } = useUserSubscription(clerkUserId)
+  const { usage, stats, isLoading: isUsageLoading } = useUsageStats(clerkUserId)
+  const { showUsageLimitModal } = useUsageLimitModal()
 
   const handleSidebarClick = () => {
     dispatch(toggleSidebar())
@@ -44,6 +49,16 @@ const Header = () => {
       </Link>
 
       <div className="ml-auto flex items-center gap-3">
+        {/* Usage Progress Bar - Only for non-subscribed users */}
+        {isSignedIn && usage && stats && !usage.isSubscribed && !isUsageLoading && (
+          <UsageProgressBar
+            usage={usage}
+            stats={stats}
+            onClick={showUsageLimitModal}
+            className="hover:opacity-90 transition-opacity"
+          />
+        )}
+
         {/* Subscription Badge */}
         {isSignedIn && subscription && (
           <Link href="/pricing">
