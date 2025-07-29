@@ -6,10 +6,12 @@ import { useUsageStats } from '@api/usage'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
 import { useSelector } from 'react-redux'
+import { useRouter } from 'next/router'
 
 const UsageLimitModal: React.FC = () => {
   const { clerkUserId } = useSelector((state: RootState) => state.user)
   const dispatch = useAppDispatch()
+  const router = useRouter()
   const isOpen = useAppSelector(selectShowUsageLimitModal)
   const { usage, stats, isLoading } = useUsageStats(clerkUserId)
 
@@ -18,9 +20,8 @@ const UsageLimitModal: React.FC = () => {
   }
 
   const handleUpgrade = () => {
-    // TODO: Implement upgrade logic
-    console.log('Upgrade clicked')
     handleClose()
+    router.push('/pricing')
   }
 
   const handleContinue = () => {
@@ -67,8 +68,13 @@ const UsageLimitModal: React.FC = () => {
             </div>
           ) : (
             <>
-              <p className="text-text_color-secondary text-base leading-relaxed mb-6">
-                You&apos;ve reached your usage limit for this month. Here&apos;s your current usage:
+              <p className="text-text_color-secondary text-base leading-relaxed mb-4">
+                You&apos;ve reached your usage limit. You cannot invoke any more tool calls, but
+                your past data will still be visible.
+              </p>
+
+              <p className="text-text_color-secondary text-sm leading-relaxed mb-6">
+                Here&apos;s your current usage:
               </p>
 
               {/* Usage Statistics */}
