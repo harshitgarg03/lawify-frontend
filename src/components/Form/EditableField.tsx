@@ -50,13 +50,13 @@ const EditableField: React.FC<EditableFieldProps> = ({
     }
   }
 
-  if (isEditing) {
-    return (
-      <div className={className}>
-        {label && <div className="text-sm text-gray-500 mb-1">{label}</div>}
-        <div className="flex items-center gap-2">
-          <div className="flex-1">
-            {type === 'textarea' ? (
+  return (
+    <div className={`group ${className}`}>
+      {label && <div className="text-sm text-gray-500 mb-1">{label}</div>}
+      <div className="flex items-center gap-2">
+        <div className="flex-1">
+          {isEditing ? (
+            type === 'textarea' ? (
               <textarea
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
@@ -76,41 +76,39 @@ const EditableField: React.FC<EditableFieldProps> = ({
                 className="w-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
               />
-            )}
-          </div>
-          <div className="flex gap-1">
-            <IconButton
-              icon={<FaSave />}
-              onClick={handleSave}
-              size={4}
-              overrideStyle="text-green-600 hover:bg-green-50"
-            />
-            <IconButton
-              icon={<FaTimes />}
-              onClick={handleCancel}
-              size={4}
-              overrideStyle="text-red-600 hover:bg-red-50"
-            />
-          </div>
+            )
+          ) : (
+            <div className="font-medium py-2">{value || placeholder || '-'}</div>
+          )}
+        </div>
+        <div className="flex gap-1">
+          {isEditing ? (
+            <>
+              <IconButton
+                icon={<FaSave />}
+                onClick={handleSave}
+                size={4}
+                overrideStyle="text-green-600 hover:bg-green-50"
+              />
+              <IconButton
+                icon={<FaTimes />}
+                onClick={handleCancel}
+                size={4}
+                overrideStyle="text-red-600 hover:bg-red-50"
+              />
+            </>
+          ) : (
+            !disabled && (
+              <IconButton
+                icon={<FaEdit />}
+                onClick={onEdit}
+                size={4}
+                overrideStyle="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 hover:bg-blue-50"
+              />
+            )
+          )}
         </div>
       </div>
-    )
-  }
-
-  return (
-    <div className={`group flex items-center gap-2 ${className}`}>
-      <div className="flex-1">
-        {label && <div className="text-sm text-gray-500">{label}</div>}
-        <div className="font-medium">{value || placeholder || '-'}</div>
-      </div>
-      {!disabled && (
-        <IconButton
-          icon={<FaEdit />}
-          onClick={onEdit}
-          size={4}
-          overrideStyle="opacity-0 group-hover:opacity-100 transition-opacity text-blue-600 hover:bg-blue-50"
-        />
-      )}
     </div>
   )
 }
