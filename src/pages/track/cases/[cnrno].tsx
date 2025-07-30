@@ -6,7 +6,6 @@ import Button from '@components/Button/Button'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
 import { FaFileAlt, FaHistory, FaExchangeAlt, FaGavel } from 'react-icons/fa'
 import { Party, ActAndSection, CaseHistory, CaseTransfer, Order } from '@models/caseSearch'
-import { useState } from 'react'
 import EditableField from '@components/Form/EditableField'
 import EditableSection from '@components/Form/EditableSection'
 import { useEditableFields } from '@hooks/useEditableFields'
@@ -52,7 +51,8 @@ const dummyCaseData = {
     {
       judge: 'Hon. Justice Kumar',
       purpose: 'First Hearing',
-      hearing_date: '2024-02-01'
+      hearing_date: '2024-02-01',
+      business_date: '2024-02-01'
     }
   ],
   transfers: [],
@@ -62,9 +62,10 @@ const dummyCaseData = {
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
-  const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
-    cnrno as string
-  )
+  // Commented out for testing with dummy data
+  // const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
+  //   cnrno as string
+  // )
 
   // Initialize editable fields with dummy data
   const {
@@ -78,7 +79,7 @@ const CaseDetailsPage: NextPage = () => {
     cancelAllChanges
   } = useEditableFields({
     initialData: dummyCaseData.basic_information,
-    onSave: (data) => {
+    onSave: (data: Record<string, any>) => {
       console.log('Saving data:', data)
       // Here you would typically make an API call to save the data
     }
@@ -88,15 +89,16 @@ const CaseDetailsPage: NextPage = () => {
     router.push('/track')
   }
 
-  if (isLoadingCaseInfo) {
-    return (
-      <Layout>
-        <div className="p-8 text-center">Loading case details...</div>
-      </Layout>
-    )
-  }
+  // Commented out for testing with dummy data
+  // if (isLoadingCaseInfo) {
+  //   return (
+  //     <Layout>
+  //       <div className="p-8 text-center">Loading case details...</div>
+  //     </Layout>
+  //   )
+  // }
 
-  // Use dummy data for testing - comment out API error handling
+  // Using dummy data for testing - comment out API error handling
   // if (!caseDetailsResponse || !caseDetailsResponse.success) {
   //   return (
   //     <Layout>
@@ -113,7 +115,7 @@ const CaseDetailsPage: NextPage = () => {
   //   )
   // }
 
-  // Use dummy data instead of API data for testing
+  // Using dummy data instead of API data for testing
   const caseInfo = dummyCaseData
 
   return (
