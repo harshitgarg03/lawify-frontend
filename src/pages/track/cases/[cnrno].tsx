@@ -69,16 +69,7 @@ const CaseDetailsPage: NextPage = () => {
   // )
 
   // Initialize editable fields with dummy data
-  const {
-    editedData,
-    hasChanges,
-    isEditing,
-    startEditing,
-    updateField,
-    cancelEdit,
-    saveAllChanges,
-    cancelAllChanges
-  } = useEditableFields({
+  const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
     initialData: dummyCaseData.basic_information,
     onSave: (data: Record<string, any>) => {
       console.log('Saving data:', data)
@@ -148,9 +139,6 @@ const CaseDetailsPage: NextPage = () => {
               <EditableSection
                 title="Basic Information"
                 icon={<FaFileAlt className="text-primary-600 text-xl" />}
-                hasChanges={hasChanges}
-                onSaveAll={saveAllChanges}
-                onCancelAll={cancelAllChanges}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <EditableField
