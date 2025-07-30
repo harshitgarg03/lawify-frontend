@@ -23,8 +23,8 @@ const dummyCaseData = {
   },
   queue_information: {
     status: 'completed',
-    added_at: '2024-01-15T10:30:00Z',
-    processed_at: '2024-01-15T11:00:00Z',
+    added_at: '2024-01-15T10:30:00.000Z',
+    processed_at: '2024-01-15T11:00:00.000Z',
     error_message: null
   },
   party_information: {
@@ -61,6 +61,7 @@ const dummyCaseData = {
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
+  //  commented for testing with dummy data
   // const { cnrno } = router.query
   // Commented out for testing with dummy data
   // const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
@@ -284,16 +285,12 @@ const CaseDetailsPage: NextPage = () => {
                 <div className="space-y-4">
                   <div>
                     <div className="text-sm text-gray-500">Added At</div>
-                    <div className="font-medium">
-                      {new Date(caseInfo.queue_information.added_at).toLocaleString()}
-                    </div>
+                    <div className="font-medium">{caseInfo.queue_information.added_at}</div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-500">Processed At</div>
                     <div className="font-medium">
-                      {caseInfo.queue_information.processed_at
-                        ? new Date(caseInfo.queue_information.processed_at).toLocaleString()
-                        : '-'}
+                      {caseInfo.queue_information.processed_at || '-'}
                     </div>
                   </div>
                   {caseInfo.queue_information.error_message && (
