@@ -1,7 +1,7 @@
 import { NextPage } from 'next'
 import { useRouter } from 'next/router'
 import Layout from '@components/Layout/Layout'
-import { useCaseDetails } from '@api/caseSearch'
+// import { useCaseDetails } from '@api/caseSearch'
 import Button from '@components/Button/Button'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
 import { FaFileAlt, FaHistory, FaExchangeAlt, FaGavel } from 'react-icons/fa'
@@ -61,7 +61,7 @@ const dummyCaseData = {
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
-  const { cnrno } = router.query
+  // const { cnrno } = router.query
   // Commented out for testing with dummy data
   // const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
   //   cnrno as string
@@ -98,7 +98,7 @@ const CaseDetailsPage: NextPage = () => {
   //   )
   // }
 
-  // Using dummy data for testing - comment out API error handling
+  // Use dummy data for testing - comment out API error handling
   // if (!caseDetailsResponse || !caseDetailsResponse.success) {
   //   return (
   //     <Layout>
