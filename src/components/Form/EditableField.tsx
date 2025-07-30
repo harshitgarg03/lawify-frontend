@@ -51,10 +51,10 @@ const EditableField: React.FC<EditableFieldProps> = ({
   }
 
   return (
-    <div className={`group ${className}`}>
+    <div className={`group relative ${className}`}>
       {label && <div className="text-sm text-gray-500 mb-1">{label}</div>}
-      <div className="flex items-center gap-2">
-        <div className="flex-1">
+      <div className="relative h-[42px]">
+        <div className="absolute inset-0 pr-20">
           {isEditing ? (
             type === 'textarea' ? (
               <textarea
@@ -62,7 +62,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
                 onChange={(e) => setEditValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                className="w-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                className="w-full h-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                 rows={3}
                 autoFocus
               />
@@ -73,15 +73,17 @@ const EditableField: React.FC<EditableFieldProps> = ({
                 onChange={(e) => setEditValue(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
-                className="w-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-full px-3 py-2 border border-border_color-primary rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
               />
             )
           ) : (
-            <div className="font-medium py-2">{value || placeholder || '-'}</div>
+            <div className="w-full h-full px-3 py-2 border border-transparent rounded-md flex items-center font-medium">
+              {value || placeholder || '-'}
+            </div>
           )}
         </div>
-        <div className="flex gap-1">
+        <div className="absolute right-0 top-0 h-full w-16 flex items-center justify-end gap-1">
           {isEditing ? (
             <>
               <IconButton
