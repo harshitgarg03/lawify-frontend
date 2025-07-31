@@ -26,87 +26,91 @@ const formatDate = (dateString: string): string => {
   }
 }
 
-// Dummy data for testing (commented out - now using real API data)
-// const dummyCaseData = {
-//   cnr_number: 'DLCT01-000001-2024',
-//   basic_information: {
-//     case_type: 'Civil Suit',
-//     filing_number: 'CS/001/2024',
-//     filing_date: '2024-01-15',
-//     registration_number: 'REG/001/2024',
-//     registration_date: '2024-01-16',
-//     case_stage: 'Under Trial'
-//   },
-//   queue_information: {
-//     status: 'completed',
-//     added_at: '2024-01-15T10:30:00.000Z',
-//     processed_at: '2024-01-15T11:00:00.000Z',
-//     error_message: null
-//   },
-//   party_information: {
-//     petitioners: [
-//       {
-//         party_name: 'John Doe',
-//         advocate_name: 'Advocate Smith'
-//       }
-//     ],
-//     respondents: [
-//       {
-//         party_name: 'Jane Corporation',
-//         advocate_name: 'Advocate Johnson'
-//       }
-//     ]
-//   },
-//   acts_and_sections: [
-//     {
-//       act_name: 'Contract Act',
-//       section: 'Section 73'
-//     }
-//   ],
-//   history: [
-//     {
-//       judge: 'Hon. Justice Kumar',
-//       purpose: 'First Hearing',
-//       hearing_date: '2024-02-01',
-//       business_date: '2024-02-01'
-//     }
-//   ],
-//   transfers: [],
-//   orders: [
-//     {
-//       order_date: '2024-01-20',
-//       order_details:
-//         'Order for production of documents by the defendant within 15 days from the date of this order.',
-//       order_number: 'ORD/001/2024',
-//       BlobUri: 'https://www.princexml.com/samples/newsletter/drylab.pdf'
-//     },
-//     {
-//       order_date: '2024-02-05',
-//       order_details:
-//         'Interim injunction granted restraining the defendant from disposing of the disputed property until further orders.',
-//       order_number: 'ORD/002/2024',
-//       BlobUri: 'https://www.princexml.com/samples/textbook/somatosensory.pdf'
-//     },
-//     {
-//       order_date: '2024-02-15',
-//       order_details:
-//         'Case adjourned to 2024-03-01 for cross-examination of plaintiff witness and uphold until further orders.',
-//       order_number: 'ORD/003/2024',
-//       BlobUri: 'https://www.princexml.com/samples/usenix/example.pdf'
-//     }
-//   ]
-// }
+// Dummy data for testing (temporarily enabled due to backend issues)
+const dummyCaseData = {
+  cnr_number: 'DLCT01-000001-2024',
+  basic_information: {
+    case_type: 'Civil Suit',
+    filing_number: 'CS/001/2024',
+    filing_date: '2024-01-15',
+    registration_number: 'REG/001/2024',
+    registration_date: '2024-01-16',
+    case_stage: 'Under Trial'
+  },
+  queue_information: {
+    status: 'completed',
+    added_at: '2024-01-15T10:30:00.000Z',
+    processed_at: '2024-01-15T11:00:00.000Z',
+    error_message: null
+  },
+  party_information: {
+    petitioners: [
+      {
+        party_name: 'John Doe',
+        advocate_name: 'Advocate Smith'
+      }
+    ],
+    respondents: [
+      {
+        party_name: 'Jane Corporation',
+        advocate_name: 'Advocate Johnson'
+      }
+    ]
+  },
+  acts_and_sections: [
+    {
+      act_name: 'Contract Act',
+      section: 'Section 73'
+    }
+  ],
+  history: [
+    {
+      judge: 'Hon. Justice Kumar',
+      purpose: 'First Hearing',
+      hearing_date: '2024-02-01',
+      business_date: '2024-02-01'
+    }
+  ],
+  transfers: [],
+  orders: [
+    {
+      order_date: '2024-01-20',
+      order_details:
+        'Order for production of documents by the defendant within 15 days from the date of this order.',
+      order_number: 'ORD/001/2024',
+      file_url: 'https://www.princexml.com/samples/newsletter/drylab.pdf',
+      is_downloaded: true
+    },
+    {
+      order_date: '2024-02-05',
+      order_details:
+        'Interim injunction granted restraining the defendant from disposing of the disputed property until further orders.',
+      order_number: 'ORD/002/2024',
+      file_url: 'https://www.princexml.com/samples/textbook/somatosensory.pdf',
+      is_downloaded: false
+    },
+    {
+      order_date: '2024-02-15',
+      order_details:
+        'Case adjourned to 2024-03-01 for cross-examination of plaintiff witness and uphold until further orders.',
+      order_number: 'ORD/003/2024',
+      file_url: 'https://www.princexml.com/samples/usenix/example.pdf',
+      is_downloaded: true
+    }
+  ]
+}
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
-  const { cnrno } = router.query
-  const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
-    cnrno as string
-  )
+  // Temporarily commented out due to backend issues
+  // const { cnrno } = router.query
+  // const { data: caseDetailsResponse, isLoading: isLoadingCaseInfo } = useCaseDetails(
+  //   cnrno as string
+  // )
 
-  // Initialize editable fields with real API data
+  // Initialize editable fields with dummy data (temporarily due to backend issues)
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
-    initialData: caseDetailsResponse?.data?.basic_information || {},
+    initialData: dummyCaseData.basic_information,
     onSave: (data: Record<string, any>) => {
       console.log('Saving basic information data:', data)
       // Here you would typically make an API call to save the data
@@ -121,10 +125,7 @@ const CaseDetailsPage: NextPage = () => {
     updateField: updatePartyField,
     cancelEdit: cancelPartyEdit
   } = useEditableFields({
-    initialData: caseDetailsResponse?.data?.party_information || {
-      petitioners: [],
-      respondents: []
-    },
+    initialData: dummyCaseData.party_information,
     onSave: (data: Record<string, any>) => {
       console.log('Saving party information data:', data)
       // Here you would typically make an API call to save the party data
@@ -138,37 +139,38 @@ const CaseDetailsPage: NextPage = () => {
     router.push('/track')
   }
 
-  if (isLoadingCaseInfo) {
-    return (
-      <Layout>
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Loading case details...</p>
-          </div>
-        </div>
-      </Layout>
-    )
-  }
+  // Temporarily commented out due to backend issues
+  // if (isLoadingCaseInfo) {
+  //   return (
+  //     <Layout>
+  //       <div className="flex items-center justify-center min-h-screen">
+  //         <div className="text-center">
+  //           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+  //           <p className="text-gray-600">Loading case details...</p>
+  //         </div>
+  //       </div>
+  //     </Layout>
+  //   )
+  // }
 
-  if (!caseDetailsResponse || !caseDetailsResponse.success) {
-    return (
-      <Layout>
-        <div className="p-8">
-          <div className="flex items-center gap-4 mb-6">
-            <Button text="Back" onClick={handleBack} bg="black" />
-          </div>
-          <div className="text-center text-gray-500">
-            Failed to load case details.
-            {caseDetailsResponse?.message && ` Error: ${caseDetailsResponse.message}`}
-          </div>
-        </div>
-      </Layout>
-    )
-  }
+  // if (!caseDetailsResponse || !caseDetailsResponse.success) {
+  //   return (
+  //     <Layout>
+  //       <div className="p-8">
+  //         <div className="flex items-center gap-4 mb-6">
+  //           <Button text="Back" onClick={handleBack} bg="black" />
+  //         </div>
+  //         <div className="text-center text-gray-500">
+  //           Failed to load case details.
+  //           {caseDetailsResponse?.message && ` Error: ${caseDetailsResponse.message}`}
+  //         </div>
+  //       </div>
+  //     </Layout>
+  //   )
+  // }
 
-  // Using real API data
-  const caseInfo = caseDetailsResponse.data
+  // Using dummy data temporarily due to backend issues
+  const caseInfo = dummyCaseData
 
   return (
     <Layout>
@@ -497,15 +499,20 @@ const CaseDetailsPage: NextPage = () => {
                         </div>
                         <div className="text-sm text-gray-500">{formatDate(order.order_date)}</div>
                       </div>
-                      {order.BlobUri && (
+                      {order.file_url && order.is_downloaded && (
                         <button
                           onClick={() =>
-                            openModal(order.BlobUri!, order.order_number, order.order_date)
+                            openModal(order.file_url!, order.order_number, order.order_date)
                           }
                           className="inline-block mt-3 text-sm text-primary-600 hover:text-primary-700 underline cursor-pointer"
                         >
                           View Order Document
                         </button>
+                      )}
+                      {order.file_url && !order.is_downloaded && (
+                        <div className="inline-block mt-3 text-sm text-gray-400">
+                          Document not available for download
+                        </div>
                       )}
                     </div>
                   ))

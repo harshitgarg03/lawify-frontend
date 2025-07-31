@@ -189,7 +189,8 @@ export interface Order {
   order_date: string
   order_details: string
   order_number: string
-  BlobUri?: string // Assuming BlobUri might be part of the order
+  file_url?: string
+  is_downloaded: boolean
 }
 
 export interface CaseHistory {
