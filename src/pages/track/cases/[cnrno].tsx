@@ -73,7 +73,8 @@ const dummyCaseData = {
     },
     {
       order_date: '2024-02-15',
-      order_details: 'Case adjourned to 2024-03-01 for cross-examination of plaintiff witness.',
+      order_details:
+        'Case adjourned to 2024-03-01 for cross-examination of plaintiff witness and uphold until further orders.',
       order_number: 'ORD/003/2024',
       BlobUri: 'https://example.com/orders/ord003.pdf'
     }
