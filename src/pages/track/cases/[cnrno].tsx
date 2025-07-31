@@ -9,6 +9,8 @@ import { Party, ActAndSection, CaseHistory, CaseTransfer, Order } from '@models/
 import EditableField from '@components/Form/EditableField'
 import EditableSection from '@components/Form/EditableSection'
 import { useEditableFields } from '@hooks/useEditableFields'
+import PDFViewerModal from '@components/PDF/PDFViewerModal'
+import { usePDFModal } from '@hooks/usePDFModal'
 
 // Dummy data for testing
 const dummyCaseData = {
@@ -113,6 +115,9 @@ const CaseDetailsPage: NextPage = () => {
       // Here you would typically make an API call to save the party data
     }
   })
+
+  // Initialize PDF modal
+  const { isOpen, pdfUrl, orderNumber, orderDate, openModal, closeModal } = usePDFModal()
 
   const handleBack = () => {
     router.push('/track')
@@ -461,14 +466,14 @@ const CaseDetailsPage: NextPage = () => {
                         <div className="text-sm text-gray-500">{order.order_date}</div>
                       </div>
                       {order.BlobUri && (
-                        <a
-                          href={order.BlobUri}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-block mt-3 text-sm text-primary-600 hover:text-primary-700"
+                        <button
+                          onClick={() =>
+                            openModal(order.BlobUri!, order.order_number, order.order_date)
+                          }
+                          className="inline-block mt-3 text-sm text-primary-600 hover:text-primary-700 underline cursor-pointer"
                         >
                           View Order Document
-                        </a>
+                        </button>
                       )}
                     </div>
                   ))
@@ -480,6 +485,15 @@ const CaseDetailsPage: NextPage = () => {
           </div>
         </div>
       </div>
+
+      {/* PDF Viewer Modal */}
+      <PDFViewerModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        pdfUrl={pdfUrl}
+        orderNumber={orderNumber}
+        orderDate={orderDate}
+      />
     </Layout>
   )
 }
