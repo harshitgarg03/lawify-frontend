@@ -56,7 +56,28 @@ const dummyCaseData = {
     }
   ],
   transfers: [],
-  orders: []
+  orders: [
+    {
+      order_date: '2024-01-20',
+      order_details:
+        'Order for production of documents by the defendant within 15 days from the date of this order.',
+      order_number: 'ORD/001/2024',
+      BlobUri: 'https://example.com/orders/ord001.pdf'
+    },
+    {
+      order_date: '2024-02-05',
+      order_details:
+        'Interim injunction granted restraining the defendant from disposing of the disputed property until further orders.',
+      order_number: 'ORD/002/2024',
+      BlobUri: 'https://example.com/orders/ord002.pdf'
+    },
+    {
+      order_date: '2024-02-15',
+      order_details: 'Case adjourned to 2024-03-01 for cross-examination of plaintiff witness.',
+      order_number: 'ORD/003/2024',
+      BlobUri: 'https://example.com/orders/ord003.pdf'
+    }
+  ]
 }
 
 const CaseDetailsPage: NextPage = () => {
