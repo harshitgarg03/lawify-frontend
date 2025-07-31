@@ -495,7 +495,18 @@ const CaseDetailsPage: NextPage = () => {
                       <div className="flex justify-between items-start">
                         <div>
                           <div className="font-medium">Order #{order.order_number}</div>
-                          <div className="text-sm text-gray-600 mt-1">{order.order_details}</div>
+                          {order.file_url && order.is_downloaded ? (
+                            <button
+                              onClick={() =>
+                                openModal(order.file_url!, order.order_number, order.order_date)
+                              }
+                              className="text-sm text-primary-600 hover:text-primary-700 mt-1 text-left cursor-pointer underline"
+                            >
+                              {order.order_details}
+                            </button>
+                          ) : (
+                            <div className="text-sm text-gray-600 mt-1">{order.order_details}</div>
+                          )}
                         </div>
                         <div className="text-sm text-gray-500">{formatDate(order.order_date)}</div>
                       </div>
