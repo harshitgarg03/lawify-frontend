@@ -1,10 +1,16 @@
 export const downloadPDF = async (pdfUrl: string, orderNumber: string): Promise<void> => {
   try {
+    const filename = generateFileName(orderNumber)
+
+    // Use our API route to download the PDF
+    const downloadUrl = `/api/download-pdf?url=${encodeURIComponent(
+      pdfUrl
+    )}&filename=${encodeURIComponent(filename)}`
+
     // Create a temporary anchor element for download
     const link = document.createElement('a')
-    link.href = pdfUrl
-    link.download = generateFileName(orderNumber)
-    link.target = '_blank'
+    link.href = downloadUrl
+    link.download = filename
 
     // Append to body, click, and remove
     document.body.appendChild(link)
