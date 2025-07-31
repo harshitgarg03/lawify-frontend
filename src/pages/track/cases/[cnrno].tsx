@@ -93,8 +93,23 @@ const CaseDetailsPage: NextPage = () => {
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
     initialData: dummyCaseData.basic_information,
     onSave: (data: Record<string, any>) => {
-      console.log('Saving data:', data)
+      console.log('Saving basic information data:', data)
       // Here you would typically make an API call to save the data
+    }
+  })
+
+  // Initialize editable fields for party information
+  const {
+    editedData: editedPartyData,
+    isEditing: isEditingParty,
+    startEditing: startEditingParty,
+    updateField: updatePartyField,
+    cancelEdit: cancelPartyEdit
+  } = useEditableFields({
+    initialData: dummyCaseData.party_information,
+    onSave: (data: Record<string, any>) => {
+      console.log('Saving party information data:', data)
+      // Here you would typically make an API call to save the party data
     }
   })
 
@@ -216,74 +231,93 @@ const CaseDetailsPage: NextPage = () => {
               </EditableSection>
 
               {/* Party Information */}
-              <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-                <div className="flex items-center gap-2 mb-6">
-                  <FaGavel className="text-primary-600 text-xl" />
-                  <h2 className="text-lg font-medium">Party Information</h2>
-                </div>
+              <EditableSection
+                title="Party Information"
+                icon={<FaGavel className="text-primary-600 text-xl" />}
+              >
                 <div className="space-y-6">
-                  <>
-                    <div>
-                      <h3 className="text-sm font-medium text-gray-500 mb-3">
-                        Petitioner/Applicant
-                      </h3>
-                      <div className="space-y-3">
-                        {caseInfo.party_information.petitioners &&
-                        caseInfo.party_information.petitioners.length > 0 ? (
-                          caseInfo.party_information.petitioners.map(
-                            (petitioner: Party, index: number) => (
-                              <div
-                                key={`petitioner-${petitioner.party_name}-${index}`}
-                                className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                              >
-                                <div className="font-medium">{petitioner.party_name}</div>
-                                {petitioner.advocate_name && (
-                                  <div className="text-sm text-gray-600 mt-1">
-                                    Advocate: {petitioner.advocate_name}
-                                  </div>
-                                )}
-                              </div>
-                            )
-                          )
-                        ) : (
-                          <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-gray-100">
-                            No Petitioner/Applicant details available.
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-500 mb-3">Petitioner/Applicant</h3>
+                    <div className="space-y-3">
+                      {editedPartyData.petitioners && editedPartyData.petitioners.length > 0 ? (
+                        editedPartyData.petitioners.map((petitioner: Party, index: number) => (
+                          <div
+                            key={`petitioner-${index}`}
+                            className="bg-gray-50 p-4 rounded-lg border border-gray-100 space-y-3"
+                          >
+                            <EditableField
+                              value={petitioner.party_name}
+                              isEditing={isEditingParty(`petitioners.${index}.party_name`)}
+                              onSave={(value) =>
+                                updatePartyField(`petitioners.${index}.party_name`, value)
+                              }
+                              onCancel={() => cancelPartyEdit(`petitioners.${index}.party_name`)}
+                              onEdit={() => startEditingParty(`petitioners.${index}.party_name`)}
+                              label="Party Name"
+                              placeholder="Enter party name"
+                            />
+                            <EditableField
+                              value={petitioner.advocate_name || ''}
+                              isEditing={isEditingParty(`petitioners.${index}.advocate_name`)}
+                              onSave={(value) =>
+                                updatePartyField(`petitioners.${index}.advocate_name`, value)
+                              }
+                              onCancel={() => cancelPartyEdit(`petitioners.${index}.advocate_name`)}
+                              onEdit={() => startEditingParty(`petitioners.${index}.advocate_name`)}
+                              label="Advocate Name"
+                              placeholder="Enter advocate name"
+                            />
                           </div>
-                        )}
-                      </div>
+                        ))
+                      ) : (
+                        <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                          No Petitioner/Applicant details available.
+                        </div>
+                      )}
                     </div>
-                    <div>
-                      <h3 className="text-sm font-medium text-gray-500 mb-3">
-                        Respondent/Defendant
-                      </h3>
-                      <div className="space-y-3">
-                        {caseInfo.party_information.respondents &&
-                        caseInfo.party_information.respondents.length > 0 ? (
-                          caseInfo.party_information.respondents.map(
-                            (respondent: Party, index: number) => (
-                              <div
-                                key={`respondent-${respondent.party_name}-${index}`}
-                                className="bg-gray-50 p-4 rounded-lg border border-gray-100"
-                              >
-                                <div className="font-medium">{respondent.party_name}</div>
-                                {respondent.advocate_name && (
-                                  <div className="text-sm text-gray-600 mt-1">
-                                    Advocate: {respondent.advocate_name}
-                                  </div>
-                                )}
-                              </div>
-                            )
-                          )
-                        ) : (
-                          <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-gray-100">
-                            No Respondent/Defendant details available.
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-500 mb-3">Respondent/Defendant</h3>
+                    <div className="space-y-3">
+                      {editedPartyData.respondents && editedPartyData.respondents.length > 0 ? (
+                        editedPartyData.respondents.map((respondent: Party, index: number) => (
+                          <div
+                            key={`respondent-${index}`}
+                            className="bg-gray-50 p-4 rounded-lg border border-gray-100 space-y-3"
+                          >
+                            <EditableField
+                              value={respondent.party_name}
+                              isEditing={isEditingParty(`respondents.${index}.party_name`)}
+                              onSave={(value) =>
+                                updatePartyField(`respondents.${index}.party_name`, value)
+                              }
+                              onCancel={() => cancelPartyEdit(`respondents.${index}.party_name`)}
+                              onEdit={() => startEditingParty(`respondents.${index}.party_name`)}
+                              label="Party Name"
+                              placeholder="Enter party name"
+                            />
+                            <EditableField
+                              value={respondent.advocate_name || ''}
+                              isEditing={isEditingParty(`respondents.${index}.advocate_name`)}
+                              onSave={(value) =>
+                                updatePartyField(`respondents.${index}.advocate_name`, value)
+                              }
+                              onCancel={() => cancelPartyEdit(`respondents.${index}.advocate_name`)}
+                              onEdit={() => startEditingParty(`respondents.${index}.advocate_name`)}
+                              label="Advocate Name"
+                              placeholder="Enter advocate name"
+                            />
                           </div>
-                        )}
-                      </div>
+                        ))
+                      ) : (
+                        <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-gray-100">
+                          No Respondent/Defendant details available.
+                        </div>
+                      )}
                     </div>
-                  </>
+                  </div>
                 </div>
-              </div>
+              </EditableSection>
             </div>
 
             {/* Right Column - Additional Info */}
