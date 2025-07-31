@@ -12,6 +12,20 @@ import { useEditableFields } from '@hooks/useEditableFields'
 import PDFViewerModal from '@components/PDF/PDFViewerModal'
 import { usePDFModal } from '@hooks/usePDFModal'
 
+// Utility function to format date to dd/mm/yyyy
+const formatDate = (dateString: string): string => {
+  if (!dateString) return '-'
+  try {
+    const date = new Date(dateString)
+    const day = date.getDate().toString().padStart(2, '0')
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const year = date.getFullYear()
+    return `${day}/${month}/${year}`
+  } catch (error) {
+    return dateString // Return original if parsing fails
+  }
+}
+
 // Dummy data for testing (commented out - now using real API data)
 // const dummyCaseData = {
 //   cnr_number: 'DLCT01-000001-2024',
@@ -204,7 +218,11 @@ const CaseDetailsPage: NextPage = () => {
                     label="Filing Number"
                   />
                   <EditableField
-                    value={editedData.filing_date}
+                    value={
+                      isEditing('filing_date')
+                        ? editedData.filing_date
+                        : formatDate(editedData.filing_date)
+                    }
                     isEditing={isEditing('filing_date')}
                     onSave={(value: string) => updateField('filing_date', value)}
                     onCancel={() => cancelEdit('filing_date')}
@@ -221,7 +239,11 @@ const CaseDetailsPage: NextPage = () => {
                     label="Registration Number"
                   />
                   <EditableField
-                    value={editedData.registration_date}
+                    value={
+                      isEditing('registration_date')
+                        ? editedData.registration_date
+                        : formatDate(editedData.registration_date)
+                    }
                     isEditing={isEditing('registration_date')}
                     onSave={(value: string) => updateField('registration_date', value)}
                     onCancel={() => cancelEdit('registration_date')}
@@ -338,12 +360,16 @@ const CaseDetailsPage: NextPage = () => {
                 <div className="space-y-4">
                   <div>
                     <div className="text-sm text-gray-500">Added At</div>
-                    <div className="font-medium">{caseInfo.queue_information.added_at}</div>
+                    <div className="font-medium">
+                      {formatDate(caseInfo.queue_information.added_at)}
+                    </div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-500">Processed At</div>
                     <div className="font-medium">
-                      {caseInfo.queue_information.processed_at || '-'}
+                      {caseInfo.queue_information.processed_at
+                        ? formatDate(caseInfo.queue_information.processed_at)
+                        : '-'}
                     </div>
                   </div>
                   {caseInfo.queue_information.error_message && (
@@ -402,7 +428,9 @@ const CaseDetailsPage: NextPage = () => {
                         <div className="font-medium">{history.judge}</div>
                         <div className="text-sm text-gray-600 mt-1">{history.purpose}</div>
                       </div>
-                      <div className="text-sm text-gray-500">{history.hearing_date}</div>
+                      <div className="text-sm text-gray-500">
+                        {formatDate(history.hearing_date)}
+                      </div>
                     </div>
                   </div>
                 ))
@@ -467,7 +495,7 @@ const CaseDetailsPage: NextPage = () => {
                           <div className="font-medium">Order #{order.order_number}</div>
                           <div className="text-sm text-gray-600 mt-1">{order.order_details}</div>
                         </div>
-                        <div className="text-sm text-gray-500">{order.order_date}</div>
+                        <div className="text-sm text-gray-500">{formatDate(order.order_date)}</div>
                       </div>
                       {order.BlobUri && (
                         <button
