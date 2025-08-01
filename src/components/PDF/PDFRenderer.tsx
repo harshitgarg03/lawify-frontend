@@ -25,7 +25,8 @@ const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl }) => {
         <FaExclamationTriangle className="text-red-500 text-4xl mb-4" />
         <h3 className="text-lg font-medium text-gray-900 mb-2">Failed to load PDF</h3>
         <p className="text-gray-600 text-center max-w-md">
-          The document could not be loaded. Please check your internet connection or try again later.
+          The document could not be loaded. Please check your internet connection or try again
+          later.
         </p>
         <button
           onClick={() => {
@@ -50,7 +51,7 @@ const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl }) => {
           </div>
         </div>
       )}
-      
+
       <iframe
         src={pdfUrl}
         className="w-full h-full border-0"
