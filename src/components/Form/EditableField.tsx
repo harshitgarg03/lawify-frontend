@@ -13,7 +13,6 @@ interface EditableFieldProps {
   className?: string
   placeholder?: string
   disabled?: boolean
-  displayValue?: string // For showing formatted value in display mode
 }
 
 const EditableField: React.FC<EditableFieldProps> = ({
@@ -26,16 +25,12 @@ const EditableField: React.FC<EditableFieldProps> = ({
   type = 'text',
   className = '',
   placeholder,
-  disabled = false,
-  displayValue
+  disabled = false
 }) => {
   const [editValue, setEditValue] = useState(value)
 
   useEffect(() => {
-    if (isEditing) {
-      // When entering edit mode, always use the raw value (not displayValue)
-      setEditValue(value)
-    }
+    setEditValue(value)
   }, [value, isEditing])
 
   const handleSave = () => {
@@ -58,7 +53,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
   return (
     <div className={`group relative ${className}`}>
       {label && <div className="text-sm text-gray-500 mb-1">{label}</div>}
-      <div className="relative min-h-[42px]">
+      <div className="relative h-[42px]">
         <div className="absolute inset-0 pr-20">
           {isEditing ? (
             type === 'textarea' ? (
@@ -83,10 +78,8 @@ const EditableField: React.FC<EditableFieldProps> = ({
               />
             )
           ) : (
-            <div className="w-full min-h-full px-3 py-2 border border-transparent rounded-md flex items-center font-medium">
-              <span className="whitespace-nowrap overflow-hidden text-ellipsis">
-                {displayValue || value || placeholder || '-'}
-              </span>
+            <div className="w-full h-full px-3 py-2 border border-transparent rounded-md flex items-center font-medium">
+              {value || placeholder || '-'}
             </div>
           )}
         </div>

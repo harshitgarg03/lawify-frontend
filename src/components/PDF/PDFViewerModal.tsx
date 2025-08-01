@@ -2,7 +2,6 @@ import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FaTimes } from 'react-icons/fa'
 import PDFRenderer from './PDFRenderer'
-import PDFControls from './PDFControls'
 
 interface PDFViewerModalProps {
   isOpen: boolean
@@ -73,7 +72,6 @@ const PDFViewerModal: React.FC<PDFViewerModalProps> = ({
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <PDFControls pdfUrl={pdfUrl} orderNumber={orderNumber} />
                 <button
                   onClick={onClose}
                   className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
@@ -85,7 +83,7 @@ const PDFViewerModal: React.FC<PDFViewerModalProps> = ({
 
             {/* PDF Content */}
             <div className="flex-1 h-full">
-              <PDFRenderer pdfUrl={pdfUrl} />
+              <PDFRenderer pdfUrl={pdfUrl} orderNumber={orderNumber} orderDate={orderDate} />
             </div>
           </motion.div>
         </motion.div>

@@ -32,23 +32,6 @@ const formatDate = (dateString: string): string => {
   }
 }
 
-// Utility function to convert date to YYYY-MM-DD format for date inputs
-const formatDateForInput = (dateString: string): string => {
-  if (!dateString) return ''
-  try {
-    const date = new Date(dateString)
-    if (isNaN(date.getTime())) {
-      return dateString // Return original if parsing fails
-    }
-    const year = date.getFullYear()
-    const month = (date.getMonth() + 1).toString().padStart(2, '0')
-    const day = date.getDate().toString().padStart(2, '0')
-    return `${year}-${month}-${day}`
-  } catch (error) {
-    return dateString // Return original if parsing fails
-  }
-}
-
 // Dummy data for testing (commented out - now using real API data)
 // const dummyCaseData = {
 //   cnr_number: 'DLCT01-000001-2024',
@@ -195,7 +178,11 @@ const CaseDetailsPage: NextPage = () => {
 
   // Using real API data
   const caseInfo = caseDetailsResponse.data
-  console.log(caseInfo)
+  // console.log(caseInfo)
+
+//  https://lexipilotblobs.blob.core.windows.net/scandocs/orders/PBBT010029612025/bb701da44e8396be881a25c49d77991742a2f151.pdf?se=2025-08-01T09%3A09%3A47Z&sp=r&sv=2025-01-05&sr=b&sig=yKBTTRMkwxwN7n65S%2BGRROdvWz4FcV6np/QnQcVw0x0%3D
+
+
 
   return (
     <Layout>
@@ -245,14 +232,17 @@ const CaseDetailsPage: NextPage = () => {
                     label="Filing Number"
                   />
                   <EditableField
-                    value={formatDateForInput(editedData.filing_date)}
+                    value={
+                      isEditing('filing_date')
+                        ? editedData.filing_date
+                        : formatDate(editedData.filing_date)
+                    }
                     isEditing={isEditing('filing_date')}
                     onSave={(value: string) => updateField('filing_date', value)}
                     onCancel={() => cancelEdit('filing_date')}
                     onEdit={() => startEditing('filing_date')}
                     label="Filing Date"
                     type="date"
-                    displayValue={formatDate(editedData.filing_date)}
                   />
                   <EditableField
                     value={editedData.registration_number}
@@ -263,14 +253,17 @@ const CaseDetailsPage: NextPage = () => {
                     label="Registration Number"
                   />
                   <EditableField
-                    value={formatDateForInput(editedData.registration_date)}
+                    value={
+                      isEditing('registration_date')
+                        ? editedData.registration_date
+                        : formatDate(editedData.registration_date)
+                    }
                     isEditing={isEditing('registration_date')}
                     onSave={(value: string) => updateField('registration_date', value)}
                     onCancel={() => cancelEdit('registration_date')}
                     onEdit={() => startEditing('registration_date')}
                     label="Registration Date"
                     type="date"
-                    displayValue={formatDate(editedData.registration_date)}
                   />
                   <EditableField
                     value={editedData.case_stage}
