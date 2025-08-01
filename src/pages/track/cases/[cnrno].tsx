@@ -180,7 +180,9 @@ const CaseDetailsPage: NextPage = () => {
   const caseInfo = caseDetailsResponse.data
   // console.log(caseInfo)
 
-  //  https://lexipilotblobs.blob.core.windows.net/scandocs/orders/PBBT010029612025/bb701da44e8396be881a25c49d77991742a2f151.pdf?se=2025-08-01T09%3A09%3A47Z&sp=r&sv=2025-01-05&sr=b&sig=yKBTTRMkwxwN7n65S%2BGRROdvWz4FcV6np/QnQcVw0x0%3D
+//  https://lexipilotblobs.blob.core.windows.net/scandocs/orders/PBBT010029612025/bb701da44e8396be881a25c49d77991742a2f151.pdf?se=2025-08-01T09%3A09%3A47Z&sp=r&sv=2025-01-05&sr=b&sig=yKBTTRMkwxwN7n65S%2BGRROdvWz4FcV6np/QnQcVw0x0%3D
+
+
 
   return (
     <Layout>
@@ -204,15 +206,15 @@ const CaseDetailsPage: NextPage = () => {
           </div>
 
           {/* Main Content Grid */}
-          <div className="grid grid-cols-1 gap-8">
-            {/* Main Column - All Sections */}
-            <div className="space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Left Column - Basic Info & Parties */}
+            <div className="lg:col-span-2 space-y-8">
               {/* Basic Information */}
               <EditableSection
                 title="Basic Information"
                 icon={<FaFileAlt className="text-primary-600 text-xl" />}
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <EditableField
                     value={editedData.case_type}
                     isEditing={isEditing('case_type')}
