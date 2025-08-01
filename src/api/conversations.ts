@@ -5,7 +5,7 @@ import { Conversation } from '@models/conversations'
 
 export const getConversations = async (): Promise<Conversation[]> => {
   try {
-    const response = await privateClient.get<Conversation[]>(`/conversations`)
+    const response = await privateClient.get<Conversation[]>(`/conversations/`)
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
