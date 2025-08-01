@@ -53,8 +53,8 @@ const EditableField: React.FC<EditableFieldProps> = ({
   return (
     <div className={`group relative ${className}`}>
       {label && <div className="text-sm text-gray-500 mb-1">{label}</div>}
-      <div className="relative h-[42px]">
-        <div className="absolute inset-0 pr-20">
+      <div className="relative min-h-[42px]">
+        <div className="pr-20">
           {isEditing ? (
             type === 'textarea' ? (
               <textarea
@@ -78,12 +78,12 @@ const EditableField: React.FC<EditableFieldProps> = ({
               />
             )
           ) : (
-            <div className="w-full h-full px-3 py-2 border border-transparent rounded-md flex items-center font-medium">
-              {value || placeholder || '-'}
+            <div className="w-full min-h-[38px] px-3 py-2 border border-transparent rounded-md flex items-center font-medium leading-tight">
+              <span className="break-words">{value || placeholder || '-'}</span>
             </div>
           )}
         </div>
-        <div className="absolute right-0 top-0 h-full w-16 flex items-center justify-end gap-1">
+        <div className="absolute right-0 top-0 min-h-[42px] w-16 flex items-start justify-end gap-1 pt-2">
           {isEditing ? (
             <>
               <IconButton

@@ -209,7 +209,7 @@ const CaseDetailsPage: NextPage = () => {
                 title="Basic Information"
                 icon={<FaFileAlt className="text-primary-600 text-xl" />}
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <EditableField
                     value={editedData.case_type}
                     isEditing={isEditing('case_type')}
