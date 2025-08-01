@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react'
-import * as pdfjsLib from 'pdfjs-dist'
 
 interface PDFPageProps {
-  page: pdfjsLib.PDFPageProxy
+  page: any
   scale: number
   pageNumber: number
 }
@@ -32,10 +31,7 @@ const PDFPage: React.FC<PDFPageProps> = ({ page, scale, pageNumber }) => {
   return (
     <div className="flex flex-col items-center mb-4">
       <div className="text-sm text-gray-500 mb-2">Page {pageNumber}</div>
-      <canvas
-        ref={canvasRef}
-        className="border border-gray-200 shadow-sm max-w-full h-auto"
-      />
+      <canvas ref={canvasRef} className="border border-gray-200 shadow-sm max-w-full h-auto" />
     </div>
   )
 }

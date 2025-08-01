@@ -1,11 +1,6 @@
-import React, { useState, useEffect } from 'react'
-import { FaSpinner, FaExclamationTriangle } from 'react-icons/fa'
-import * as pdfjsLib from 'pdfjs-dist'
-import PDFPage from './PDFPage'
-import PDFControls from './PDFControls'
-
-// Configure PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
+import React, { useState } from 'react'
+import { FaSpinner, FaExclamationTriangle, FaDownload } from 'react-icons/fa'
+import { downloadPDF } from '@utils/pdfHelpers'
 
 interface PDFRendererProps {
   pdfUrl: string
@@ -13,68 +8,31 @@ interface PDFRendererProps {
   orderDate: string
 }
 
-const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber, orderDate }) => {
+const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber }) => {
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
-  const [pdfDocument, setPdfDocument] = useState<pdfjsLib.PDFDocumentProxy | null>(null)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(0)
-  const [scale, setScale] = useState(1.2)
-  const [pages, setPages] = useState<pdfjsLib.PDFPageProxy[]>([])
 
-  useEffect(() => {
-    loadPDF()
-  }, [pdfUrl])
+  const handleLoad = () => {
+    setIsLoading(false)
+    setHasError(false)
+  }
 
-  const loadPDF = async () => {
+  const handleError = () => {
+    setIsLoading(false)
+    setHasError(true)
+  }
+
+  const handleDownload = async () => {
     try {
-      setIsLoading(true)
-      setHasError(false)
-
-      const loadingTask = pdfjsLib.getDocument(pdfUrl)
-      const pdf = await loadingTask.promise
-
-      setPdfDocument(pdf)
-      setTotalPages(pdf.numPages)
-
-      // Load all pages
-      const pagePromises = []
-      for (let i = 1; i <= pdf.numPages; i++) {
-        pagePromises.push(pdf.getPage(i))
-      }
-
-      const loadedPages = await Promise.all(pagePromises)
-      setPages(loadedPages)
-      setIsLoading(false)
+      await downloadPDF(pdfUrl, orderNumber)
     } catch (error) {
-      console.error('Error loading PDF:', error)
-      setHasError(true)
-      setIsLoading(false)
+      console.error('Download failed:', error)
     }
   }
 
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1)
-    }
-  }
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1)
-    }
-  }
-
-  const handleZoomIn = () => {
-    setScale((prev) => Math.min(prev + 0.2, 3.0))
-  }
-
-  const handleZoomOut = () => {
-    setScale((prev) => Math.max(prev - 0.2, 0.5))
-  }
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page)
+  const handleRetry = () => {
+    setHasError(false)
+    setIsLoading(true)
   }
 
   if (hasError) {
@@ -87,7 +45,7 @@ const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber, orderDat
           later.
         </p>
         <button
-          onClick={loadPDF}
+          onClick={handleRetry}
           className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
         >
           Retry
@@ -96,40 +54,47 @@ const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber, orderDat
     )
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-full bg-gray-50">
-        <div className="flex flex-col items-center">
-          <FaSpinner className="animate-spin text-blue-600 text-3xl mb-4" />
-          <p className="text-gray-600">Loading document...</p>
-        </div>
-      </div>
-    )
-  }
+  // Create a Google Docs viewer URL to prevent auto-download
+  const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`
 
   return (
     <div className="flex flex-col h-full">
       {/* PDF Controls */}
-      <PDFControls
-        pdfUrl={pdfUrl}
-        orderNumber={orderNumber}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        scale={scale}
-        onPreviousPage={handlePreviousPage}
-        onNextPage={handleNextPage}
-        onZoomIn={handleZoomIn}
-        onZoomOut={handleZoomOut}
-        onPageChange={handlePageChange}
-      />
+      <div className="flex items-center justify-between gap-4 p-4 bg-gray-50 border-b">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">PDF Viewer</span>
+        </div>
+
+        {/* Download Button */}
+        <button
+          onClick={handleDownload}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors"
+          title="Download PDF"
+        >
+          <FaDownload size={14} />
+          Download
+        </button>
+      </div>
 
       {/* PDF Content */}
-      <div className="flex-1 overflow-auto bg-gray-100 p-4">
-        <div className="flex flex-col items-center">
-          {pages.length > 0 && pages[currentPage - 1] && (
-            <PDFPage page={pages[currentPage - 1]} scale={scale} pageNumber={currentPage} />
-          )}
-        </div>
+      <div className="flex-1 relative">
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
+            <div className="flex flex-col items-center">
+              <FaSpinner className="animate-spin text-blue-600 text-3xl mb-4" />
+              <p className="text-gray-600">Loading document...</p>
+            </div>
+          </div>
+        )}
+
+        <iframe
+          src={viewerUrl}
+          className="w-full h-full border-0"
+          title="PDF Document"
+          onLoad={handleLoad}
+          onError={handleError}
+          style={{ minHeight: '500px' }}
+        />
       </div>
     </div>
   )
