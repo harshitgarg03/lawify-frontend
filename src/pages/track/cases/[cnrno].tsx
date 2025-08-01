@@ -17,11 +17,17 @@ const formatDate = (dateString: string): string => {
   if (!dateString) return '-'
   try {
     const date = new Date(dateString)
+    // Check if date is valid
+    if (isNaN(date.getTime())) {
+      console.warn('Invalid date string:', dateString)
+      return dateString // Return original if parsing fails
+    }
     const day = date.getDate().toString().padStart(2, '0')
     const month = (date.getMonth() + 1).toString().padStart(2, '0')
     const year = date.getFullYear()
     return `${day}/${month}/${year}`
   } catch (error) {
+    console.warn('Error formatting date:', dateString, error)
     return dateString // Return original if parsing fails
   }
 }
@@ -511,21 +517,6 @@ const CaseDetailsPage: NextPage = () => {
                         </div>
                         <div className="text-sm text-gray-500">{formatDate(order.order_date)}</div>
                       </div>
-                      {order.file_url && order.is_downloaded && (
-                        <button
-                          onClick={() =>
-                            openModal(order.file_url!, order.order_number, order.order_date)
-                          }
-                          className="inline-block mt-3 text-sm text-primary-600 hover:text-primary-700 underline cursor-pointer"
-                        >
-                          View Order Document
-                        </button>
-                      )}
-                      {order.file_url && !order.is_downloaded && (
-                        <div className="inline-block mt-3 text-sm text-gray-400">
-                          Document not available for download
-                        </div>
-                      )}
                     </div>
                   ))
                 ) : (
