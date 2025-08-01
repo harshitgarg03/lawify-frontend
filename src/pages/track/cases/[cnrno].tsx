@@ -115,7 +115,7 @@ const CaseDetailsPage: NextPage = () => {
 
   // Initialize editable fields with real API data
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
-    initialData: caseDetailsResponse?.data?.basic_information || {},
+    initialData: caseDetailsResponse?.data?.basic_information,
     onSave: (data: Record<string, any>) => {
       console.log('Saving basic information data:', data)
       // Here you would typically make an API call to save the data
@@ -178,11 +178,6 @@ const CaseDetailsPage: NextPage = () => {
 
   // Using real API data
   const caseInfo = caseDetailsResponse.data
-  // console.log(caseInfo)
-
-//  https://lexipilotblobs.blob.core.windows.net/scandocs/orders/PBBT010029612025/bb701da44e8396be881a25c49d77991742a2f151.pdf?se=2025-08-01T09%3A09%3A47Z&sp=r&sv=2025-01-05&sr=b&sig=yKBTTRMkwxwN7n65S%2BGRROdvWz4FcV6np/QnQcVw0x0%3D
-
-
 
   return (
     <Layout>
