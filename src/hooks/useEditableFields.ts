@@ -1,19 +1,34 @@
 import { useState, useCallback, useEffect } from 'react'
+import { editedInfoService, FieldChange } from '../services/editedInfoService'
 
 interface UseEditableFieldsProps {
   initialData: Record<string, any> | undefined
+  uuid?: string
+  tableName?: string
   onSave?: (data: Record<string, any>) => void
+  onSaveSuccess?: (response: any) => void
+  onSaveError?: (error: string) => void
 }
 
-export const useEditableFields = ({ initialData, onSave }: UseEditableFieldsProps) => {
+export const useEditableFields = ({
+  initialData,
+  uuid,
+  tableName,
+  onSave,
+  onSaveSuccess,
+  onSaveError
+}: UseEditableFieldsProps) => {
   const [editedData, setEditedData] = useState(initialData || {})
   const [editingFields, setEditingFields] = useState<Set<string>>(new Set())
   const [hasChanges, setHasChanges] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [originalData, setOriginalData] = useState(initialData || {})
 
   // Update editedData when initialData changes (e.g., when API data loads)
   useEffect(() => {
     if (initialData && Object.keys(initialData).length > 0) {
       setEditedData(initialData)
+      setOriginalData(initialData)
       setHasChanges(false)
     }
   }, [initialData])
@@ -52,13 +67,73 @@ export const useEditableFields = ({ initialData, onSave }: UseEditableFieldsProp
     [initialData, stopEditing]
   )
 
-  const saveAllChanges = useCallback(() => {
-    if (onSave) {
-      onSave(editedData)
+  const saveAllChanges = useCallback(async () => {
+    if (!hasChanges || isSaving) return
+
+    setIsSaving(true)
+
+    try {
+      // Prepare changes in the required format
+      const changes: Record<string, FieldChange> = {}
+
+      Object.keys(editedData).forEach((key) => {
+        const oldValue = originalData[key] || ''
+        const newValue = editedData[key] || ''
+
+        if (oldValue !== newValue) {
+          changes[key] = {
+            old_value: String(oldValue),
+            updated_value: String(newValue)
+          }
+        }
+      })
+
+      // Only save if there are actual changes
+      if (Object.keys(changes).length > 0 && uuid && tableName) {
+        const response = await editedInfoService.saveEditedInfo({
+          uuid,
+          changes,
+          table_name: tableName
+        })
+
+        if (response.success) {
+          setOriginalData(editedData) // Update original data to new values
+          setHasChanges(false)
+          setEditingFields(new Set())
+
+          if (onSaveSuccess) {
+            onSaveSuccess(response.data)
+          }
+        } else {
+          if (onSaveError) {
+            onSaveError(response.message || 'Failed to save changes')
+          }
+        }
+      }
+
+      // Call the original onSave callback if provided
+      if (onSave) {
+        onSave(editedData)
+      }
+    } catch (error) {
+      console.error('Error saving changes:', error)
+      if (onSaveError) {
+        onSaveError('An unexpected error occurred while saving')
+      }
+    } finally {
+      setIsSaving(false)
     }
-    setHasChanges(false)
-    setEditingFields(new Set())
-  }, [editedData, onSave])
+  }, [
+    editedData,
+    originalData,
+    hasChanges,
+    isSaving,
+    uuid,
+    tableName,
+    onSave,
+    onSaveSuccess,
+    onSaveError
+  ])
 
   const cancelAllChanges = useCallback(() => {
     setEditedData(initialData || {})
@@ -76,6 +151,7 @@ export const useEditableFields = ({ initialData, onSave }: UseEditableFieldsProp
   return {
     editedData,
     hasChanges,
+    isSaving,
     isEditing,
     startEditing,
     updateField,

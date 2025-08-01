@@ -114,11 +114,29 @@ const CaseDetailsPage: NextPage = () => {
   )
 
   // Initialize editable fields with real API data
-  const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
+  const {
+    editedData,
+    isEditing,
+    startEditing,
+    updateField,
+    cancelEdit,
+    saveAllChanges,
+    hasChanges,
+    isSaving
+  } = useEditableFields({
     initialData: caseDetailsResponse?.data?.basic_information,
+    uuid: caseDetailsResponse?.data?.cnr_number, // Using CNR as unique identifier for now
+    tableName: 'track__district__basic_information',
     onSave: (data: Record<string, any>) => {
       console.log('Saving basic information data:', data)
-      // Here you would typically make an API call to save the data
+    },
+    onSaveSuccess: (response: any) => {
+      console.log('Basic information saved successfully:', response)
+      // You can show a success toast here
+    },
+    onSaveError: (error: string) => {
+      console.error('Failed to save basic information:', error)
+      // You can show an error toast here
     }
   })
 
@@ -208,6 +226,9 @@ const CaseDetailsPage: NextPage = () => {
               <EditableSection
                 title="Basic Information"
                 icon={<FaFileAlt className="text-primary-600 text-xl" />}
+                hasChanges={hasChanges}
+                isSaving={isSaving}
+                onSave={saveAllChanges}
               >
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <EditableField
