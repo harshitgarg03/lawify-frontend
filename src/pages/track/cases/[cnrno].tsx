@@ -146,15 +146,22 @@ const CaseDetailsPage: NextPage = () => {
     isEditing: isEditingParty,
     startEditing: startEditingParty,
     updateField: updatePartyField,
-    cancelEdit: cancelPartyEdit
+    cancelEdit: cancelPartyEdit,
+    saveAllChanges: savePartyChanges,
+    hasChanges: hasPartyChanges,
+    isSaving: isSavingParty
   } = useEditableFields({
-    initialData: caseDetailsResponse?.data?.party_information || {
-      petitioners: [],
-      respondents: []
-    },
+    initialData: caseDetailsResponse?.data?.party_information,
+    uuid: caseDetailsResponse?.data?.cnr_number,
+    tableName: 'track__district__parties',
     onSave: (data: Record<string, any>) => {
       console.log('Saving party information data:', data)
-      // Here you would typically make an API call to save the party data
+    },
+    onSaveSuccess: (response: any) => {
+      console.log('Party information saved successfully:', response)
+    },
+    onSaveError: (error: string) => {
+      console.error('Failed to save party information:', error)
     }
   })
 
@@ -196,6 +203,7 @@ const CaseDetailsPage: NextPage = () => {
 
   // Using real API data
   const caseInfo = caseDetailsResponse.data
+  // console.log(caseInfo)
 
   return (
     <Layout>
@@ -296,12 +304,15 @@ const CaseDetailsPage: NextPage = () => {
               <EditableSection
                 title="Party Information"
                 icon={<FaGavel className="text-primary-600 text-xl" />}
+                hasChanges={hasPartyChanges}
+                isSaving={isSavingParty}
+                onSave={savePartyChanges}
               >
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-sm font-medium text-gray-500 mb-3">Petitioner/Applicant</h3>
                     <div className="space-y-3">
-                      {editedPartyData.petitioners && editedPartyData.petitioners.length > 0 ? (
+                      {editedPartyData?.petitioners && editedPartyData.petitioners.length > 0 ? (
                         editedPartyData.petitioners.map((petitioner: Party, index: number) => (
                           <div
                             key={`petitioner-${index}`}
@@ -341,7 +352,7 @@ const CaseDetailsPage: NextPage = () => {
                   <div>
                     <h3 className="text-sm font-medium text-gray-500 mb-3">Respondent/Defendant</h3>
                     <div className="space-y-3">
-                      {editedPartyData.respondents && editedPartyData.respondents.length > 0 ? (
+                      {editedPartyData?.respondents && editedPartyData.respondents.length > 0 ? (
                         editedPartyData.respondents.map((respondent: Party, index: number) => (
                           <div
                             key={`respondent-${index}`}

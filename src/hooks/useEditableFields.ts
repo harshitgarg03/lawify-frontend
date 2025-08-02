@@ -49,12 +49,12 @@ export const useEditableFields = ({
     (fieldKey: string, value: any) => {
       setEditedData((prev) => {
         const newData = { ...prev, [fieldKey]: value }
-        setHasChanges(JSON.stringify(newData) !== JSON.stringify(initialData))
+        setHasChanges(JSON.stringify(newData) !== JSON.stringify(originalData))
         return newData
       })
       stopEditing(fieldKey)
     },
-    [initialData, stopEditing]
+    [originalData, stopEditing]
   )
 
   const cancelEdit = useCallback(
