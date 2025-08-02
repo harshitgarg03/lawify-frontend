@@ -49,11 +49,11 @@ const CallDetailsPage = () => {
               </div>
             </div>
 
-            {/* Cross Questions Section */}
+            {/* Evidence Gathering Section */}
             {callDetails.cross_questions && callDetails.cross_questions.length > 0 && (
               <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
                 <div className="px-6 py-4 border-b border-gray-200">
-                  <h2 className="text-lg font-semibold text-gray-900">Cross Questions</h2>
+                  <h2 className="text-lg font-semibold text-gray-900">Evidence Gathering</h2>
                 </div>
                 <div className="p-6">
                   <div className="space-y-4">
