@@ -87,6 +87,8 @@ export const useEditableFields = ({
 
   const updateField = useCallback(
     async (fieldKey: string, value: any) => {
+      console.log('🎯 updateField called with:', { fieldKey, value })
+
       // Update the local state first
       setEditedData((prev) => {
         const newData = setNestedValue(prev, fieldKey, value)
@@ -100,13 +102,23 @@ export const useEditableFields = ({
         try {
           setIsSaving(true)
 
+          console.log('🔧 Preparing to save field:', fieldKey)
+          console.log('🔧 UUID:', uuid)
+          console.log('🔧 Table Name:', tableName)
+          console.log('🔧 Original Data:', originalData)
+
           const oldValue = getNestedValue(originalData, fieldKey) || ''
+          console.log('🔧 Old Value:', oldValue)
+          console.log('🔧 New Value:', value)
+
           const changes: Record<string, FieldChange> = {
             [fieldKey]: {
               old_value: String(oldValue),
               updated_value: String(value)
             }
           }
+
+          console.log('🔧 Changes object:', changes)
 
           const response = await editedInfoService.saveEditedInfo({
             uuid,

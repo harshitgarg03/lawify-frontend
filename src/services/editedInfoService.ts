@@ -23,13 +23,21 @@ class EditedInfoService {
    */
   async saveEditedInfo(payload: EditedInfoPayload): Promise<EditedInfoResponse> {
     try {
+      console.log('🚀 Making API call to /edited-info/track with payload:', payload)
+
       const response = await privateClient.put('/edited-info/track', payload)
+
+      console.log('✅ API call successful. Response:', response.data)
+
       return {
         success: true,
         data: response.data
       }
     } catch (error: any) {
-      console.error('Error saving edited info:', error)
+      console.error('❌ Error saving edited info:', error)
+      console.error('❌ Error response:', error.response?.data)
+      console.error('❌ Error status:', error.response?.status)
+
       return {
         success: false,
         message: error.response?.data?.message || 'Failed to save changes'
