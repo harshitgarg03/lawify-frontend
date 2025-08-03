@@ -45,16 +45,98 @@ export const useEditableFields = ({
     })
   }, [])
 
+  // Helper function to set nested object values
+  const setNestedValue = (obj: any, path: string, value: any) => {
+    const keys = path.split('.')
+    const newObj = { ...obj }
+    let current = newObj
+
+    for (let i = 0; i < keys.length - 1; i++) {
+      const key = keys[i]
+      if (current[key] === undefined) {
+        current[key] = {}
+      } else {
+        current[key] = { ...current[key] }
+      }
+      current = current[key]
+    }
+
+    current[keys[keys.length - 1]] = value
+    return newObj
+  }
+
+  // Helper function to get nested object values
+  const getNestedValue = (obj: any, path: string) => {
+    const keys = path.split('.')
+    let current = obj
+
+    for (const key of keys) {
+      if (current === undefined || current === null) {
+        return undefined
+      }
+      current = current[key]
+    }
+
+    return current
+  }
+
   const updateField = useCallback(
-    (fieldKey: string, value: any) => {
+    async (fieldKey: string, value: any) => {
+      // Update the local state first
       setEditedData((prev) => {
-        const newData = { ...prev, [fieldKey]: value }
+        const newData = setNestedValue(prev, fieldKey, value)
         setHasChanges(JSON.stringify(newData) !== JSON.stringify(originalData))
         return newData
       })
       stopEditing(fieldKey)
+
+      // If we have backend integration configured, save the individual field change
+      if (uuid && tableName) {
+        try {
+          setIsSaving(true)
+
+          const oldValue = getNestedValue(originalData, fieldKey) || ''
+          const changes: Record<string, FieldChange> = {
+            [fieldKey]: {
+              old_value: String(oldValue),
+              updated_value: String(value)
+            }
+          }
+
+          const response = await editedInfoService.saveEditedInfo({
+            uuid,
+            changes,
+            table_name: tableName
+          })
+
+          if (response.success) {
+            // Update original data to reflect the saved change
+            setOriginalData((prev) => setNestedValue(prev, fieldKey, value))
+
+            if (onSaveSuccess) {
+              onSaveSuccess(response.data)
+            }
+          } else {
+            if (onSaveError) {
+              onSaveError(response.message || 'Failed to save changes')
+            }
+          }
+        } catch (error) {
+          console.error('Error saving field:', error)
+          if (onSaveError) {
+            onSaveError('An unexpected error occurred while saving')
+          }
+        } finally {
+          setIsSaving(false)
+        }
+      }
+
+      // Call the original onSave callback if provided
+      if (onSave) {
+        onSave({ [fieldKey]: value })
+      }
     },
-    [originalData, stopEditing]
+    [originalData, stopEditing, uuid, tableName, onSave, onSaveSuccess, onSaveError]
   )
 
   const cancelEdit = useCallback(

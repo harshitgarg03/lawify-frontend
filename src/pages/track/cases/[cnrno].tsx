@@ -114,16 +114,7 @@ const CaseDetailsPage: NextPage = () => {
   )
 
   // Initialize editable fields with real API data
-  const {
-    editedData,
-    isEditing,
-    startEditing,
-    updateField,
-    cancelEdit,
-    saveAllChanges,
-    hasChanges,
-    isSaving
-  } = useEditableFields({
+  const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
     initialData: caseDetailsResponse?.data?.basic_information,
     uuid: caseDetailsResponse?.data?.cnr_number, // Using CNR as unique identifier for now
     tableName: 'track__district__basic_information',
@@ -146,10 +137,7 @@ const CaseDetailsPage: NextPage = () => {
     isEditing: isEditingParty,
     startEditing: startEditingParty,
     updateField: updatePartyField,
-    cancelEdit: cancelPartyEdit,
-    saveAllChanges: savePartyChanges,
-    hasChanges: hasPartyChanges,
-    isSaving: isSavingParty
+    cancelEdit: cancelPartyEdit
   } = useEditableFields({
     initialData: caseDetailsResponse?.data?.party_information,
     uuid: caseDetailsResponse?.data?.cnr_number,
@@ -234,9 +222,6 @@ const CaseDetailsPage: NextPage = () => {
               <EditableSection
                 title="Basic Information"
                 icon={<FaFileAlt className="text-primary-600 text-xl" />}
-                hasChanges={hasChanges}
-                isSaving={isSaving}
-                onSave={saveAllChanges}
               >
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <EditableField
@@ -279,8 +264,8 @@ const CaseDetailsPage: NextPage = () => {
                   <EditableField
                     value={
                       isEditing('registration_date')
-                        ? editedData.registration_date
-                        : formatDate(editedData.registration_date)
+                        ? editedData.registration_date || ''
+                        : formatDate(editedData.registration_date) || editedData.registration_date || ''
                     }
                     isEditing={isEditing('registration_date')}
                     onSave={(value: string) => updateField('registration_date', value)}
@@ -304,9 +289,6 @@ const CaseDetailsPage: NextPage = () => {
               <EditableSection
                 title="Party Information"
                 icon={<FaGavel className="text-primary-600 text-xl" />}
-                hasChanges={hasPartyChanges}
-                isSaving={isSavingParty}
-                onSave={savePartyChanges}
               >
                 <div className="space-y-6">
                   <div>
