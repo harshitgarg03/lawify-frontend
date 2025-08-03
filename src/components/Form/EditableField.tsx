@@ -34,6 +34,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
   }, [value, isEditing])
 
   const handleSave = () => {
+    console.log('📝 EditableField handleSave called with:', { editValue, originalValue: value })
     onSave(editValue)
   }
 

@@ -88,6 +88,12 @@ export const useEditableFields = ({
   const updateField = useCallback(
     async (fieldKey: string, value: any) => {
       console.log('🎯 updateField called with:', { fieldKey, value })
+      console.log('🎯 Current hook state:', {
+        uuid,
+        tableName,
+        hasUuid: !!uuid,
+        hasTableName: !!tableName
+      })
 
       // Update the local state first
       setEditedData((prev) => {
@@ -128,12 +134,19 @@ export const useEditableFields = ({
           }
 
           console.log('🔧 Changes object:', changes)
+          console.log('🔧 About to call API with payload:', {
+            uuid,
+            changes,
+            table_name: tableName
+          })
 
           const response = await editedInfoService.saveEditedInfo({
             uuid,
             changes,
             table_name: tableName
           })
+
+          console.log('🔧 API Response received:', response)
 
           if (response.success) {
             // Update original data to reflect the saved change
