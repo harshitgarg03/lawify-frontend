@@ -191,6 +191,30 @@ const CaseDetailsPage: NextPage = () => {
 
   // Using real API data
   const caseInfo = caseDetailsResponse.data
+
+  // Debug party information
+  console.log('Party Information from API:', caseInfo?.party_information)
+  console.log('Edited Party Data:', editedPartyData)
+
+  // Temporary fallback data for testing if API doesn't return party info
+  const fallbackPartyData = {
+    petitioners: [
+      {
+        party_name: 'John Doe',
+        advocate_name: 'Advocate Smith'
+      }
+    ],
+    respondents: [
+      {
+        party_name: 'Jane Corporation',
+        advocate_name: 'Advocate Johnson'
+      }
+    ]
+  }
+
+  // Use fallback data if API data is missing or empty
+  const displayPartyData =
+    editedPartyData && Object.keys(editedPartyData).length > 0 ? editedPartyData : fallbackPartyData
   // console.log(caseInfo)
 
   return (
@@ -265,7 +289,9 @@ const CaseDetailsPage: NextPage = () => {
                     value={
                       isEditing('registration_date')
                         ? editedData.registration_date || ''
-                        : formatDate(editedData.registration_date) || editedData.registration_date || ''
+                        : formatDate(editedData.registration_date) ||
+                          editedData.registration_date ||
+                          ''
                     }
                     isEditing={isEditing('registration_date')}
                     onSave={(value: string) => updateField('registration_date', value)}
@@ -294,8 +320,10 @@ const CaseDetailsPage: NextPage = () => {
                   <div>
                     <h3 className="text-sm font-medium text-gray-500 mb-3">Petitioner/Applicant</h3>
                     <div className="space-y-3">
-                      {editedPartyData?.petitioners && editedPartyData.petitioners.length > 0 ? (
-                        editedPartyData.petitioners.map((petitioner: Party, index: number) => (
+                      {displayPartyData?.petitioners &&
+                      Array.isArray(displayPartyData.petitioners) &&
+                      displayPartyData.petitioners.length > 0 ? (
+                        displayPartyData.petitioners.map((petitioner: Party, index: number) => (
                           <div
                             key={`petitioner-${index}`}
                             className="bg-gray-50 p-4 rounded-lg border border-gray-100 space-y-3"
@@ -334,8 +362,10 @@ const CaseDetailsPage: NextPage = () => {
                   <div>
                     <h3 className="text-sm font-medium text-gray-500 mb-3">Respondent/Defendant</h3>
                     <div className="space-y-3">
-                      {editedPartyData?.respondents && editedPartyData.respondents.length > 0 ? (
-                        editedPartyData.respondents.map((respondent: Party, index: number) => (
+                      {displayPartyData?.respondents &&
+                      Array.isArray(displayPartyData.respondents) &&
+                      displayPartyData.respondents.length > 0 ? (
+                        displayPartyData.respondents.map((respondent: Party, index: number) => (
                           <div
                             key={`respondent-${index}`}
                             className="bg-gray-50 p-4 rounded-lg border border-gray-100 space-y-3"

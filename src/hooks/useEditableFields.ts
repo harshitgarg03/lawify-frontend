@@ -53,15 +53,20 @@ export const useEditableFields = ({
 
     for (let i = 0; i < keys.length - 1; i++) {
       const key = keys[i]
+      const isArrayIndex = !isNaN(Number(key))
+
       if (current[key] === undefined) {
-        current[key] = {}
+        current[key] = isArrayIndex ? [] : {}
+      } else if (Array.isArray(current[key])) {
+        current[key] = [...current[key]]
       } else {
         current[key] = { ...current[key] }
       }
       current = current[key]
     }
 
-    current[keys[keys.length - 1]] = value
+    const lastKey = keys[keys.length - 1]
+    current[lastKey] = value
     return newObj
   }
 
