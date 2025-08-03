@@ -98,6 +98,13 @@ export const useEditableFields = ({
       stopEditing(fieldKey)
 
       // If we have backend integration configured, save the individual field change
+      console.log('🔍 Backend integration check:', {
+        uuid,
+        tableName,
+        hasUuid: !!uuid,
+        hasTableName: !!tableName
+      })
+
       if (uuid && tableName) {
         try {
           setIsSaving(true)
