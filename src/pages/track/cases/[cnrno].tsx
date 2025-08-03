@@ -12,6 +12,25 @@ import { useEditableFields } from '@hooks/useEditableFields'
 import PDFViewerModal from '@components/PDF/PDFViewerModal'
 import { usePDFModal } from '@hooks/usePDFModal'
 
+// Utility function to generate a UUID from a string (for fallback)
+const generateUUIDFromString = (str: string): string => {
+  // Simple hash-based UUID generation for fallback
+  // This creates a consistent UUID-like string from the CNR number
+  let hash = 0
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i)
+    hash = (hash << 5) - hash + char
+    hash = hash & hash // Convert to 32-bit integer
+  }
+
+  // Convert to a UUID-like format
+  const hashStr = Math.abs(hash).toString(16).padStart(8, '0')
+  return `${hashStr.slice(0, 8)}-${hashStr.slice(0, 4)}-4${hashStr.slice(1, 4)}-8${hashStr.slice(
+    0,
+    3
+  )}-${hashStr.slice(0, 12).padEnd(12, '0')}`
+}
+
 // Utility function to format date to dd/mm/yyyy
 const formatDate = (dateString: string): string => {
   if (!dateString) return '-'
@@ -116,7 +135,9 @@ const CaseDetailsPage: NextPage = () => {
   // Initialize editable fields with real API data
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
     initialData: caseDetailsResponse?.data?.basic_information,
-    uuid: caseDetailsResponse?.data?.cnr_number, // Using CNR as unique identifier for now
+    uuid:
+      caseDetailsResponse?.data?.basic_information?.uuid ||
+      generateUUIDFromString(`basic_${caseDetailsResponse?.data?.cnr_number || ''}`), // Use UUID or generate from CNR
     tableName: 'track__district__basic_information',
     onSave: (data: Record<string, any>) => {
       console.log('Saving basic information data:', data)
@@ -140,7 +161,9 @@ const CaseDetailsPage: NextPage = () => {
     cancelEdit: cancelPartyEdit
   } = useEditableFields({
     initialData: caseDetailsResponse?.data?.party_information,
-    uuid: caseDetailsResponse?.data?.cnr_number,
+    uuid:
+      caseDetailsResponse?.data?.basic_information?.uuid || // Use the same UUID as basic info since parties belong to the same case
+      generateUUIDFromString(`party_${caseDetailsResponse?.data?.cnr_number || ''}`), // Fallback to generated UUID
     tableName: 'track__district__parties',
     onSave: (data: Record<string, any>) => {
       console.log('Saving party information data:', data)
@@ -192,7 +215,11 @@ const CaseDetailsPage: NextPage = () => {
   // Using real API data
   const caseInfo = caseDetailsResponse.data
 
-  // Debug party information
+  // Debug case information and UUIDs
+  console.log('Full Case Info from API:', caseInfo)
+  console.log('Basic Information UUID:', caseInfo?.basic_information?.uuid)
+  console.log('Party Information UUID:', caseInfo?.party_information?.uuid)
+  console.log('CNR Number:', caseInfo?.cnr_number)
   console.log('Party Information from API:', caseInfo?.party_information)
   console.log('Edited Party Data:', editedPartyData)
 

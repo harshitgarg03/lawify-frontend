@@ -102,7 +102,9 @@ export const useEditableFields = ({
         uuid,
         tableName,
         hasUuid: !!uuid,
-        hasTableName: !!tableName
+        hasTableName: !!tableName,
+        uuidLength: uuid?.length,
+        uuidFormat: uuid
       })
 
       if (uuid && tableName) {
