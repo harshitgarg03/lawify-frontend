@@ -25,7 +25,7 @@ class EditedInfoService {
     try {
       console.log('🚀 Making API call to /api/edited-info/track with payload:', payload)
 
-      const response = await privateClient.post('/edited-info/track', payload)
+      const response = await privateClient.post('/api/edited-info/track', payload)
 
       console.log('✅ API call successful. Response:', response.data)
 
