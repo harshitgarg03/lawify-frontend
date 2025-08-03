@@ -23,9 +23,9 @@ class EditedInfoService {
    */
   async saveEditedInfo(payload: EditedInfoPayload): Promise<EditedInfoResponse> {
     try {
-      console.log('🚀 Making API call to /edited-info/track with payload:', payload)
+      console.log('🚀 Making API call to /api/edited-info/track with payload:', payload)
 
-      const response = await privateClient.put('/edited-info/track', payload)
+      const response = await privateClient.post('/api/edited-info/track', payload)
 
       console.log('✅ API call successful. Response:', response.data)
 
