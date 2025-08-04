@@ -20,7 +20,7 @@ const TrackSectionSidebar = () => {
   ]
 
   return (
-    <div className="w-64 bg-bg_color-sidebar border-r border-border_color-primary h-full">
+    <div className="w-64 bg-bg_color-sidebar border-l border-r border-border_color-primary h-full">
       {/* Header */}
       <div className="p-4 border-b border-border_color-primary">
         <div className="flex items-center gap-3 mb-4">

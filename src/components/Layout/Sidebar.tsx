@@ -15,13 +15,8 @@ const Sidebar = () => {
   const { sidebarMode, activeSectionSidebar } = useSelector((state: RootState) => state.config)
 
   const handleSidebarClick = () => {
-    if (sidebarMode === 'section') {
-      // If in section mode, go back to full sidebar
-      dispatch(setActiveSectionSidebar(null))
-    } else {
-      // Toggle sidebar open/close
-      dispatch(toggleSidebar())
-    }
+    // Always toggle sidebar open/close, regardless of mode
+    dispatch(toggleSidebar())
   }
 
   const handleNavigationClick = (item: any) => {
@@ -56,7 +51,9 @@ const Sidebar = () => {
         {NAVIGATION_ITEMS_WITH_HOME.map((item) => (
           <div
             key={item.label}
-            className={`flex items-center gap-3 hover:bg-bg_color-hover rounded-md p-2 cursor-pointer ${
+            className={`flex items-center ${
+              isCollapsed ? 'justify-center' : 'gap-3'
+            } hover:bg-bg_color-hover rounded-md p-2 cursor-pointer ${
               activeSectionSidebar === item.label.toLowerCase() ? 'bg-bg_color-hover' : ''
             }`}
             onClick={() => handleNavigationClick(item)}

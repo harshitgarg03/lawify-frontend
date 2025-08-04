@@ -28,10 +28,10 @@ const Meta = ({ title, description, favicon }: MetaProps) => (
 )
 
 const Layout = ({ children, title, description, favicon }: LayoutProps) => {
-  const { isSidebarOpen, sidebarMode, activeSectionSidebar } = useSelector((state: RootState) => state.config)
+  const { isSidebarOpen, activeSectionSidebar } = useSelector((state: RootState) => state.config)
 
   return (
-    <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page">
+    <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page relative">
       <Meta
         title={title ?? META_DEFAULT_PROPS.title}
         description={description ?? META_DEFAULT_PROPS.description}
@@ -40,7 +40,7 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
 
       {/* Main Sidebar */}
       {isSidebarOpen && (
-        <div className={sidebarMode === 'section' ? 'w-16' : 'w-64'}>
+        <div className={activeSectionSidebar ? 'w-16' : 'w-64'}>
           <Sidebar />
         </div>
       )}

@@ -26,14 +26,24 @@ const configSlice = createSlice({
       state.activeSectionSidebar = action.payload
       // When section is active, collapse main sidebar to icons
       state.sidebarMode = action.payload ? 'section' : 'full'
+    },
+    toggleBothSidebars: (state) => {
+      if (state.isSidebarOpen && state.activeSectionSidebar) {
+        // Both are open, close both
+        state.isSidebarOpen = false
+        state.activeSectionSidebar = null
+        state.sidebarMode = 'full'
+      } else {
+        // At least one is closed, open both
+        state.isSidebarOpen = true
+        state.activeSectionSidebar = 'track'
+        state.sidebarMode = 'section'
+      }
     }
   }
 })
 
-export const { 
-  toggleSidebar, 
-  setSidebarMode, 
-  setActiveSectionSidebar 
-} = configSlice.actions
+export const { toggleSidebar, setSidebarMode, setActiveSectionSidebar, toggleBothSidebars } =
+  configSlice.actions
 
 export default configSlice.reducer
