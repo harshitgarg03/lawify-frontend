@@ -1,6 +1,6 @@
 import IconButton from '@components/Button/IconButton'
 import NewChatButton from '@components/Button/NewChatButton'
-import { toggleSidebar, setActiveSectionSidebar, setSidebarMode } from '@redux/slices/configSlice'
+import { toggleSidebar, setActiveSectionSidebar } from '@redux/slices/configSlice'
 import { FiSidebar } from 'react-icons/fi'
 import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@redux/store'
@@ -27,22 +27,22 @@ const Sidebar = () => {
   const handleNavigationClick = (item: any) => {
     if (item.label === 'Track') {
       item.onClick(router)()
-
-      // Show track section sidebar
+      // Show track section sidebar and collapse main sidebar
       dispatch(setActiveSectionSidebar('track'))
     }
   }
 
+  // Sidebar is collapsed when in section mode
   const isCollapsed = sidebarMode === 'collapsed' || sidebarMode === 'section'
 
   return (
     <div
       className={`flex flex-col h-screen transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-64'
-      } bg-bg_color-sidebar`}
+      } bg-bg_color-sidebar overflow-hidden`}
     >
       {/* Header */}
-      <div className="flex flex-row w-full p-2">
+      <div className="flex flex-row w-full p-2 flex-shrink-0">
         <IconButton icon={<FiSidebar />} onClick={handleSidebarClick} size={6} />
         {!isCollapsed && (
           <div className="ml-auto">
@@ -52,7 +52,7 @@ const Sidebar = () => {
       </div>
 
       {/* Navigation Items */}
-      <div className="flex flex-col gap-1 p-2">
+      <div className="flex flex-col gap-1 p-2 flex-shrink-0">
         {NAVIGATION_ITEMS_WITH_HOME.map((item) => (
           <div
             key={item.label}
@@ -62,19 +62,24 @@ const Sidebar = () => {
             onClick={() => handleNavigationClick(item)}
             title={isCollapsed ? item.label : ''}
           >
-            <IconButton icon={<item.icon />} size={6} />
+            <IconButton onClick={() => {}} icon={<item.icon />} size={6} />
             {!isCollapsed && <div className="text-sm">{item.label}</div>}
           </div>
         ))}
       </div>
 
+      {/* Scrollable content area */}
       {!isCollapsed && (
-        <>
-          <div className="border-t border-border_color-primary my-2" />
-          <ScanSheetList />
-          <div className="border-t border-border_color-primary my-2" />
-          <ConversationList />
-        </>
+        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+          <div className="border-t border-border_color-primary my-2 flex-shrink-0" />
+          <div className="flex-shrink-0">
+            <ScanSheetList />
+          </div>
+          <div className="border-t border-border_color-primary my-2 flex-shrink-0" />
+          <div className="flex-1 min-h-0">
+            <ConversationList />
+          </div>
+        </div>
       )}
     </div>
   )
