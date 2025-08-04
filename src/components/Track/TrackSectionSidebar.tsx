@@ -13,10 +13,10 @@ const TrackSectionSidebar = () => {
 
   const trackItems = [
     { icon: FiHome, label: 'Dashboard', route: '/track' },
-    { icon: FiBriefcase, label: 'My Cases', route: '/track/cases/my-cases' },
-    { icon: FiSearch, label: 'Search Cases', route: '/track/cases/search' },
-    { icon: FiCalendar, label: 'Schedule', route: '/track/cases/schedule' },
-    { icon: FiPlus, label: 'Add New Case', route: '/track/cases/new' }
+    { icon: FiBriefcase, label: 'My Cases', route: '/track' },
+    { icon: FiSearch, label: 'Search Cases', route: '/track' },
+    { icon: FiCalendar, label: 'Schedule', route: '/track' },
+    { icon: FiPlus, label: 'Add New Case', route: '/track' }
   ]
 
   return (
@@ -24,8 +24,8 @@ const TrackSectionSidebar = () => {
       {/* Header */}
       <div className="p-4 border-b border-border_color-primary">
         <div className="flex items-center gap-3 mb-4">
-          <button 
-            onClick={handleBack} 
+          <button
+            onClick={handleBack}
             className="p-1 hover:bg-bg_color-hover rounded"
             title="Back to main sidebar"
           >

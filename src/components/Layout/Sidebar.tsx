@@ -52,7 +52,7 @@ const Sidebar = () => {
       </div>
 
       {/* Navigation Items */}
-      <div className="flex flex-col gap-1 p-2 flex-shrink-0">
+      <div className="flex flex-col p-2 flex-shrink-0">
         {NAVIGATION_ITEMS_WITH_HOME.map((item) => (
           <div
             key={item.label}
