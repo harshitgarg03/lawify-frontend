@@ -26,12 +26,10 @@ const Sidebar = () => {
 
   const handleNavigationClick = (item: any) => {
     if (item.label === 'Track') {
-      // Show track section sidebar
-      
-      dispatch(setActiveSectionSidebar('track'))
-    } else {
-      // Normal navigation
       item.onClick(router)()
+
+      // Show track section sidebar
+      dispatch(setActiveSectionSidebar('track'))
     }
   }
 
