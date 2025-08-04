@@ -1,14 +1,14 @@
 import { useRouter } from 'next/router'
 import { useDispatch } from 'react-redux'
-import { setActiveSectionSidebar } from '@redux/slices/configSlice'
-import { FiArrowLeft, FiHome, FiBriefcase, FiSearch, FiCalendar, FiPlus } from 'react-icons/fi'
+import { toggleSectionSidebarCollapse } from '@redux/slices/configSlice'
+import { FiSidebar, FiHome, FiBriefcase, FiSearch, FiCalendar, FiPlus } from 'react-icons/fi'
 
 const TrackSectionSidebar = () => {
   const router = useRouter()
   const dispatch = useDispatch()
 
-  const handleBack = () => {
-    dispatch(setActiveSectionSidebar(null))
+  const handleCollapse = () => {
+    dispatch(toggleSectionSidebarCollapse())
   }
 
   const trackItems = [
@@ -23,15 +23,15 @@ const TrackSectionSidebar = () => {
     <div className="w-64 bg-bg_color-sidebar border-l border-r border-border_color-primary h-full">
       {/* Header */}
       <div className="p-4 border-b border-border_color-primary">
-        <div className="flex items-center gap-3 mb-4">
-          <button
-            onClick={handleBack}
-            className="p-1 hover:bg-bg_color-hover rounded"
-            title="Back to main sidebar"
-          >
-            <FiArrowLeft size={18} />
-          </button>
+        <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">Track</h2>
+          <button
+            onClick={handleCollapse}
+            className="p-1 hover:bg-bg_color-hover rounded"
+            title="Collapse section sidebar"
+          >
+            <FiSidebar size={18} />
+          </button>
         </div>
       </div>
 

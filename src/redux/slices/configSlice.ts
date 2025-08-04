@@ -4,12 +4,14 @@ interface ConfigState {
   isSidebarOpen: boolean
   sidebarMode: 'full' | 'collapsed' | 'section'
   activeSectionSidebar: string | null
+  isSectionSidebarCollapsed: boolean
 }
 
 const initialState: ConfigState = {
   isSidebarOpen: false,
   sidebarMode: 'full',
-  activeSectionSidebar: null
+  activeSectionSidebar: null,
+  isSectionSidebarCollapsed: false
 }
 
 const configSlice = createSlice({
@@ -34,9 +36,26 @@ const configSlice = createSlice({
       if (action.payload) {
         state.sidebarMode = 'section'
         state.isSidebarOpen = true
+        state.isSectionSidebarCollapsed = false
       } else {
         state.sidebarMode = 'full'
+        state.isSectionSidebarCollapsed = false
       }
+    },
+    toggleMainSidebarMode: (state) => {
+      // Toggle between full and collapsed icons (never completely hide)
+      if (state.sidebarMode === 'full') {
+        state.sidebarMode = 'collapsed'
+      } else {
+        state.sidebarMode = 'full'
+        state.activeSectionSidebar = null
+        state.isSectionSidebarCollapsed = false
+      }
+      state.isSidebarOpen = true // Always keep sidebar visible
+    },
+    toggleSectionSidebarCollapse: (state) => {
+      // Toggle section sidebar between full and collapsed to toggle bar
+      state.isSectionSidebarCollapsed = !state.isSectionSidebarCollapsed
     },
     toggleBothSidebars: (state) => {
       if (state.isSidebarOpen && state.activeSectionSidebar) {
@@ -54,7 +73,13 @@ const configSlice = createSlice({
   }
 })
 
-export const { toggleSidebar, setSidebarMode, setActiveSectionSidebar, toggleBothSidebars } =
-  configSlice.actions
+export const {
+  toggleSidebar,
+  setSidebarMode,
+  setActiveSectionSidebar,
+  toggleBothSidebars,
+  toggleMainSidebarMode,
+  toggleSectionSidebarCollapse
+} = configSlice.actions
 
 export default configSlice.reducer

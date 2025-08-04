@@ -7,8 +7,8 @@ import { META_DEFAULT_PROPS } from '@constants/meta.constants'
 import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@redux/store'
 import TrackSectionSidebar from '@components/Track/TrackSectionSidebar'
-import { toggleSidebar } from '@redux/slices/configSlice'
-import { FiChevronRight } from 'react-icons/fi'
+import { toggleSectionSidebarCollapse } from '@redux/slices/configSlice'
+import { FiChevronRight, FiSidebar } from 'react-icons/fi'
 
 type LayoutProps = {
   children: ReactNode
@@ -30,13 +30,10 @@ const Meta = ({ title, description, favicon }: MetaProps) => (
 )
 
 const Layout = ({ children, title, description, favicon }: LayoutProps) => {
-  const { isSidebarOpen, sidebarMode, activeSectionSidebar } = useSelector(
+  const { sidebarMode, activeSectionSidebar, isSectionSidebarCollapsed } = useSelector(
     (state: RootState) => state.config
   )
   const dispatch = useDispatch()
-
-  // Main sidebar is collapsed when in section mode
-  const isMainSidebarCollapsed = sidebarMode === 'section'
 
   return (
     <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page relative">
@@ -46,46 +43,56 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
         favicon={favicon ?? META_DEFAULT_PROPS.favicon}
       />
 
-      {/* Main Sidebar */}
-      {isSidebarOpen && (
-        <div className={isMainSidebarCollapsed ? 'w-16' : 'w-64'}>
-          <Sidebar />
-        </div>
-      )}
+      {/* Main Sidebar - Always visible, either full width or collapsed to icons */}
+      <div className={sidebarMode === 'full' ? 'w-64' : 'w-16'}>
+        <Sidebar />
+      </div>
 
-      {/* Toggle bar between sidebars when main sidebar is collapsed and section sidebar is active */}
-      {isSidebarOpen && isMainSidebarCollapsed && activeSectionSidebar && (
-        <div className="w-6 bg-gray-100 border-r border-border_color-primary flex items-center justify-center relative">
-          <button
-            onClick={() => dispatch(toggleSidebar())}
-            className="bg-white p-1.5 rounded-full shadow-sm hover:shadow-md transition-all border border-gray-200 hover:bg-gray-50"
-            title="Expand main sidebar"
-          >
-            <FiChevronRight size={14} />
-          </button>
-        </div>
-      )}
-
-      {/* Section Sidebar */}
+      {/* Section Sidebar or Toggle Bar */}
       {activeSectionSidebar && (
-        <div className="w-64 border-r border-border_color-primary">
-          {activeSectionSidebar === 'track' && <TrackSectionSidebar />}
-          {activeSectionSidebar !== 'track' && (
-            <div className="w-64 bg-bg_color-sidebar h-full">
-              <div className="p-4 border-b border-border_color-primary">
-                <h2 className="text-lg font-semibold capitalize">{activeSectionSidebar}</h2>
-                <p className="text-sm text-text_color-secondary mt-1">
-                  Section sidebar for {activeSectionSidebar}
-                </p>
-              </div>
-              <div className="p-4">
-                <p className="text-sm text-text_color-secondary">
-                  This section sidebar is coming soon...
-                </p>
-              </div>
+        <>
+          {!isSectionSidebarCollapsed ? (
+            // Full Section Sidebar
+            <div className="w-64 border-r border-border_color-primary">
+              {activeSectionSidebar === 'track' && <TrackSectionSidebar />}
+              {activeSectionSidebar !== 'track' && (
+                <div className="w-64 bg-bg_color-sidebar h-full">
+                  <div className="p-4 border-b border-border_color-primary">
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-lg font-semibold capitalize">{activeSectionSidebar}</h2>
+                      <button
+                        onClick={() => dispatch(toggleSectionSidebarCollapse())}
+                        className="p-1 hover:bg-bg_color-hover rounded"
+                        title="Collapse section sidebar"
+                      >
+                        <FiSidebar size={18} />
+                      </button>
+                    </div>
+                    <p className="text-sm text-text_color-secondary">
+                      Section sidebar for {activeSectionSidebar}
+                    </p>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-sm text-text_color-secondary">
+                      This section sidebar is coming soon...
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            // Collapsed Toggle Bar
+            <div className="w-6 bg-gray-100 border-r border-border_color-primary flex items-center justify-center relative">
+              <button
+                onClick={() => dispatch(toggleSectionSidebarCollapse())}
+                className="bg-white p-1.5 rounded-full shadow-sm hover:shadow-md transition-all border border-gray-200 hover:bg-gray-50"
+                title="Expand section sidebar"
+              >
+                <FiChevronRight size={14} />
+              </button>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {/* Main Content */}

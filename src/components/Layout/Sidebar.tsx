@@ -1,6 +1,6 @@
 import IconButton from '@components/Button/IconButton'
 import NewChatButton from '@components/Button/NewChatButton'
-import { toggleSidebar, setActiveSectionSidebar } from '@redux/slices/configSlice'
+import { setActiveSectionSidebar, toggleMainSidebarMode } from '@redux/slices/configSlice'
 import { FiSidebar } from 'react-icons/fi'
 import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@redux/store'
@@ -15,8 +15,8 @@ const Sidebar = () => {
   const { sidebarMode, activeSectionSidebar } = useSelector((state: RootState) => state.config)
 
   const handleSidebarClick = () => {
-    // Always toggle sidebar open/close, regardless of mode
-    dispatch(toggleSidebar())
+    // Toggle between full sidebar and collapsed icons (never completely hide)
+    dispatch(toggleMainSidebarMode())
   }
 
   const handleNavigationClick = (item: any) => {
