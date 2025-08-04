@@ -29,6 +29,10 @@ const configSlice = createSlice({
   }
 })
 
-export const { toggleSidebar, setSidebarMode, setActiveSectionSidebar } = configSlice.actions
+export const { 
+  toggleSidebar, 
+  setSidebarMode, 
+  setActiveSectionSidebar 
+} = configSlice.actions
 
 export default configSlice.reducer

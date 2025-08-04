@@ -6,6 +6,7 @@ import Sidebar from '@components/Layout/Sidebar'
 import { META_DEFAULT_PROPS } from '@constants/meta.constants'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import TrackSectionSidebar from '@components/Track/TrackSectionSidebar'
 
 type LayoutProps = {
   children: ReactNode
@@ -27,31 +28,34 @@ const Meta = ({ title, description, favicon }: MetaProps) => (
 )
 
 const Layout = ({ children, title, description, favicon }: LayoutProps) => {
-  const { isSidebarOpen } = useSelector((state: RootState) => state.config)
+  const { isSidebarOpen, sidebarMode, activeSectionSidebar } = useSelector((state: RootState) => state.config)
 
   return (
-    <div className="font-basier-circle flex min-h-screen max-h-screen max-w-screen bg-bg_color-page">
+    <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page">
       <Meta
         title={title ?? META_DEFAULT_PROPS.title}
         description={description ?? META_DEFAULT_PROPS.description}
         favicon={favicon ?? META_DEFAULT_PROPS.favicon}
       />
 
-      {/* Show sidebar only when it is open */}
+      {/* Main Sidebar */}
       {isSidebarOpen && (
-        <div className="w-full md:w-1/5">
+        <div className={sidebarMode === 'section' ? 'w-16' : 'w-64'}>
           <Sidebar />
         </div>
       )}
 
-      {/* Main content */}
-      <div
-        className={`flex flex-col flex-grow ${
-          isSidebarOpen ? 'hidden md:flex md:w-4/5 mx-4' : 'w-screen'
-        } max-h-screen overflow-y-auto`}
-      >
+      {/* Section Sidebar */}
+      {activeSectionSidebar === 'track' && (
+        <div className="w-64">
+          <TrackSectionSidebar />
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex flex-col flex-grow max-h-screen overflow-y-auto">
         <Header />
-        <div className="flex-grow flex flex-col bg-bg_color-page">{children}</div>
+        <div className="flex-grow bg-bg_color-page">{children}</div>
         <Footer />
       </div>
     </div>
