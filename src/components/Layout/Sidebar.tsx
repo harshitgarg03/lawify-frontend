@@ -14,6 +14,16 @@ const Sidebar = () => {
   const router = useRouter()
   const { sidebarMode, activeSectionSidebar } = useSelector((state: RootState) => state.config)
 
+  const handleSidebarClick = () => {
+    if (sidebarMode === 'section') {
+      // If in section mode, go back to full sidebar
+      dispatch(setActiveSectionSidebar(null))
+    } else {
+      // Toggle sidebar open/close
+      dispatch(toggleSidebar())
+    }
+  }
+
   const handleNavigationClick = (item: any) => {
     if (item.label === 'Track') {
       // Show track section sidebar
