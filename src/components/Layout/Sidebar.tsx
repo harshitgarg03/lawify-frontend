@@ -37,9 +37,11 @@ const Sidebar = () => {
   const isCollapsed = sidebarMode === 'collapsed' || sidebarMode === 'section'
 
   return (
-    <div className={`flex flex-col h-screen transition-all duration-300 ${
-      isCollapsed ? 'w-16' : 'w-64'
-    } bg-bg_color-sidebar`}>
+    <div
+      className={`flex flex-col h-screen transition-all duration-300 ${
+        isCollapsed ? 'w-16' : 'w-64'
+      } bg-bg_color-sidebar`}
+    >
       {/* Header */}
       <div className="flex flex-row w-full p-2">
         <IconButton icon={<FiSidebar />} onClick={handleSidebarClick} size={6} />
