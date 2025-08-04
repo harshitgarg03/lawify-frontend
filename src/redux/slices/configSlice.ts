@@ -17,15 +17,26 @@ const configSlice = createSlice({
   initialState,
   reducers: {
     toggleSidebar: (state) => {
-      state.isSidebarOpen = !state.isSidebarOpen
+      if (state.activeSectionSidebar && state.sidebarMode === 'section') {
+        // If in section mode, toggle between collapsed icons and full sidebar
+        state.sidebarMode = state.sidebarMode === 'section' ? 'full' : 'section'
+      } else {
+        // Normal toggle behavior
+        state.isSidebarOpen = !state.isSidebarOpen
+      }
     },
     setSidebarMode: (state, action) => {
       state.sidebarMode = action.payload
     },
     setActiveSectionSidebar: (state, action) => {
       state.activeSectionSidebar = action.payload
-      // When section is active, collapse main sidebar to icons
-      state.sidebarMode = action.payload ? 'section' : 'full'
+      // When section is active, collapse main sidebar to icons and ensure it's open
+      if (action.payload) {
+        state.sidebarMode = 'section'
+        state.isSidebarOpen = true
+      } else {
+        state.sidebarMode = 'full'
+      }
     },
     toggleBothSidebars: (state) => {
       if (state.isSidebarOpen && state.activeSectionSidebar) {

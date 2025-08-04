@@ -20,10 +20,18 @@ const Sidebar = () => {
   }
 
   const handleNavigationClick = (item: any) => {
-    if (item.label === 'Track') {
-      item.onClick(router)()
-      // Show track section sidebar and collapse main sidebar
-      dispatch(setActiveSectionSidebar('track'))
+    // Navigate to the page
+    item.onClick(router)()
+
+    // Set active section sidebar and collapse main sidebar to icons
+    // Don't show section sidebar for Home, Chat, and Pricing
+    const sectionName = item.label.toLowerCase()
+    const sectionsWithoutSidebar = ['home', 'chat', 'pricing']
+
+    if (sectionsWithoutSidebar.includes(sectionName)) {
+      dispatch(setActiveSectionSidebar(null))
+    } else {
+      dispatch(setActiveSectionSidebar(sectionName))
     }
   }
 
@@ -34,7 +42,7 @@ const Sidebar = () => {
     <div
       className={`flex flex-col h-screen transition-all duration-300 ${
         isCollapsed ? 'w-16' : 'w-64'
-      } bg-bg_color-sidebar overflow-hidden`}
+      } bg-bg_color-sidebar overflow-hidden relative border-r border-border_color-primary`}
     >
       {/* Header */}
       <div className="flex flex-row w-full p-2 flex-shrink-0">
