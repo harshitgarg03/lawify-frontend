@@ -8,8 +8,8 @@ interface ConfigState {
 }
 
 const initialState: ConfigState = {
-  isSidebarOpen: false,
-  sidebarMode: 'full',
+  isSidebarOpen: true,
+  sidebarMode: 'collapsed',
   activeSectionSidebar: null,
   isSectionSidebarCollapsed: false
 }
@@ -32,13 +32,20 @@ const configSlice = createSlice({
     },
     setActiveSectionSidebar: (state, action) => {
       state.activeSectionSidebar = action.payload
-      // When section is active, collapse main sidebar to icons and ensure it's open
+      // When section is active, ensure sidebar is open but don't change mode
       if (action.payload) {
-        state.sidebarMode = 'section'
+        // Only change to section mode if main sidebar is currently collapsed
+        if (state.sidebarMode === 'collapsed') {
+          state.sidebarMode = 'section'
+        }
+        // If main sidebar is full, keep it full (both sidebars open)
         state.isSidebarOpen = true
         state.isSectionSidebarCollapsed = false
       } else {
-        state.sidebarMode = 'full'
+        // When closing section sidebar, revert to appropriate main sidebar mode
+        if (state.sidebarMode === 'section') {
+          state.sidebarMode = 'collapsed'
+        }
         state.isSectionSidebarCollapsed = false
       }
     },
@@ -46,10 +53,12 @@ const configSlice = createSlice({
       // Toggle between full and collapsed icons (never completely hide)
       if (state.sidebarMode === 'full') {
         state.sidebarMode = 'collapsed'
-      } else {
+      } else if (state.sidebarMode === 'collapsed') {
         state.sidebarMode = 'full'
-        state.activeSectionSidebar = null
-        state.isSectionSidebarCollapsed = false
+        // Don't close section sidebar when expanding main sidebar
+      } else if (state.sidebarMode === 'section') {
+        // If in section mode, expand main sidebar while keeping section open
+        state.sidebarMode = 'full'
       }
       state.isSidebarOpen = true // Always keep sidebar visible
     },
