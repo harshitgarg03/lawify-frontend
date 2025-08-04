@@ -24,6 +24,7 @@ const configSlice = createSlice({
     },
     setActiveSectionSidebar: (state, action) => {
       state.activeSectionSidebar = action.payload
+      // When section is active, collapse main sidebar to icons
       state.sidebarMode = action.payload ? 'section' : 'full'
     }
   }

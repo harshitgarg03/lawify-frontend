@@ -27,6 +27,7 @@ const Sidebar = () => {
   const handleNavigationClick = (item: any) => {
     if (item.label === 'Track') {
       // Show track section sidebar
+      
       dispatch(setActiveSectionSidebar('track'))
     } else {
       // Normal navigation
@@ -57,7 +58,9 @@ const Sidebar = () => {
         {NAVIGATION_ITEMS_WITH_HOME.map((item) => (
           <div
             key={item.label}
-            className="flex items-center gap-3 hover:bg-bg_color-hover rounded-md p-2 cursor-pointer"
+            className={`flex items-center gap-3 hover:bg-bg_color-hover rounded-md p-2 cursor-pointer ${
+              activeSectionSidebar === item.label.toLowerCase() ? 'bg-bg_color-hover' : ''
+            }`}
             onClick={() => handleNavigationClick(item)}
             title={isCollapsed ? item.label : ''}
           >
