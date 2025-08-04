@@ -1,7 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit'
 
-const initialState = {
-  isSidebarOpen: false
+interface ConfigState {
+  isSidebarOpen: boolean
+  sidebarMode: 'full' | 'collapsed' | 'section'
+  activeSectionSidebar: string | null
+}
+
+const initialState: ConfigState = {
+  isSidebarOpen: false,
+  sidebarMode: 'full',
+  activeSectionSidebar: null
 }
 
 const configSlice = createSlice({
@@ -10,10 +18,17 @@ const configSlice = createSlice({
   reducers: {
     toggleSidebar: (state) => {
       state.isSidebarOpen = !state.isSidebarOpen
+    },
+    setSidebarMode: (state, action) => {
+      state.sidebarMode = action.payload
+    },
+    setActiveSectionSidebar: (state, action) => {
+      state.activeSectionSidebar = action.payload
+      state.sidebarMode = action.payload ? 'section' : 'full'
     }
   }
 })
 
-export const { toggleSidebar } = configSlice.actions
+export const { toggleSidebar, setSidebarMode, setActiveSectionSidebar } = configSlice.actions
 
 export default configSlice.reducer

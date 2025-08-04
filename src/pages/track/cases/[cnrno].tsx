@@ -138,7 +138,7 @@ const CaseDetailsPage: NextPage = () => {
     uuid:
       caseDetailsResponse?.data?.basic_information?.uuid ||
       generateUUIDFromString(`basic_${caseDetailsResponse?.data?.cnr_number || ''}`), // Use UUID or generate from CNR
-    tableName: 'track__district__basic_information',
+    tableName: 'track__dithstrict__basic_information',
     onSave: (data: Record<string, any>) => {
       console.log('Saving basic information data:', data)
     },
@@ -217,8 +217,8 @@ const CaseDetailsPage: NextPage = () => {
 
   // Debug case information and UUIDs
   console.log('Full Case Info from API:', caseInfo)
-  console.log('Basic Information UUID:', caseInfo?.basic_information?.uuid)
-  console.log('Party Information UUID:', caseInfo?.party_information?.uuid)
+  // console.log('Basic Information UUID:', caseInfo?.basic_information?.uuid)
+  // console.log('Party Information UUID:', caseInfo?.party_information?.uuid)
   console.log('CNR Number:', caseInfo?.cnr_number)
   console.log('Party Information from API:', caseInfo?.party_information)
   console.log('Edited Party Data:', editedPartyData)
