@@ -1,6 +1,6 @@
 import { NextPage } from 'next'
 import { useRouter } from 'next/router'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Layout from '@components/Layout/Layout'
 import Button from '@components/Button/Button'
 import { useEditableFields } from '@hooks/useEditableFields'
@@ -9,46 +9,71 @@ import { CaseInfoGrid } from '@components/Track/CaseInfoGrid'
 import { CaseTabs, TabType } from '@components/Track/CaseTabs'
 import PDFViewerModal from '@components/PDF/PDFViewerModal'
 import { usePDFModal } from '@hooks/usePDFModal'
-import { mockApiResponse } from '../../../../data/mockCaseData'
+import { useCaseDetails } from '@api/caseSearch'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
   const [activeTab, setActiveTab] = useState<TabType>('listings')
-  const [caseData, setCaseData] = useState(mockApiResponse)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  
+  // Use real API data
+  const { data: caseDetailsResponse, isLoading: loading, error } = useCaseDetails(cnrno as string)
 
-  // TODO: Replace with actual API call
-  useEffect(() => {
-    const fetchCaseData = async () => {
-      if (!cnrno) return
-
-      setLoading(true)
-      setError(null)
-
-      try {
-        // TODO: Replace with actual API call
-        // const response = await caseService.getCaseDetails(cnrno as string)
-        // setCaseData(response)
-
-        // For now, use mock data
-        setCaseData(mockApiResponse)
-      } catch (err) {
-        setError('Failed to load case details')
-        console.error('Error fetching case data:', err)
-      } finally {
-        setLoading(false)
-      }
+  // Transform API data to match expected format
+  const transformedCaseData = caseDetailsResponse?.success && caseDetailsResponse?.data ? {
+    case: {
+      cnr_number: caseDetailsResponse.data.cnr_number,
+      case_type: caseDetailsResponse.data.basic_information?.case_type || '',
+      filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
+      filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
+      registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',
+      registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
+      case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
+      court_name: 'District Court',
+      court_number: '1',
+      id: 1,
+      user_id: 'current_user',
+      created_at: caseDetailsResponse.data.queue_information?.added_at || new Date().toISOString(),
+      updated_at: caseDetailsResponse.data.queue_information?.processed_at || new Date().toISOString(),
+      petitioners: caseDetailsResponse.data.party_information?.petitioners?.map(p => ({
+        party_name: p.party_name,
+        advocate_name: p.advocate_name || ''
+      })) || [],
+      respondents: caseDetailsResponse.data.party_information?.respondents?.map(r => ({
+        party_name: r.party_name,
+        advocate_name: r.advocate_name || ''
+      })) || [],
+      acts: caseDetailsResponse.data.acts_and_sections?.map(act => ({
+        act_name: act.act_name || '',
+        section: act.section || ''
+      })) || [],
+      history: caseDetailsResponse.data.history?.map(h => ({
+        judge: h.judge || '',
+        purpose: h.purpose || '',
+        hearing_date: h.hearing_date || '',
+        business_date: h.business_date || ''
+      })) || [],
+      orders: caseDetailsResponse.data.orders?.map(order => ({
+        order_date: order.order_date || '',
+        order_details: order.order_details || '',
+        order_number: order.order_number || '',
+        file_url: order.file_url || '',
+        is_downloaded: order.is_downloaded || false
+      })) || [],
+      ia_statuses: [],
+      transfers: caseDetailsResponse.data.transfers?.map(transfer => ({
+        registration_number: transfer.registration_number,
+        transfer_date: transfer.transfer_date,
+        from_court: transfer.from_court,
+        to_court: transfer.to_court
+      })) || []
     }
+  } : null
 
-    fetchCaseData()
-  }, [cnrno])
-
-  // Initialize editable fields with case data
+  // Initialize editable fields with transformed case data
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
-    initialData: caseData.case,
-    uuid: caseData.case.cnr_number,
+    initialData: transformedCaseData?.case,
+    uuid: transformedCaseData?.case?.cnr_number,
     tableName: 'case_details',
     onSave: (data: Record<string, any>) => {
       console.log('Saving case data:', data)
@@ -67,6 +92,46 @@ const CaseDetailsPage: NextPage = () => {
 
   const handleBack = () => {
     router.push('/track')
+  }
+
+  // Handle loading state
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading case details...</p>
+          </div>
+        </div>
+      </Layout>
+    )
+  }
+
+  // Handle error state
+  if (error || !caseDetailsResponse?.success || !transformedCaseData) {
+    return (
+      <Layout>
+        <div className="p-8 max-w-7xl mx-auto">
+          <div className="flex items-center gap-4 mb-8">
+            <Button text="Back" onClick={handleBack} bg="black" />
+          </div>
+          <div className="text-center py-12">
+            <div className="text-red-600 text-lg font-medium mb-2">
+              Failed to load case details
+            </div>
+            <div className="text-gray-600 mb-4">
+              {error?.message || caseDetailsResponse?.message || 'Please try again later'}
+            </div>
+            <Button 
+              text="Retry" 
+              onClick={() => router.reload()} 
+              bg="black" 
+            />
+          </div>
+        </div>
+      </Layout>
+    )
   }
 
   return (
@@ -95,7 +160,7 @@ const CaseDetailsPage: NextPage = () => {
         <CaseTabs 
           activeTab={activeTab} 
           setActiveTab={setActiveTab} 
-          caseData={caseData} 
+          caseData={transformedCaseData} 
           onOrderClick={openModal}
         />
       </div>
@@ -113,3 +178,5 @@ const CaseDetailsPage: NextPage = () => {
 }
 
 export default CaseDetailsPage
+
+
