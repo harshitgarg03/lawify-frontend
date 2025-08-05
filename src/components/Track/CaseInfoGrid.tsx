@@ -132,9 +132,20 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
           <h3 className="text-lg font-medium">Invoice</h3>
           <Button text="Raise an Invoice" onClick={() => {}} bg="black" />
         </div>
-        {/* <div className="mt-4 flex gap-2">
-          <Button text="Raise an Invoice" onClick={() => {}} bg="white" />
-        </div> */}
+        <div className="mt-4">
+          {editedData.invoice_data ? (
+            <div className="space-y-2">
+              <div className="text-sm text-gray-600">Invoice Available</div>
+              <div className="p-3 bg-gray-50 rounded-lg">
+                <div className="text-sm font-medium">Invoice #{editedData.invoice_data.invoice_number}</div>
+                <div className="text-sm text-gray-600">Amount: {editedData.invoice_data.amount}</div>
+                <div className="text-sm text-gray-600">Date: {editedData.invoice_data.date}</div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-sm text-gray-500">No invoice available</div>
+          )}
+        </div>
       </div>
     </div>
   )
