@@ -42,7 +42,7 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
           <h3 className="text-lg font-medium mb-4">Case Information</h3>
           <div className="space-y-4">
             <EditableField
-              value={editedData.case_stage}
+              value={editedData?.case_stage || ''}
               isEditing={isEditing('case_stage')}
               onSave={(value: string) => updateField('case_stage', value)}
               onCancel={() => cancelEdit('case_stage')}
@@ -51,7 +51,7 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
             />
 
             <EditableField
-              value={editedData.case_type}
+              value={editedData?.case_type || ''}
               isEditing={isEditing('case_type')}
               onSave={(value: string) => updateField('case_type', value)}
               onCancel={() => cancelEdit('case_type')}
@@ -61,7 +61,7 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <EditableField
-                value={editedData.court_name}
+                value={editedData?.court_name || ''}
                 isEditing={isEditing('court_name')}
                 onSave={(value: string) => updateField('court_name', value)}
                 onCancel={() => cancelEdit('court_name')}
@@ -70,7 +70,7 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               />
 
               <EditableField
-                value={editedData.court_number}
+                value={editedData?.court_number || ''}
                 isEditing={isEditing('court_number')}
                 onSave={(value: string) => updateField('court_number', value)}
                 onCancel={() => cancelEdit('court_number')}
@@ -89,8 +89,8 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               <EditableField
                 value={
                   isEditing('filing_date')
-                    ? editedData.filing_date
-                    : formatDate(editedData.filing_date)
+                    ? editedData?.filing_date || ''
+                    : formatDate(editedData?.filing_date || '')
                 }
                 isEditing={isEditing('filing_date')}
                 onSave={(value: string) => updateField('filing_date', value)}
@@ -103,8 +103,8 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               <EditableField
                 value={
                   isEditing('registration_date')
-                    ? editedData.registration_date
-                    : formatDate(editedData.registration_date)
+                    ? editedData?.registration_date || ''
+                    : formatDate(editedData?.registration_date || '')
                 }
                 isEditing={isEditing('registration_date')}
                 onSave={(value: string) => updateField('registration_date', value)}
@@ -117,7 +117,7 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <EditableField
-                value={editedData.filing_number}
+                value={editedData?.filing_number || ''}
                 isEditing={isEditing('filing_number')}
                 onSave={(value: string) => updateField('filing_number', value)}
                 onCancel={() => cancelEdit('filing_number')}
@@ -126,7 +126,7 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               />
 
               <EditableField
-                value={editedData.registration_number}
+                value={editedData?.registration_number || ''}
                 isEditing={isEditing('registration_number')}
                 onSave={(value: string) => updateField('registration_number', value)}
                 onCancel={() => cancelEdit('registration_number')}
@@ -139,13 +139,13 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               <div>
                 <div className="text-sm text-gray-500 mb-1">Created At</div>
                 <div className="text-sm text-gray-700">
-                  {new Date(editedData.created_at).toLocaleString()}
+                  {editedData?.created_at ? new Date(editedData.created_at).toLocaleString() : '-'}
                 </div>
               </div>
               <div>
                 <div className="text-sm text-gray-500 mb-1">Updated At</div>
                 <div className="text-sm text-gray-700">
-                  {new Date(editedData.updated_at).toLocaleString()}
+                  {editedData?.updated_at ? new Date(editedData.updated_at).toLocaleString() : '-'}
                 </div>
               </div>
             </div>

@@ -70,10 +70,10 @@ const CaseDetailsPage: NextPage = () => {
     }
   } : null
 
-  // Initialize editable fields with transformed case data
+  // Initialize editable fields with transformed case data - only after data is loaded
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
     initialData: transformedCaseData?.case || {},
-    uuid: transformedCaseData?.case?.cnr_number || 'temp-uuid',
+    uuid: transformedCaseData?.case?.cnr_number || undefined,
     tableName: 'case_details',
     onSave: (data: Record<string, any>) => {
       console.log('Saving case data (will integrate with backend later):', data)
