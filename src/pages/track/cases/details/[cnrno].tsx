@@ -7,6 +7,8 @@ import { useEditableFields } from '@hooks/useEditableFields'
 import { CaseHeader } from '@components/Track/CaseHeader'
 import { CaseInfoGrid } from '@components/Track/CaseInfoGrid'
 import { CaseTabs, TabType } from '@components/Track/CaseTabs'
+import PDFViewerModal from '@components/PDF/PDFViewerModal'
+import { usePDFModal } from '@hooks/usePDFModal'
 import { mockApiResponse } from '../../../../data/mockCaseData'
 
 const CaseDetailsPage: NextPage = () => {
@@ -60,6 +62,9 @@ const CaseDetailsPage: NextPage = () => {
     }
   })
 
+  // Initialize PDF modal
+  const { isOpen, pdfUrl, orderNumber, orderDate, openModal, closeModal } = usePDFModal()
+
   const handleBack = () => {
     router.push('/track')
   }
@@ -87,8 +92,22 @@ const CaseDetailsPage: NextPage = () => {
           startEditing={startEditing}
         />
 
-        <CaseTabs activeTab={activeTab} setActiveTab={setActiveTab} caseData={caseData} />
+        <CaseTabs 
+          activeTab={activeTab} 
+          setActiveTab={setActiveTab} 
+          caseData={caseData} 
+          onOrderClick={openModal}
+        />
       </div>
+
+      {/* PDF Viewer Modal */}
+      <PDFViewerModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        pdfUrl={pdfUrl}
+        orderNumber={orderNumber}
+        orderDate={orderDate}
+      />
     </Layout>
   )
 }

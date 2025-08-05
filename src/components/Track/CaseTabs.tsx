@@ -10,6 +10,7 @@ interface CaseTabsProps {
   activeTab: TabType
   setActiveTab: (tab: TabType) => void
   caseData: any
+  onOrderClick?: (url: string, orderNum: string, date: string) => void
 }
 
 const tabConfig = [
@@ -19,13 +20,13 @@ const tabConfig = [
   { id: 'contacts' as TabType, label: 'Parties', icon: FiUsers }
 ]
 
-export const CaseTabs: React.FC<CaseTabsProps> = ({ activeTab, setActiveTab, caseData }) => {
+export const CaseTabs: React.FC<CaseTabsProps> = ({ activeTab, setActiveTab, caseData, onOrderClick }) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'listings':
         return <CaseHistoryTab history={caseData.case.history} />
       case 'orders':
-        return <CaseOrdersTab orders={caseData.case.orders} />
+        return <CaseOrdersTab orders={caseData.case.orders} onOrderClick={onOrderClick} />
       case 'acts':
         return <CaseActsTab acts={caseData.case.acts} />
       case 'contacts':
