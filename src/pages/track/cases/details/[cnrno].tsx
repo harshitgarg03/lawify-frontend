@@ -1,109 +1,131 @@
 import { NextPage } from 'next'
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Layout from '@components/Layout/Layout'
 import Button from '@components/Button/Button'
 import EditableField from '@components/Form/EditableField'
 import { useEditableFields } from '@hooks/useEditableFields'
-import {
-  FiDownload,
-  FiUpload,
-  FiPlus,
-  FiFileText,
-  FiUsers,
-  FiEdit3,
-  FiList,
-  FiPhone,
-  FiMail
-} from 'react-icons/fi'
+import { FiFileText, FiUsers, FiEdit3, FiList } from 'react-icons/fi'
 
-// Mock data structure
-const mockCaseData = {
-  fileNo: '1',
-  defaultBillingCurrency: 'INR',
-  caseType: 'Civil Appeal 1/2025',
-  court: 'Supreme Court',
-  diaryNumber: '40952/2024',
-  title: 'Sanjeev Mahajan Vs Indian Bank (Erstwhile Allahabad Bank)',
-  stage: 'Under Trial',
-  subject:
-    '2501-Insolvency Laws and Insolvency and Bankruptcy Code, 2016 : Insolvency Laws and Insolvency and Bankruptcy Code, 2016',
-  courtJurisdictionState: 'Delhi',
-  courtJurisdictionDistrict: 'Delhi',
-  dateOfFiling: '6th Sep 2024',
-  dateOfDisposal: '2nd Jan 2025',
-  lastUpdate: 'May 01 2025, 09:24:28 pm',
-  createdOn: 'Aug 05 2025, 04:43:57 am',
-  createdBy: 'System Admin',
-  status: 'DISPOSED'
+// Mock data structure matching backend API response
+const mockApiResponse = {
+  success: true,
+  message: 'Case details retrieved successfully',
+  case: {
+    cnr_number: 'PBBT010029612025',
+    case_type: 'EXE - EXECUTION sssho',
+    filing_number: '978/2025',
+    filing_date: '20-03-2025',
+    registration_number: '90/2025',
+    registration_date: '20-03-2025',
+    case_stage: 'Under Trial',
+    court_name: 'District Court',
+    court_number: '1',
+    id: 1,
+    user_id: 'user_123',
+    created_at: '2025-08-05T03:38:57.654Z',
+    updated_at: '2025-08-05T03:38:57.654Z',
+    petitioners: [
+      {
+        party_name: 'John Doe',
+        advocate_name: 'Advocate Smith'
+      }
+    ],
+    respondents: [
+      {
+        party_name: 'Jane Corporation',
+        advocate_name: 'Advocate Johnson'
+      }
+    ],
+    acts: [
+      {
+        act_name: 'Contract Act',
+        section: 'Section 73'
+      }
+    ],
+    history: [
+      {
+        judge: 'Hon. Justice Kumar',
+        purpose: 'First Hearing',
+        hearing_date: '2024-02-01',
+        business_date: '2024-02-01'
+      }
+    ],
+    orders: [
+      {
+        order_date: '2024-01-20',
+        order_details:
+          'Order for production of documents by the defendant within 15 days from the date of this order.',
+        order_number: 'ORD/001/2024',
+        file_url: 'https://www.princexml.com/samples/newsletter/drylab.pdf',
+        is_downloaded: true
+      },
+      {
+        order_date: '2024-02-05',
+        order_details:
+          'Interim injunction granted restraining the defendant from disposing of the disputed property until further orders.',
+        order_number: 'ORD/002/2024',
+        file_url: 'https://www.princexml.com/samples/textbook/somatosensory.pdf',
+        is_downloaded: false
+      },
+      {
+        order_date: '2024-02-15',
+        order_details:
+          'Case adjourned to 2024-03-01 for cross-examination of plaintiff witness and uphold until further orders.',
+        order_number: 'ORD/003/2024',
+        file_url: 'https://www.princexml.com/samples/usenix/example.pdf',
+        is_downloaded: true
+      }
+    ],
+    ia_statuses: [],
+    transfers: []
+  }
 }
 
-// Mock data for tabs
-const mockListings = [
-  {
-    id: 1,
-    date: 'Thursday, Jan 2nd 2025',
-    court: 'Civil Appeal 1/2025',
-    status: 'Disposed',
-    documents: ['Order Copy', 'Judgment']
-  }
-]
-
-const mockOrders = [
-  {
-    id: 1,
-    orderNumber: 'ORD/2025/001',
-    date: '2nd Jan 2025',
-    type: 'Final Judgment',
-    status: 'Disposed',
-    description: 'Final judgment disposing the appeal'
-  }
-]
-
-const mockNotes = [
-  {
-    id: 1,
-    title: 'Case Strategy',
-    content: 'Focus on insolvency law precedents',
-    createdBy: 'Legal Team',
-    createdAt: '1st Jan 2025',
-    priority: 'High'
-  }
-]
-
-const mockContacts = [
-  {
-    id: 1,
-    name: 'Advocate Smith',
-    role: 'Lead Counsel',
-    phone: '+91 98765 43210',
-    email: 'advocate.smith@lawfirm.com',
-    type: 'Advocate'
-  },
-  {
-    id: 2,
-    name: 'Sanjeev Mahajan',
-    role: 'Petitioner',
-    phone: '+91 98765 43211',
-    email: 'sanjeev.mahajan@email.com',
-    type: 'Client'
-  }
-]
-
-type TabType = 'listings' | 'orders' | 'notes' | 'contacts'
+type TabType = 'listings' | 'orders' | 'acts' | 'contacts'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
   const [activeTab, setActiveTab] = useState<TabType>('listings')
+  const [caseData, setCaseData] = useState(mockApiResponse)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  // Initialize editable fields
+  // TODO: Replace with actual API call
+  useEffect(() => {
+    const fetchCaseData = async () => {
+      if (!cnrno) return
+
+      setLoading(true)
+      setError(null)
+
+      try {
+        // TODO: Replace with actual API call
+        // const response = await caseService.getCaseDetails(cnrno as string)
+        // setCaseData(response)
+
+        // For now, use mock data
+        setCaseData(mockApiResponse)
+      } catch (err) {
+        setError('Failed to load case details')
+        console.error('Error fetching case data:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchCaseData()
+  }, [cnrno])
+
+  // Initialize editable fields with case data
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
-    initialData: mockCaseData,
-    uuid: `case_${cnrno}`,
+    initialData: caseData.case,
+    uuid: caseData.case.cnr_number,
     tableName: 'case_details',
     onSave: (data: Record<string, any>) => {
       console.log('Saving case data:', data)
+      // TODO: Add actual save API call here
     },
     onSaveSuccess: (response: any) => {
       console.log('Case data saved successfully:', response)
@@ -141,43 +163,29 @@ const CaseDetailsPage: NextPage = () => {
         return (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-medium">Case Listings</h3>
+              <h3 className="text-lg font-medium">Case History</h3>
               <div className="flex gap-2">
-                <Button text="Upload Order" onClick={() => {}} bg="white" />
-                <Button text="Download All" onClick={() => {}} bg="white" />
+                <Button text="Add Hearing" onClick={() => {}} bg="black" />
               </div>
             </div>
-            {mockListings.length > 0 ? (
+            {caseData.case.history && caseData.case.history.length > 0 ? (
               <div className="space-y-3">
-                {mockListings.map((listing) => (
+                {caseData.case.history.map((hearing, index) => (
                   <div
-                    key={listing.id}
+                    key={index}
                     className="bg-white border border-border_color-primary rounded-lg p-4"
                   >
                     <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-medium text-gray-900">{listing.date}</h4>
-                        <p className="text-sm text-gray-600 mt-1">in {listing.court}</p>
-                        <div className="flex gap-2 mt-2">
-                          {listing.documents.map((doc, index) => (
-                            <span
-                              key={index}
-                              className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800"
-                            >
-                              {doc}
-                            </span>
-                          ))}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <h4 className="font-medium text-gray-900">{hearing.purpose}</h4>
+                          <span className="text-sm text-gray-500">{hearing.hearing_date}</span>
                         </div>
+                        <p className="text-sm text-gray-600 mt-1">Judge: {hearing.judge}</p>
+                        <p className="text-sm text-gray-500 mt-1">
+                          Business Date: {hearing.business_date}
+                        </p>
                       </div>
-                      <span
-                        className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                          listing.status === 'Disposed'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}
-                      >
-                        {listing.status}
-                      </span>
                     </div>
                   </div>
                 ))}
@@ -185,9 +193,9 @@ const CaseDetailsPage: NextPage = () => {
             ) : (
               <div className="bg-gray-50 rounded-lg p-6 text-center">
                 <FiFileText className="mx-auto text-gray-400 text-3xl mb-2" />
-                <p className="text-gray-600">No listings available</p>
+                <p className="text-gray-600">No hearings available</p>
                 <p className="text-sm text-gray-500 mt-1">
-                  Case listings will appear here when available
+                  Case hearing history will appear here when available
                 </p>
               </div>
             )}
@@ -200,32 +208,37 @@ const CaseDetailsPage: NextPage = () => {
               <h3 className="text-lg font-medium">Orders</h3>
               <Button text="Add Order" onClick={() => {}} bg="black" />
             </div>
-            {mockOrders.length > 0 ? (
+            {caseData.case.orders && caseData.case.orders.length > 0 ? (
               <div className="space-y-3">
-                {mockOrders.map((order) => (
+                {caseData.case.orders.map((order, index) => (
                   <div
-                    key={order.id}
+                    key={index}
                     className="bg-white border border-border_color-primary rounded-lg p-4"
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <div className="flex items-center gap-3">
-                          <h4 className="font-medium text-gray-900">{order.orderNumber}</h4>
-                          <span className="text-sm text-gray-500">{order.date}</span>
+                          <h4 className="font-medium text-gray-900">{order.order_number}</h4>
+                          <span className="text-sm text-gray-500">{order.order_date}</span>
                         </div>
-                        <p className="text-sm text-gray-600 mt-1">{order.type}</p>
-                        <p className="text-sm text-gray-700 mt-2">{order.description}</p>
+                        <p className="text-sm text-gray-700 mt-2">{order.order_details}</p>
                       </div>
                       <div className="flex gap-2">
-                        <Button text="Download" onClick={() => {}} bg="white" />
+                        {order.file_url && (
+                          <Button
+                            text="Download"
+                            onClick={() => window.open(order.file_url, '_blank')}
+                            bg="white"
+                          />
+                        )}
                         <span
                           className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            order.status === 'Disposed'
-                              ? 'bg-red-100 text-red-800'
+                            order.is_downloaded
+                              ? 'bg-green-100 text-green-800'
                               : 'bg-yellow-100 text-yellow-800'
                           }`}
                         >
-                          {order.status}
+                          {order.is_downloaded ? 'Downloaded' : 'Available'}
                         </span>
                       </div>
                     </div>
@@ -241,41 +254,24 @@ const CaseDetailsPage: NextPage = () => {
             )}
           </div>
         )
-      case 'notes':
+      case 'acts':
         return (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-medium">Notes</h3>
-              <Button text="Add Note" onClick={() => {}} bg="black" />
+              <h3 className="text-lg font-medium">Acts & Sections</h3>
+              <Button text="Add Act" onClick={() => {}} bg="black" />
             </div>
-            {mockNotes.length > 0 ? (
+            {caseData.case.acts && caseData.case.acts.length > 0 ? (
               <div className="space-y-3">
-                {mockNotes.map((note) => (
+                {caseData.case.acts.map((act, index) => (
                   <div
-                    key={note.id}
+                    key={index}
                     className="bg-white border border-border_color-primary rounded-lg p-4"
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
-                        <div className="flex items-center gap-3">
-                          <h4 className="font-medium text-gray-900">{note.title}</h4>
-                          <span
-                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              note.priority === 'High'
-                                ? 'bg-red-100 text-red-800'
-                                : note.priority === 'Medium'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-green-100 text-green-800'
-                            }`}
-                          >
-                            {note.priority}
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700 mt-2">{note.content}</p>
-                        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
-                          <span>By {note.createdBy}</span>
-                          <span>{note.createdAt}</span>
-                        </div>
+                        <h4 className="font-medium text-gray-900">{act.act_name}</h4>
+                        <p className="text-sm text-gray-600 mt-1">{act.section}</p>
                       </div>
                       <Button text="Edit" onClick={() => {}} bg="white" />
                     </div>
@@ -284,56 +280,52 @@ const CaseDetailsPage: NextPage = () => {
               </div>
             ) : (
               <div className="bg-gray-50 rounded-lg p-6 text-center">
-                <FiEdit3 className="mx-auto text-gray-400 text-3xl mb-2" />
-                <p className="text-gray-600">No notes added</p>
-                <p className="text-sm text-gray-500 mt-1">
-                  Add notes to track important information
-                </p>
+                <FiList className="mx-auto text-gray-400 text-3xl mb-2" />
+                <p className="text-gray-600">No acts added</p>
+                <p className="text-sm text-gray-500 mt-1">Acts and sections will appear here</p>
               </div>
             )}
           </div>
         )
       case 'contacts':
+        const allParties = [
+          ...(caseData.case.petitioners || []).map((p) => ({ ...p, type: 'Petitioner' })),
+          ...(caseData.case.respondents || []).map((r) => ({ ...r, type: 'Respondent' }))
+        ]
+
         return (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-medium">Contacts</h3>
-              <Button text="Add Contact" onClick={() => {}} bg="black" />
+              <h3 className="text-lg font-medium">Parties</h3>
+              <Button text="Add Party" onClick={() => {}} bg="black" />
             </div>
-            {mockContacts.length > 0 ? (
+            {allParties.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {mockContacts.map((contact) => (
+                {allParties.map((party, index) => (
                   <div
-                    key={contact.id}
+                    key={index}
                     className="bg-white border border-border_color-primary rounded-lg p-4"
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <div className="flex items-center gap-3">
-                          <h4 className="font-medium text-gray-900">{contact.name}</h4>
+                          <h4 className="font-medium text-gray-900">{party.party_name}</h4>
                           <span
                             className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              contact.type === 'Advocate'
+                              party.type === 'Petitioner'
                                 ? 'bg-blue-100 text-blue-800'
-                                : 'bg-green-100 text-green-800'
+                                : 'bg-red-100 text-red-800'
                             }`}
                           >
-                            {contact.type}
+                            {party.type}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-600 mt-1">{contact.role}</p>
-                        <div className="space-y-1 mt-3">
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <FiPhone size={14} />
-                            <span>{contact.phone}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-700">
-                            <FiMail size={14} />
-                            <span>{contact.email}</span>
-                          </div>
-                        </div>
+                        {party.advocate_name && (
+                          <p className="text-sm text-gray-600 mt-1">
+                            Advocate: {party.advocate_name}
+                          </p>
+                        )}
                       </div>
-                      {/* <Button text="Edit" onClick={() => {}} bg="white" /> */}
                     </div>
                   </div>
                 ))}
@@ -341,8 +333,10 @@ const CaseDetailsPage: NextPage = () => {
             ) : (
               <div className="bg-gray-50 rounded-lg p-6 text-center">
                 <FiUsers className="mx-auto text-gray-400 text-3xl mb-2" />
-                <p className="text-gray-600">No contacts added</p>
-                <p className="text-sm text-gray-500 mt-1">Add contacts related to this case</p>
+                <p className="text-gray-600">No parties added</p>
+                <p className="text-sm text-gray-500 mt-1">
+                  Petitioners and respondents will appear here
+                </p>
               </div>
             )}
           </div>
@@ -365,36 +359,35 @@ const CaseDetailsPage: NextPage = () => {
           <div className="flex justify-between items-start mb-6">
             <div className="flex-1">
               <div className="flex items-center gap-4 mb-2">
-                <span className="text-sm text-gray-500">File No. #{editedData.fileNo}</span>
+                <span className="text-sm text-gray-500">CNR: {editedData.cnr_number}</span>
                 <span className="text-sm text-gray-500">
-                  Default Billing Currency: {editedData.defaultBillingCurrency}
+                  Court: {editedData.court_name} #{editedData.court_number}
                 </span>
               </div>
-              <div className="text-sm text-gray-600 mb-2">
-                {editedData.caseType} {editedData.court}
-              </div>
+              <div className="text-sm text-gray-600 mb-2">{editedData.case_type}</div>
               <div className="text-sm text-gray-600 mb-4">
-                Diary Number {editedData.diaryNumber}
+                Filing Number: {editedData.filing_number}
               </div>
 
-              {/* Editable Case Title */}
+              {/* Editable Case Type */}
               <div className="mb-4">
                 <EditableField
-                  value={editedData.title}
-                  isEditing={isEditing('title')}
-                  onSave={(value: string) => updateField('title', value)}
-                  onCancel={() => cancelEdit('title')}
-                  onEdit={() => startEditing('title')}
+                  value={editedData.case_type}
+                  isEditing={isEditing('case_type')}
+                  onSave={(value: string) => updateField('case_type', value)}
+                  onCancel={() => cancelEdit('case_type')}
+                  onEdit={() => startEditing('case_type')}
                   className="text-2xl font-semibold"
                 />
               </div>
             </div>
 
             <div className="flex flex-col items-end gap-2">
-              {getStatusBadge(editedData.status)}
+              {getStatusBadge(editedData.case_stage)}
               <div className="flex gap-2">
-                <span className="text-sm text-gray-500">Unlisted</span>
-                <span className="text-sm text-red-600">● Disposed</span>
+                <span className="text-sm text-gray-500">
+                  Registration: {editedData.registration_number}
+                </span>
               </div>
               <Button text="Add/Edit Listing" onClick={() => {}} bg="white" />
             </div>
@@ -409,41 +402,40 @@ const CaseDetailsPage: NextPage = () => {
               <h3 className="text-lg font-medium mb-4">Case Information</h3>
               <div className="space-y-4">
                 <EditableField
-                  value={editedData.stage}
-                  isEditing={isEditing('stage')}
-                  onSave={(value: string) => updateField('stage', value)}
-                  onCancel={() => cancelEdit('stage')}
-                  onEdit={() => startEditing('stage')}
-                  label="Stage"
+                  value={editedData.case_stage}
+                  isEditing={isEditing('case_stage')}
+                  onSave={(value: string) => updateField('case_stage', value)}
+                  onCancel={() => cancelEdit('case_stage')}
+                  onEdit={() => startEditing('case_stage')}
+                  label="Case Stage"
                 />
 
                 <EditableField
-                  value={editedData.subject}
-                  isEditing={isEditing('subject')}
-                  onSave={(value: string) => updateField('subject', value)}
-                  onCancel={() => cancelEdit('subject')}
-                  onEdit={() => startEditing('subject')}
-                  label="Subject"
-                  type="textarea"
+                  value={editedData.case_type}
+                  isEditing={isEditing('case_type')}
+                  onSave={(value: string) => updateField('case_type', value)}
+                  onCancel={() => cancelEdit('case_type')}
+                  onEdit={() => startEditing('case_type')}
+                  label="Case Type"
                 />
 
                 <div className="grid grid-cols-2 gap-4">
                   <EditableField
-                    value={editedData.courtJurisdictionState}
-                    isEditing={isEditing('courtJurisdictionState')}
-                    onSave={(value: string) => updateField('courtJurisdictionState', value)}
-                    onCancel={() => cancelEdit('courtJurisdictionState')}
-                    onEdit={() => startEditing('courtJurisdictionState')}
-                    label="Court Jurisdiction State"
+                    value={editedData.court_name}
+                    isEditing={isEditing('court_name')}
+                    onSave={(value: string) => updateField('court_name', value)}
+                    onCancel={() => cancelEdit('court_name')}
+                    onEdit={() => startEditing('court_name')}
+                    label="Court Name"
                   />
 
                   <EditableField
-                    value={editedData.courtJurisdictionDistrict}
-                    isEditing={isEditing('courtJurisdictionDistrict')}
-                    onSave={(value: string) => updateField('courtJurisdictionDistrict', value)}
-                    onCancel={() => cancelEdit('courtJurisdictionDistrict')}
-                    onEdit={() => startEditing('courtJurisdictionDistrict')}
-                    label="Court Jurisdiction District"
+                    value={editedData.court_number}
+                    isEditing={isEditing('court_number')}
+                    onSave={(value: string) => updateField('court_number', value)}
+                    onCancel={() => cancelEdit('court_number')}
+                    onEdit={() => startEditing('court_number')}
+                    label="Court Number"
                   />
                 </div>
               </div>
@@ -457,41 +449,56 @@ const CaseDetailsPage: NextPage = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <EditableField
-                    value={editedData.dateOfFiling}
-                    isEditing={isEditing('dateOfFiling')}
-                    onSave={(value: string) => updateField('dateOfFiling', value)}
-                    onCancel={() => cancelEdit('dateOfFiling')}
-                    onEdit={() => startEditing('dateOfFiling')}
-                    label="Date of Filing"
+                    value={editedData.filing_date}
+                    isEditing={isEditing('filing_date')}
+                    onSave={(value: string) => updateField('filing_date', value)}
+                    onCancel={() => cancelEdit('filing_date')}
+                    onEdit={() => startEditing('filing_date')}
+                    label="Filing Date"
                   />
 
                   <EditableField
-                    value={editedData.dateOfDisposal}
-                    isEditing={isEditing('dateOfDisposal')}
-                    onSave={(value: string) => updateField('dateOfDisposal', value)}
-                    onCancel={() => cancelEdit('dateOfDisposal')}
-                    onEdit={() => startEditing('dateOfDisposal')}
-                    label="Date of Disposal"
+                    value={editedData.registration_date}
+                    isEditing={isEditing('registration_date')}
+                    onSave={(value: string) => updateField('registration_date', value)}
+                    onCancel={() => cancelEdit('registration_date')}
+                    onEdit={() => startEditing('registration_date')}
+                    label="Registration Date"
                   />
                 </div>
 
-                <EditableField
-                  value={editedData.lastUpdate}
-                  isEditing={isEditing('lastUpdate')}
-                  onSave={(value: string) => updateField('lastUpdate', value)}
-                  onCancel={() => cancelEdit('lastUpdate')}
-                  onEdit={() => startEditing('lastUpdate')}
-                  label="Last Update"
-                />
+                <div className="grid grid-cols-2 gap-4">
+                  <EditableField
+                    value={editedData.filing_number}
+                    isEditing={isEditing('filing_number')}
+                    onSave={(value: string) => updateField('filing_number', value)}
+                    onCancel={() => cancelEdit('filing_number')}
+                    onEdit={() => startEditing('filing_number')}
+                    label="Filing Number"
+                  />
+
+                  <EditableField
+                    value={editedData.registration_number}
+                    isEditing={isEditing('registration_number')}
+                    onSave={(value: string) => updateField('registration_number', value)}
+                    onCancel={() => cancelEdit('registration_number')}
+                    onEdit={() => startEditing('registration_number')}
+                    label="Registration Number"
+                  />
+                </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="text-sm text-gray-500 mb-1">Created On</div>
-                    <div className="text-sm text-gray-700">{editedData.createdOn}</div>
+                    <div className="text-sm text-gray-500 mb-1">Created At</div>
+                    <div className="text-sm text-gray-700">
+                      {new Date(editedData.created_at).toLocaleString()}
+                    </div>
                   </div>
                   <div>
-                    <div className="text-sm text-gray-500 mb-1">Created By</div>
-                    <div className="text-sm text-gray-700">{editedData.createdBy}</div>
+                    <div className="text-sm text-gray-500 mb-1">Updated At</div>
+                    <div className="text-sm text-gray-700">
+                      {new Date(editedData.updated_at).toLocaleString()}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -515,10 +522,10 @@ const CaseDetailsPage: NextPage = () => {
           <div className="border-b border-border_color-primary">
             <div className="flex">
               {[
-                { id: 'listings', label: 'Listings', icon: FiFileText },
+                { id: 'listings', label: 'History', icon: FiFileText },
                 { id: 'orders', label: 'Orders', icon: FiList },
-                { id: 'notes', label: 'Notes', icon: FiEdit3 },
-                { id: 'contacts', label: 'Contacts', icon: FiUsers }
+                { id: 'acts', label: 'Acts & Sections', icon: FiEdit3 },
+                { id: 'contacts', label: 'Parties', icon: FiUsers }
               ].map((tab) => {
                 const Icon = tab.icon
                 return (
