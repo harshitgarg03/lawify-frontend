@@ -48,37 +48,13 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
         <Sidebar />
       </div>
 
-      {/* Section Sidebar or Toggle Bar */}
-      {activeSectionSidebar && (
+      {/* Section Sidebar or Toggle Bar - Only show for track section */}
+      {activeSectionSidebar === 'track' && (
         <>
           {!isSectionSidebarCollapsed ? (
             // Full Section Sidebar
             <div className="w-64 border-r border-border_color-primary">
-              {activeSectionSidebar === 'track' && <TrackSectionSidebar />}
-              {activeSectionSidebar !== 'track' && (
-                <div className="w-64 bg-bg_color-sidebar h-full">
-                  <div className="p-4 border-b border-border_color-primary">
-                    <div className="flex items-center justify-between mb-4">
-                      <h2 className="text-lg font-semibold capitalize">{activeSectionSidebar}</h2>
-                      <button
-                        onClick={() => dispatch(toggleSectionSidebarCollapse())}
-                        className="p-1 hover:bg-bg_color-hover rounded"
-                        title="Collapse section sidebar"
-                      >
-                        <FiSidebar size={18} />
-                      </button>
-                    </div>
-                    <p className="text-sm text-text_color-secondary">
-                      Section sidebar for {activeSectionSidebar}
-                    </p>
-                  </div>
-                  <div className="p-4">
-                    <p className="text-sm text-text_color-secondary">
-                      This section sidebar is coming soon...
-                    </p>
-                  </div>
-                </div>
-              )}
+              <TrackSectionSidebar />
             </div>
           ) : (
             // Collapsed Toggle Bar
