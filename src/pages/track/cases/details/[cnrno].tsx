@@ -15,60 +15,73 @@ const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
   const [activeTab, setActiveTab] = useState<TabType>('listings')
-  
+
   // Use real API data
   const { data: caseDetailsResponse, isLoading: loading, error } = useCaseDetails(cnrno as string)
+  console.log(caseDetailsResponse)
 
   // Transform API data to match expected format
-  const transformedCaseData = caseDetailsResponse?.success && caseDetailsResponse?.data ? {
-    case: {
-      cnr_number: caseDetailsResponse.data.cnr_number,
-      case_type: caseDetailsResponse.data.basic_information?.case_type || '',
-      filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
-      filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
-      registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',
-      registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
-      case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
-      court_name: 'District Court',
-      court_number: '1',
-      id: 1,
-      user_id: 'current_user',
-      created_at: caseDetailsResponse.data.queue_information?.added_at || new Date().toISOString(),
-      updated_at: caseDetailsResponse.data.queue_information?.processed_at || new Date().toISOString(),
-      petitioners: caseDetailsResponse.data.party_information?.petitioners?.map(p => ({
-        party_name: p.party_name,
-        advocate_name: p.advocate_name || ''
-      })) || [],
-      respondents: caseDetailsResponse.data.party_information?.respondents?.map(r => ({
-        party_name: r.party_name,
-        advocate_name: r.advocate_name || ''
-      })) || [],
-      acts: caseDetailsResponse.data.acts_and_sections?.map(act => ({
-        act_name: act.act_name || '',
-        section: act.section || ''
-      })) || [],
-      history: caseDetailsResponse.data.history?.map(h => ({
-        judge: h.judge || '',
-        purpose: h.purpose || '',
-        hearing_date: h.hearing_date || '',
-        business_date: h.business_date || ''
-      })) || [],
-      orders: caseDetailsResponse.data.orders?.map(order => ({
-        order_date: order.order_date || '',
-        order_details: order.order_details || '',
-        order_number: order.order_number || '',
-        file_url: order.file_url || '',
-        is_downloaded: order.is_downloaded || false
-      })) || [],
-      ia_statuses: [],
-      transfers: caseDetailsResponse.data.transfers?.map(transfer => ({
-        registration_number: transfer.registration_number,
-        transfer_date: transfer.transfer_date,
-        from_court: transfer.from_court,
-        to_court: transfer.to_court
-      })) || []
-    }
-  } : null
+  const transformedCaseData =
+    caseDetailsResponse?.success && caseDetailsResponse?.data
+      ? {
+          case: {
+            cnr_number: caseDetailsResponse.data.cnr_number,
+            case_type: caseDetailsResponse.data.basic_information?.case_type || '',
+            filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
+            filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
+            registration_number:
+              caseDetailsResponse.data.basic_information?.registration_number || '',
+            registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
+            case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
+            court_name: 'District Court',
+            court_number: '1',
+            id: 1,
+            user_id: 'current_user',
+            created_at:
+              caseDetailsResponse.data.queue_information?.added_at || new Date().toISOString(),
+            updated_at:
+              caseDetailsResponse.data.queue_information?.processed_at || new Date().toISOString(),
+            petitioners:
+              caseDetailsResponse.data.party_information?.petitioners?.map((p) => ({
+                party_name: p.party_name,
+                advocate_name: p.advocate_name || ''
+              })) || [],
+            respondents:
+              caseDetailsResponse.data.party_information?.respondents?.map((r) => ({
+                party_name: r.party_name,
+                advocate_name: r.advocate_name || ''
+              })) || [],
+            acts:
+              caseDetailsResponse.data.acts_and_sections?.map((act) => ({
+                act_name: act.act_name || '',
+                section: act.section || ''
+              })) || [],
+            history:
+              caseDetailsResponse.data.history?.map((h) => ({
+                judge: h.judge || '',
+                purpose: h.purpose || '',
+                hearing_date: h.hearing_date || '',
+                business_date: h.business_date || ''
+              })) || [],
+            orders:
+              caseDetailsResponse.data.orders?.map((order) => ({
+                order_date: order.order_date || '',
+                order_details: order.order_details || '',
+                order_number: order.order_number || '',
+                file_url: order.file_url || '',
+                is_downloaded: order.is_downloaded || false
+              })) || [],
+            ia_statuses: [],
+            transfers:
+              caseDetailsResponse.data.transfers?.map((transfer) => ({
+                registration_number: transfer.registration_number,
+                transfer_date: transfer.transfer_date,
+                from_court: transfer.from_court,
+                to_court: transfer.to_court
+              })) || []
+          }
+        }
+      : null
 
   // Initialize editable fields for basic information section
   const basicInfoEditableFields = useEditableFields({
@@ -142,17 +155,11 @@ const CaseDetailsPage: NextPage = () => {
             <Button text="Back" onClick={handleBack} bg="black" />
           </div>
           <div className="text-center py-12">
-            <div className="text-red-600 text-lg font-medium mb-2">
-              Failed to load case details
-            </div>
+            <div className="text-red-600 text-lg font-medium mb-2">Failed to load case details</div>
             <div className="text-gray-600 mb-4">
               {error?.message || caseDetailsResponse?.message || 'Please try again later'}
             </div>
-            <Button 
-              text="Retry" 
-              onClick={() => router.reload()} 
-              bg="black" 
-            />
+            <Button text="Retry" onClick={() => router.reload()} bg="black" />
           </div>
         </div>
       </Layout>
@@ -182,16 +189,16 @@ const CaseDetailsPage: NextPage = () => {
           startEditing={startEditing}
         />
 
-        <CaseTabs 
-          activeTab={activeTab} 
-          setActiveTab={setActiveTab} 
+        <CaseTabs
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
           caseData={{
             ...transformedCaseData,
             case: {
               ...transformedCaseData?.case,
               ...partyInfoEditableFields.editedData
             }
-          }} 
+          }}
           onOrderClick={openModal}
           partiesEditingProps={{
             isEditing: partyInfoEditableFields.isEditing,
@@ -215,5 +222,3 @@ const CaseDetailsPage: NextPage = () => {
 }
 
 export default CaseDetailsPage
-
-
