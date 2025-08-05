@@ -3,7 +3,7 @@ export const mockApiResponse = {
   message: 'Case details retrieved successfully',
   case: {
     cnr_number: 'PBBT010029612025',
-    case_type: 'EXE - EXECUTION sssho',
+    case_type: 'EXE - EXECUTION',
     filing_number: '978/2025',
     filing_date: '20-03-2025',
     registration_number: '90/2025',

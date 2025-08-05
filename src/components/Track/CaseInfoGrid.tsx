@@ -18,57 +18,56 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-      {/* Left Column */}
-      <div className="space-y-6">
-        <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-          <h3 className="text-lg font-medium mb-4">Case Information</h3>
-          <div className="space-y-4">
+      {/* Left Column - Case Information */}
+      <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6 h-fit">
+        <h3 className="text-lg font-medium mb-4">Case Information</h3>
+        <div className="space-y-4">
+          <EditableField
+            value={editedData.case_stage}
+            isEditing={isEditing('case_stage')}
+            onSave={(value: string) => updateField('case_stage', value)}
+            onCancel={() => cancelEdit('case_stage')}
+            onEdit={() => startEditing('case_stage')}
+            label="Case Stage"
+          />
+
+          <EditableField
+            value={editedData.case_type}
+            isEditing={isEditing('case_type')}
+            onSave={(value: string) => updateField('case_type', value)}
+            onCancel={() => cancelEdit('case_type')}
+            onEdit={() => startEditing('case_type')}
+            label="Case Type"
+          />
+
+          <div className="grid grid-cols-2 gap-4">
             <EditableField
-              value={editedData.case_stage}
-              isEditing={isEditing('case_stage')}
-              onSave={(value: string) => updateField('case_stage', value)}
-              onCancel={() => cancelEdit('case_stage')}
-              onEdit={() => startEditing('case_stage')}
-              label="Case Stage"
+              value={editedData.court_name}
+              isEditing={isEditing('court_name')}
+              onSave={(value: string) => updateField('court_name', value)}
+              onCancel={() => cancelEdit('court_name')}
+              onEdit={() => startEditing('court_name')}
+              label="Court Name"
             />
 
             <EditableField
-              value={editedData.case_type}
-              isEditing={isEditing('case_type')}
-              onSave={(value: string) => updateField('case_type', value)}
-              onCancel={() => cancelEdit('case_type')}
-              onEdit={() => startEditing('case_type')}
-              label="Case Type"
+              value={editedData.court_number}
+              isEditing={isEditing('court_number')}
+              onSave={(value: string) => updateField('court_number', value)}
+              onCancel={() => cancelEdit('court_number')}
+              onEdit={() => startEditing('court_number')}
+              label="Court Number"
             />
-
-            <div className="grid grid-cols-2 gap-4">
-              <EditableField
-                value={editedData.court_name}
-                isEditing={isEditing('court_name')}
-                onSave={(value: string) => updateField('court_name', value)}
-                onCancel={() => cancelEdit('court_name')}
-                onEdit={() => startEditing('court_name')}
-                label="Court Name"
-              />
-
-              <EditableField
-                value={editedData.court_number}
-                isEditing={isEditing('court_number')}
-                onSave={(value: string) => updateField('court_number', value)}
-                onCancel={() => cancelEdit('court_number')}
-                onEdit={() => startEditing('court_number')}
-                label="Court Number"
-              />
-            </div>
           </div>
         </div>
       </div>
 
       {/* Right Column */}
-      <div className="space-y-6">
-        <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+      <div className="flex flex-col space-y-6 h-full">
+        {/* Important Dates Section */}
+        <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6 flex-1">
           <h3 className="text-lg font-medium mb-4">Important Dates</h3>
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <EditableField
                 value={editedData.filing_date}
@@ -126,10 +125,11 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
           </div>
         </div>
 
+        {/* Invoice Section */}
         <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-medium">Actions</h3>
-            <Button text="ACTIONS" onClick={() => {}} bg="black" />
+            <h3 className="text-lg font-medium">Invoice</h3>
+            <Button text="INVOICE" onClick={() => {}} bg="black" />
           </div>
           <div className="mt-4 flex gap-2">
             <Button text="Raise an Invoice" onClick={() => {}} bg="white" />
