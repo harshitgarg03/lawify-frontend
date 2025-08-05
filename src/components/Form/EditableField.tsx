@@ -35,7 +35,13 @@ const EditableField: React.FC<EditableFieldProps> = ({
 
   const handleSave = () => {
     console.log('📝 EditableField handleSave called with:', { editValue, originalValue: value })
-    onSave(editValue)
+    console.log('📝 About to call onSave callback')
+    try {
+      onSave(editValue)
+      console.log('📝 onSave callback completed successfully')
+    } catch (error) {
+      console.error('📝 Error in onSave callback:', error)
+    }
   }
 
   const handleCancel = () => {

@@ -70,24 +70,40 @@ const CaseDetailsPage: NextPage = () => {
     }
   } : null
 
-  // Initialize editable fields with transformed case data - only after data is loaded
-  const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
+  // Initialize editable fields for basic information section
+  const basicInfoEditableFields = useEditableFields({
     initialData: transformedCaseData?.case || {},
     uuid: transformedCaseData?.case?.cnr_number || undefined,
-    tableName: 'case_details',
+    tableName: 'track__district__basic_information',
     onSave: (data: Record<string, any>) => {
-      console.log('Saving case data (will integrate with backend later):', data)
-      // Backend integration will be added here later
-      // For now, the hook handles local state updates
+      console.log('Saving basic info:', data)
     },
     onSaveSuccess: (response: any) => {
-      console.log('Case data saved successfully:', response)
+      console.log('Basic info saved successfully:', response)
     },
     onSaveError: (error: string) => {
-      console.error('Failed to save case data:', error)
-      // Don't show error to user since we're working frontend-only for now
+      console.error('Failed to save basic info:', error)
     }
   })
+
+  // Initialize editable fields for party information section
+  const partyInfoEditableFields = useEditableFields({
+    initialData: transformedCaseData?.case || {},
+    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    tableName: 'track__district__parties',
+    onSave: (data: Record<string, any>) => {
+      console.log('Saving party info:', data)
+    },
+    onSaveSuccess: (response: any) => {
+      console.log('Party info saved successfully:', response)
+    },
+    onSaveError: (error: string) => {
+      console.error('Failed to save party info:', error)
+    }
+  })
+
+  // For backward compatibility, use basic info fields as default
+  const { editedData, isEditing, startEditing, updateField, cancelEdit } = basicInfoEditableFields
 
   // Debug logging
   console.log('Editable fields initialized:', {
@@ -169,8 +185,20 @@ const CaseDetailsPage: NextPage = () => {
         <CaseTabs 
           activeTab={activeTab} 
           setActiveTab={setActiveTab} 
-          caseData={transformedCaseData} 
+          caseData={{
+            ...transformedCaseData,
+            case: {
+              ...transformedCaseData?.case,
+              ...partyInfoEditableFields.editedData
+            }
+          }} 
           onOrderClick={openModal}
+          partiesEditingProps={{
+            isEditing: partyInfoEditableFields.isEditing,
+            updateField: partyInfoEditableFields.updateField,
+            cancelEdit: partyInfoEditableFields.cancelEdit,
+            startEditing: partyInfoEditableFields.startEditing
+          }}
         />
       </div>
 

@@ -1,5 +1,6 @@
 // import Button from '@components/Button/Button'
 import { FiUsers } from 'react-icons/fi'
+import EditableField from '@components/Form/EditableField'
 
 interface Party {
   party_name: string
@@ -9,12 +10,23 @@ interface Party {
 interface CasePartiesTabProps {
   petitioners: Party[]
   respondents: Party[]
+  isEditing?: (field: string) => boolean
+  updateField?: (field: string, value: string) => void
+  cancelEdit?: (field: string) => void
+  startEditing?: (field: string) => void
 }
 
-export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, respondents }) => {
+export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ 
+  petitioners, 
+  respondents,
+  isEditing,
+  updateField,
+  cancelEdit,
+  startEditing
+}) => {
   const allParties = [
-    ...(petitioners || []).map((p) => ({ ...p, type: 'Petitioner' })),
-    ...(respondents || []).map((r) => ({ ...r, type: 'Respondent' }))
+    ...(petitioners || []).map((p, idx) => ({ ...p, type: 'Petitioner', originalIndex: idx })),
+    ...(respondents || []).map((r, idx) => ({ ...r, type: 'Respondent', originalIndex: idx }))
   ]
 
   return (
@@ -28,9 +40,8 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
           {allParties.map((party, index) => (
             <div key={index} className="bg-white border border-border_color-primary rounded-lg p-4">
               <div className="flex justify-between items-start">
-                <div className="flex-1">
+                <div className="flex-1 space-y-3">
                   <div className="flex items-center gap-3">
-                    <h4 className="font-medium text-gray-900">{party.party_name}</h4>
                     <span
                       className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                         party.type === 'Petitioner'
@@ -41,8 +52,34 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
                       {party.type}
                     </span>
                   </div>
-                  {party.advocate_name && (
-                    <p className="text-sm text-gray-600 mt-1">Advocate: {party.advocate_name}</p>
+                  
+                  {isEditing && updateField && cancelEdit && startEditing ? (
+                    <>
+                      <EditableField
+                        value={party.party_name || ''}
+                        isEditing={isEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`)}
+                        onSave={(value: string) => updateField(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`, value)}
+                        onCancel={() => cancelEdit(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`)}
+                        onEdit={() => startEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`)}
+                        label="Party Name"
+                      />
+                      
+                      <EditableField
+                        value={party.advocate_name || ''}
+                        isEditing={isEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`)}
+                        onSave={(value: string) => updateField(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`, value)}
+                        onCancel={() => cancelEdit(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`)}
+                        onEdit={() => startEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`)}
+                        label="Advocate Name"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <h4 className="font-medium text-gray-900">{party.party_name}</h4>
+                      {party.advocate_name && (
+                        <p className="text-sm text-gray-600">Advocate: {party.advocate_name}</p>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

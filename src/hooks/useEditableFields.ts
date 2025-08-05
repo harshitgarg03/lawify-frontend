@@ -26,7 +26,9 @@ export const useEditableFields = ({
 
   // Update editedData when initialData changes (e.g., when API data loads)
   useEffect(() => {
+    console.log('🔄 useEffect triggered with initialData:', initialData)
     if (initialData && Object.keys(initialData).length > 0) {
+      console.log('🔄 Setting editedData and originalData to:', initialData)
       setEditedData(initialData)
       setOriginalData(initialData)
       setHasChanges(false)
@@ -85,6 +87,35 @@ export const useEditableFields = ({
     return current
   }
 
+  // Helper function to format date values for API in dd-mm-yyyy format
+  const formatValueForAPI = (fieldKey: string, value: any): string => {
+    // Check if this is a date field
+    if (fieldKey.includes('date') && value) {
+      try {
+        // If it's already in dd-mm-yyyy format, keep it
+        if (typeof value === 'string' && /^\d{2}-\d{2}-\d{4}$/.test(value)) {
+          return value
+        }
+        // Convert from yyyy-mm-dd (HTML date input) to dd-mm-yyyy
+        if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          const [year, month, day] = value.split('-')
+          return `${day}-${month}-${year}`
+        }
+        // Handle other date formats
+        const date = new Date(value)
+        if (!isNaN(date.getTime())) {
+          const day = date.getDate().toString().padStart(2, '0')
+          const month = (date.getMonth() + 1).toString().padStart(2, '0')
+          const year = date.getFullYear()
+          return `${day}-${month}-${year}`
+        }
+      } catch (error) {
+        console.warn('Error formatting date:', error)
+      }
+    }
+    return String(value)
+  }
+
   const updateField = useCallback(
     async (fieldKey: string, value: any) => {
       console.log('🎯 updateField called with:', { fieldKey, value })
@@ -97,7 +128,9 @@ export const useEditableFields = ({
 
       // Update the local state first
       setEditedData((prev) => {
+        console.log('🎯 Updating local state with:', { fieldKey, value, prevData: prev })
         const newData = setNestedValue(prev, fieldKey, value)
+        console.log('🎯 New local state:', newData)
         setHasChanges(JSON.stringify(newData) !== JSON.stringify(originalData))
         return newData
       })
@@ -113,6 +146,9 @@ export const useEditableFields = ({
         uuidFormat: uuid
       })
 
+      // API calls enabled - testing backend integration
+      console.log('✅ API calls enabled for backend integration')
+      
       if (uuid && tableName) {
         try {
           setIsSaving(true)
@@ -123,13 +159,15 @@ export const useEditableFields = ({
           console.log('🔧 Original Data:', originalData)
 
           const oldValue = getNestedValue(originalData, fieldKey) || ''
+          const formattedValue = formatValueForAPI(fieldKey, value)
           console.log('🔧 Old Value:', oldValue)
           console.log('🔧 New Value:', value)
+          console.log('🔧 Formatted Value:', formattedValue)
 
           const changes: Record<string, FieldChange> = {
             [fieldKey]: {
               old_value: String(oldValue),
-              updated_value: String(value)
+              updated_value: formattedValue
             }
           }
 
@@ -150,7 +188,13 @@ export const useEditableFields = ({
 
           if (response.success) {
             // Update original data to reflect the saved change
-            setOriginalData((prev) => setNestedValue(prev, fieldKey, value))
+            setOriginalData((prev) => {
+              const updated = setNestedValue(prev, fieldKey, value)
+              console.log('🔧 Updated original data:', updated)
+              return updated
+            })
+
+            console.log('🔧 Current edited data after save:', editedData)
 
             if (onSaveSuccess) {
               onSaveSuccess(response.data)
@@ -180,12 +224,19 @@ export const useEditableFields = ({
 
   const cancelEdit = useCallback(
     (fieldKey: string) => {
-      if (initialData) {
-        setEditedData((prev) => ({ ...prev, [fieldKey]: initialData[fieldKey] }))
+      console.log('🚫 cancelEdit called for field:', fieldKey)
+      if (originalData) {
+        const originalValue = getNestedValue(originalData, fieldKey)
+        console.log('🚫 Reverting to original value:', originalValue)
+        setEditedData((prev) => {
+          const reverted = setNestedValue(prev, fieldKey, originalValue)
+          console.log('🚫 Reverted data:', reverted)
+          return reverted
+        })
       }
       stopEditing(fieldKey)
     },
-    [initialData, stopEditing]
+    [originalData, stopEditing]
   )
 
   const saveAllChanges = useCallback(async () => {

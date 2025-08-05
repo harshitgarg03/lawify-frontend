@@ -1,10 +1,17 @@
 import Button from '@components/Button/Button'
 import EditableField from '@components/Form/EditableField'
 
-// Utility function to format date to dd/mm/yyyy
-const formatDate = (dateString: string): string => {
+// Utility function to format date for display (dd/mm/yyyy)
+const formatDateForDisplay = (dateString: string): string => {
   if (!dateString) return '-'
   try {
+    // Handle dd-mm-yyyy format (API format)
+    if (/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
+      const [day, month, year] = dateString.split('-')
+      return `${day}/${month}/${year}`
+    }
+    
+    // Handle other formats
     const date = new Date(dateString)
     if (isNaN(date.getTime())) {
       return dateString
@@ -13,6 +20,27 @@ const formatDate = (dateString: string): string => {
     const month = (date.getMonth() + 1).toString().padStart(2, '0')
     const year = date.getFullYear()
     return `${day}/${month}/${year}`
+  } catch (error) {
+    return dateString
+  }
+}
+
+// Utility function to convert date for HTML date input (yyyy-mm-dd)
+const formatDateForInput = (dateString: string): string => {
+  if (!dateString) return ''
+  try {
+    // Handle dd-mm-yyyy format
+    if (/^\d{2}-\d{2}-\d{4}$/.test(dateString)) {
+      const [day, month, year] = dateString.split('-')
+      return `${year}-${month}-${day}`
+    }
+    
+    // Handle other formats
+    const date = new Date(dateString)
+    if (isNaN(date.getTime())) {
+      return dateString
+    }
+    return date.toISOString().split('T')[0]
   } catch (error) {
     return dateString
   }
@@ -89,8 +117,8 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               <EditableField
                 value={
                   isEditing('filing_date')
-                    ? editedData?.filing_date || ''
-                    : formatDate(editedData?.filing_date || '')
+                    ? formatDateForInput(editedData?.filing_date || '')
+                    : formatDateForDisplay(editedData?.filing_date || '')
                 }
                 isEditing={isEditing('filing_date')}
                 onSave={(value: string) => updateField('filing_date', value)}
@@ -103,8 +131,8 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               <EditableField
                 value={
                   isEditing('registration_date')
-                    ? editedData?.registration_date || ''
-                    : formatDate(editedData?.registration_date || '')
+                    ? formatDateForInput(editedData?.registration_date || '')
+                    : formatDateForDisplay(editedData?.registration_date || '')
                 }
                 isEditing={isEditing('registration_date')}
                 onSave={(value: string) => updateField('registration_date', value)}

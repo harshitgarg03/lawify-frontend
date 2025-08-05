@@ -11,6 +11,12 @@ interface CaseTabsProps {
   setActiveTab: (tab: TabType) => void
   caseData: any
   onOrderClick?: (url: string, orderNum: string, date: string) => void
+  partiesEditingProps?: {
+    isEditing: (field: string) => boolean
+    updateField: (field: string, value: string) => void
+    cancelEdit: (field: string) => void
+    startEditing: (field: string) => void
+  }
 }
 
 const tabConfig = [
@@ -20,7 +26,7 @@ const tabConfig = [
   { id: 'contacts' as TabType, label: 'Parties', icon: FiUsers }
 ]
 
-export const CaseTabs: React.FC<CaseTabsProps> = ({ activeTab, setActiveTab, caseData, onOrderClick }) => {
+export const CaseTabs: React.FC<CaseTabsProps> = ({ activeTab, setActiveTab, caseData, onOrderClick, partiesEditingProps }) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'listings':
@@ -34,6 +40,7 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({ activeTab, setActiveTab, cas
           <CasePartiesTab
             petitioners={caseData.case.petitioners}
             respondents={caseData.case.respondents}
+            {...partiesEditingProps}
           />
         )
       default:
