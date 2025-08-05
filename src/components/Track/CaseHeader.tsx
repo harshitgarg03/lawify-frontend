@@ -53,7 +53,7 @@ export const CaseHeader: React.FC<CaseHeaderProps> = ({
               Registration: {editedData.registration_number}
             </span>
           </div>
-          <Button text="Add/Edit Listing" onClick={() => {}} bg="white" />
+          {/* <Button text="Add/Edit Listing" onClick={() => {}} bg="white" /> */}
         </div>
       </div>
     </div>
