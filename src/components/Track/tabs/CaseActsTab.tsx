@@ -24,7 +24,7 @@ export const CaseActsTab: React.FC<CaseActsTabProps> = ({ acts }) => {
                   <h4 className="font-medium text-gray-900">{act.act_name}</h4>
                   <p className="text-sm text-gray-600 mt-1">{act.section}</p>
                 </div>
-                <Button text="Edit" onClick={() => {}} bg="white" />
+                {/* <Button text="Edit" onClick={() => {}} bg="white" /> */}
               </div>
             </div>
           ))}

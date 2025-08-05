@@ -21,7 +21,7 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Parties</h3>
-        <Button text="Add Party" onClick={() => {}} bg="black" />
+        {/* <Button text="Add Party" onClick={() => {}} bg="black" /> */}
       </div>
       {allParties.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
