@@ -1,6 +1,23 @@
 import Button from '@components/Button/Button'
 import EditableField from '@components/Form/EditableField'
 
+// Utility function to format date to dd/mm/yyyy
+const formatDate = (dateString: string): string => {
+  if (!dateString) return '-'
+  try {
+    const date = new Date(dateString)
+    if (isNaN(date.getTime())) {
+      return dateString
+    }
+    const day = date.getDate().toString().padStart(2, '0')
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const year = date.getFullYear()
+    return `${day}/${month}/${year}`
+  } catch (error) {
+    return dateString
+  }
+}
+
 interface CaseInfoGridProps {
   editedData: any
   isEditing: (field: string) => boolean
@@ -70,21 +87,31 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <EditableField
-                value={editedData.filing_date}
+                value={
+                  isEditing('filing_date')
+                    ? editedData.filing_date
+                    : formatDate(editedData.filing_date)
+                }
                 isEditing={isEditing('filing_date')}
                 onSave={(value: string) => updateField('filing_date', value)}
                 onCancel={() => cancelEdit('filing_date')}
                 onEdit={() => startEditing('filing_date')}
                 label="Filing Date"
+                type="date"
               />
 
               <EditableField
-                value={editedData.registration_date}
+                value={
+                  isEditing('registration_date')
+                    ? editedData.registration_date
+                    : formatDate(editedData.registration_date)
+                }
                 isEditing={isEditing('registration_date')}
                 onSave={(value: string) => updateField('registration_date', value)}
                 onCancel={() => cancelEdit('registration_date')}
                 onEdit={() => startEditing('registration_date')}
                 label="Registration Date"
+                type="date"
               />
             </div>
 

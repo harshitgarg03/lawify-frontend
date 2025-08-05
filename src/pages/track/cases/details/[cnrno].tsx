@@ -72,19 +72,28 @@ const CaseDetailsPage: NextPage = () => {
 
   // Initialize editable fields with transformed case data
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
-    initialData: transformedCaseData?.case,
-    uuid: transformedCaseData?.case?.cnr_number,
+    initialData: transformedCaseData?.case || {},
+    uuid: transformedCaseData?.case?.cnr_number || 'temp-uuid',
     tableName: 'case_details',
     onSave: (data: Record<string, any>) => {
-      console.log('Saving case data:', data)
-      // TODO: Add actual save API call here
+      console.log('Saving case data (will integrate with backend later):', data)
+      // Backend integration will be added here later
+      // For now, the hook handles local state updates
     },
     onSaveSuccess: (response: any) => {
       console.log('Case data saved successfully:', response)
     },
     onSaveError: (error: string) => {
       console.error('Failed to save case data:', error)
+      // Don't show error to user since we're working frontend-only for now
     }
+  })
+
+  // Debug logging
+  console.log('Editable fields initialized:', {
+    editedData,
+    hasData: !!editedData,
+    cnrNumber: transformedCaseData?.case?.cnr_number
   })
 
   // Initialize PDF modal
