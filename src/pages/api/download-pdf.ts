@@ -27,13 +27,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; PDF-Downloader/1.0)',
-      },
+        'User-Agent': 'Mozilla/5.0 (compatible; PDF-Downloader/1.0)'
+      }
     })
 
     if (!response.ok) {
-      return res.status(response.status).json({ 
-        error: `Failed to fetch PDF: ${response.statusText}` 
+      return res.status(response.status).json({
+        error: `Failed to fetch PDF: ${response.statusText}`
       })
     }
 
@@ -53,7 +53,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
     res.setHeader('Pragma', 'no-cache')
     res.setHeader('Expires', '0')
-    
+
     if (contentLength) {
       res.setHeader('Content-Length', contentLength)
     }
@@ -61,18 +61,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Stream the PDF data to the client
     if (response.body) {
       const reader = response.body.getReader()
-      
+
       try {
         while (true) {
           const { done, value } = await reader.read()
-          
+
           if (done) {
             break
           }
-          
+
           res.write(value)
         }
-        
+
         res.end()
       } catch (streamError) {
         console.error('Error streaming PDF:', streamError)
@@ -88,10 +88,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const buffer = Buffer.from(arrayBuffer)
       res.send(buffer)
     }
-
   } catch (error) {
     console.error('Error downloading PDF:', error)
-    
+
     if (!res.headersSent) {
       if (error instanceof TypeError && error.message.includes('fetch')) {
         res.status(500).json({ error: 'Network error: Unable to fetch PDF' })

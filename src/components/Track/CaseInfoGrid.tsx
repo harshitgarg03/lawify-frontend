@@ -1,0 +1,141 @@
+import Button from '@components/Button/Button'
+import EditableField from '@components/Form/EditableField'
+
+interface CaseInfoGridProps {
+  editedData: any
+  isEditing: (field: string) => boolean
+  updateField: (field: string, value: string) => void
+  cancelEdit: (field: string) => void
+  startEditing: (field: string) => void
+}
+
+export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
+  editedData,
+  isEditing,
+  updateField,
+  cancelEdit,
+  startEditing
+}) => {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      {/* Left Column */}
+      <div className="space-y-6">
+        <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+          <h3 className="text-lg font-medium mb-4">Case Information</h3>
+          <div className="space-y-4">
+            <EditableField
+              value={editedData.case_stage}
+              isEditing={isEditing('case_stage')}
+              onSave={(value: string) => updateField('case_stage', value)}
+              onCancel={() => cancelEdit('case_stage')}
+              onEdit={() => startEditing('case_stage')}
+              label="Case Stage"
+            />
+
+            <EditableField
+              value={editedData.case_type}
+              isEditing={isEditing('case_type')}
+              onSave={(value: string) => updateField('case_type', value)}
+              onCancel={() => cancelEdit('case_type')}
+              onEdit={() => startEditing('case_type')}
+              label="Case Type"
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <EditableField
+                value={editedData.court_name}
+                isEditing={isEditing('court_name')}
+                onSave={(value: string) => updateField('court_name', value)}
+                onCancel={() => cancelEdit('court_name')}
+                onEdit={() => startEditing('court_name')}
+                label="Court Name"
+              />
+
+              <EditableField
+                value={editedData.court_number}
+                isEditing={isEditing('court_number')}
+                onSave={(value: string) => updateField('court_number', value)}
+                onCancel={() => cancelEdit('court_number')}
+                onEdit={() => startEditing('court_number')}
+                label="Court Number"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Column */}
+      <div className="space-y-6">
+        <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+          <h3 className="text-lg font-medium mb-4">Important Dates</h3>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <EditableField
+                value={editedData.filing_date}
+                isEditing={isEditing('filing_date')}
+                onSave={(value: string) => updateField('filing_date', value)}
+                onCancel={() => cancelEdit('filing_date')}
+                onEdit={() => startEditing('filing_date')}
+                label="Filing Date"
+              />
+
+              <EditableField
+                value={editedData.registration_date}
+                isEditing={isEditing('registration_date')}
+                onSave={(value: string) => updateField('registration_date', value)}
+                onCancel={() => cancelEdit('registration_date')}
+                onEdit={() => startEditing('registration_date')}
+                label="Registration Date"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <EditableField
+                value={editedData.filing_number}
+                isEditing={isEditing('filing_number')}
+                onSave={(value: string) => updateField('filing_number', value)}
+                onCancel={() => cancelEdit('filing_number')}
+                onEdit={() => startEditing('filing_number')}
+                label="Filing Number"
+              />
+
+              <EditableField
+                value={editedData.registration_number}
+                isEditing={isEditing('registration_number')}
+                onSave={(value: string) => updateField('registration_number', value)}
+                onCancel={() => cancelEdit('registration_number')}
+                onEdit={() => startEditing('registration_number')}
+                label="Registration Number"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-sm text-gray-500 mb-1">Created At</div>
+                <div className="text-sm text-gray-700">
+                  {new Date(editedData.created_at).toLocaleString()}
+                </div>
+              </div>
+              <div>
+                <div className="text-sm text-gray-500 mb-1">Updated At</div>
+                <div className="text-sm text-gray-700">
+                  {new Date(editedData.updated_at).toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-medium">Actions</h3>
+            <Button text="ACTIONS" onClick={() => {}} bg="black" />
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Button text="Raise an Invoice" onClick={() => {}} bg="white" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
