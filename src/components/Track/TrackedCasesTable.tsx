@@ -7,7 +7,7 @@ import { QueueItem } from '@models/caseSearch'
 import CaseQueueStatusBadge from '@components/CaseSearch/CaseQueueStatusBadge'
 import { useRouter } from 'next/router'
 import IconButton from '@components/Button/IconButton'
-import { FaFileExport, FaEye } from 'react-icons/fa6'
+import { FaFileExport } from 'react-icons/fa6'
 
 const TrackedCasesTable: React.FC = () => {
   const router = useRouter()
@@ -19,10 +19,6 @@ const TrackedCasesTable: React.FC = () => {
 
   const handleViewCase = (cnrNumber: string) => {
     router.push(`/track/cases/${cnrNumber}`)
-  }
-
-  const handleViewCaseDetails = (cnrNumber: string) => {
-    router.push(`/track/cases/details/${cnrNumber}`)
   }
 
   // Define table columns
@@ -54,22 +50,14 @@ const TrackedCasesTable: React.FC = () => {
     {
       key: 'actions',
       header: 'Actions',
-      maxWidth: '150px',
+      maxWidth: '100px',
       render: (item: QueueItem) => (
-        <div className="flex gap-2">
-          <IconButton
-            icon={<FaEye />}
-            onClick={() => handleViewCaseDetails(item.cnr_number)}
-            size={5}
-            overrideStyle="hover:bg-blue-100 text-blue-600"
-          />
-          <IconButton
-            icon={<FaFileExport />}
-            onClick={() => handleViewCase(item.cnr_number)}
-            size={5}
-            overrideStyle="hover:bg-gray-100"
-          />
-        </div>
+        <IconButton
+          icon={<FaFileExport />}
+          onClick={() => handleViewCase(item.cnr_number)}
+          size={5}
+          overrideStyle="hover:bg-gray-100"
+        />
       )
     }
   ]
