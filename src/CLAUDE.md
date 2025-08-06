@@ -3,6 +3,7 @@
 ## File Organization Principles
 
 ### Directory Structure Rules
+
 ```
 src/
 ├── api/              # API client functions (max 100 lines each)
@@ -17,6 +18,7 @@ src/
 ```
 
 ### File Naming Conventions
+
 - **Components**: PascalCase (`MessagesList.tsx`)
 - **Hooks**: camelCase with "use" prefix (`useMessages.ts`)
 - **Utilities**: camelCase (`formatDate.ts`)
@@ -26,6 +28,7 @@ src/
 ## TypeScript Standards
 
 ### Interface vs Type Usage
+
 ```typescript
 // Use interfaces for objects that might be extended
 interface ApiResponse<T> {
@@ -40,6 +43,7 @@ type MessageWithId = Message & { id: string }
 ```
 
 ### Strict Typing Requirements
+
 ```typescript
 // ✅ Always define return types for functions
 const formatMessage = (message: string): string => {
@@ -61,6 +65,7 @@ interface ButtonProps {
 ```
 
 ### Import/Export Standards
+
 ```typescript
 // ✅ Use named exports for better tree shaking
 export const MessagesList: React.FC<MessagesListProps> = ({ messages }) => {
@@ -85,6 +90,7 @@ export { MessagesList } from './Messages/MessagesList'
 ## React Component Standards
 
 ### Component Structure Template
+
 ```typescript
 // 1. Imports (grouped and ordered)
 import React, { useState, useCallback } from 'react'
@@ -96,43 +102,37 @@ interface ComponentNameProps {
 }
 
 // 3. Component implementation (max 200 lines total)
-export const ComponentName: React.FC<ComponentNameProps> = ({
-  prop1,
-  prop2
-}) => {
+export const ComponentName: React.FC<ComponentNameProps> = ({ prop1, prop2 }) => {
   // 4. State declarations
   const [state, setState] = useState<StateType>()
-  
+
   // 5. Custom hooks
   const { data, loading } = useCustomHook()
-  
+
   // 6. Event handlers (max 15 lines each)
   const handleClick = useCallback(() => {
     // Implementation
   }, [dependencies])
-  
+
   // 7. Early returns for loading/error states
   if (loading) return <LoadingSpinner />
-  
+
   // 8. Main render (consider extracting if >50 lines)
-  return (
-    <div className="component-wrapper">
-      {/* JSX implementation */}
-    </div>
-  )
+  return <div className="component-wrapper">{/* JSX implementation */}</div>
 }
 ```
 
 ### Custom Hooks Patterns
+
 ```typescript
 // ✅ Extract complex logic into custom hooks
 export const useMessages = (conversationId: string) => {
   const [messages, setMessages] = useState<Message[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   // Implementation details
-  
+
   return {
     messages,
     loading,
@@ -146,14 +146,18 @@ export const useMessages = (conversationId: string) => {
 ## Performance Optimization Patterns
 
 ### Memoization Guidelines
+
 ```typescript
 // ✅ Memo for expensive components
-export const ExpensiveComponent = React.memo<Props>(({ data }) => {
-  // Component implementation
-}, (prevProps, nextProps) => {
-  // Custom comparison if needed
-  return prevProps.data.id === nextProps.data.id
-})
+export const ExpensiveComponent = React.memo<Props>(
+  ({ data }) => {
+    // Component implementation
+  },
+  (prevProps, nextProps) => {
+    // Custom comparison if needed
+    return prevProps.data.id === nextProps.data.id
+  }
+)
 
 // ✅ useMemo for expensive calculations
 const expensiveValue = useMemo(() => {
@@ -161,12 +165,16 @@ const expensiveValue = useMemo(() => {
 }, [data])
 
 // ✅ useCallback for event handlers passed to children
-const handleSubmit = useCallback((formData: FormData) => {
-  // Handle submission
-}, [dependency])
+const handleSubmit = useCallback(
+  (formData: FormData) => {
+    // Handle submission
+  },
+  [dependency]
+)
 ```
 
 ### Bundle Size Considerations
+
 ```typescript
 // ✅ Use dynamic imports for large components
 const HeavyModal = dynamic(() => import('./HeavyModal'), {
@@ -181,6 +189,7 @@ import { debounce } from 'lodash-es'
 ## Error Handling Patterns
 
 ### API Error Handling
+
 ```typescript
 // api/client.ts - Centralized error handling
 export const apiClient = {
@@ -196,11 +205,10 @@ export const apiClient = {
 ```
 
 ### Component Error Boundaries
+
 ```typescript
 // Use error boundaries for component error handling
-export const FeatureErrorBoundary: React.FC<{ children: React.ReactNode }> = ({
-  children
-}) => {
+export const FeatureErrorBoundary: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <ErrorBoundary
       fallback={<ErrorFallback />}
@@ -217,6 +225,7 @@ export const FeatureErrorBoundary: React.FC<{ children: React.ReactNode }> = ({
 ## Code Quality Enforcement
 
 ### Function Complexity Rules
+
 ```typescript
 // ✅ Keep functions under 15 lines
 const processMessage = (message: string): ProcessedMessage => {
@@ -238,12 +247,11 @@ const validateMessage = (message: string): string => {
 ```
 
 ### DRY Principle Application
+
 ```typescript
 // ✅ Extract repeated logic into utilities
 // helpers/api.ts
-export const createApiHandler = <T>(
-  handler: (data: T) => Promise<ApiResponse>
-) => {
+export const createApiHandler = <T>(handler: (data: T) => Promise<ApiResponse>) => {
   return async (data: T) => {
     try {
       const result = await handler(data)
@@ -262,6 +270,7 @@ const handleCaseUpdate = createApiHandler(updateCase)
 ## Testing Integration
 
 ### Component Testing Standards
+
 ```typescript
 // ComponentName.test.tsx
 import { render, screen, fireEvent } from '@testing-library/react'
@@ -272,11 +281,11 @@ describe('ComponentName', () => {
     render(<ComponentName prop1="value" />)
     expect(screen.getByText('Expected text')).toBeInTheDocument()
   })
-  
+
   it('should handle user interactions', () => {
     const mockHandler = jest.fn()
     render(<ComponentName onAction={mockHandler} />)
-    
+
     fireEvent.click(screen.getByRole('button'))
     expect(mockHandler).toHaveBeenCalledTimes(1)
   })
@@ -286,6 +295,7 @@ describe('ComponentName', () => {
 ## Quality Checklist for Every File
 
 ### Before Committing
+
 ```
 [ ] File size under limits (200 lines components, 100 lines utilities)
 [ ] All functions under 15 lines
