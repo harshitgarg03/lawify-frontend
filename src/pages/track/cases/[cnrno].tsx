@@ -52,7 +52,7 @@ const formatDate = (dateString: string): string => {
 }
 
 // Dummy data for testing (commented out - now using real API data)
-// const dummyCaseData = {
+// // const dummyCaseData = {
 //   cnr_number: 'DLCT01-000001-2024',
 //   basic_information: {
 //     case_type: 'Civil Suit',

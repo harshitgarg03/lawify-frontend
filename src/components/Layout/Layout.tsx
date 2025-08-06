@@ -8,7 +8,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@redux/store'
 import TrackSectionSidebar from '@components/Track/TrackSectionSidebar'
 import { toggleSectionSidebarCollapse } from '@redux/slices/configSlice'
-import { FiChevronRight, FiSidebar } from 'react-icons/fi'
+import { FiChevronRight } from 'react-icons/fi'
 
 type LayoutProps = {
   children: ReactNode
