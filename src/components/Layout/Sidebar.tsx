@@ -67,7 +67,7 @@ const Sidebar = () => {
             onClick={() => handleNavigationClick(item)}
             title={isCollapsed ? item.label : ''}
           >
-            <IconButton onClick={() => {}} icon={<item.icon />} size={6} />
+            <IconButton onClick={(e) => e.stopPropagation()} icon={<item.icon />} size={6} />
             {!isCollapsed && <div className="text-sm">{item.label}</div>}
           </div>
         ))}

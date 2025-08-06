@@ -63,14 +63,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const reader = response.body.getReader()
 
       try {
-        while (true) {
-          const { done, value } = await reader.read()
+        let done = false
+        while (!done) {
+          const result = await reader.read()
+          done = result.done
 
-          if (done) {
-            break
+          if (!done && result.value) {
+            res.write(result.value)
           }
-
-          res.write(value)
         }
 
         res.end()

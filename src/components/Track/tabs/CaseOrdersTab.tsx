@@ -17,13 +17,13 @@ export const CaseOrdersTab: React.FC<CaseOrdersTabProps> = ({ orders, onOrderCli
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Orders</h3>
-        <Button text="Add Order" onClick={() => {}} bg="black" />
+        <Button text="Add Order" onClick={() => console.log('Add order clicked')} bg="black" />
       </div>
       {orders && orders.length > 0 ? (
         <div className="space-y-3">
           {orders.map((order, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className={`bg-white border border-border_color-primary rounded-lg p-4 ${
                 order.file_url && order.is_downloaded ? 'cursor-pointer hover:bg-gray-50' : ''
               }`}
@@ -51,29 +51,31 @@ export const CaseOrdersTab: React.FC<CaseOrdersTabProps> = ({ orders, onOrderCli
                   {order.file_url && order.is_downloaded ? (
                     <Button
                       text="Download"
-                      onClick={async (e) => {
-                        e.stopPropagation()
-                        try {
-                          // Fetch the PDF as a blob to force download
-                          const response = await fetch(order.file_url!)
-                          const blob = await response.blob()
-                          
-                          // Create object URL and download
-                          const url = window.URL.createObjectURL(blob)
-                          const link = document.createElement('a')
-                          link.href = url
-                          link.download = `${order.order_number}.pdf`
-                          document.body.appendChild(link)
-                          link.click()
-                          
-                          // Cleanup
-                          document.body.removeChild(link)
-                          window.URL.revokeObjectURL(url)
-                        } catch (error) {
-                          console.error('Download failed:', error)
-                          // Fallback to opening in new tab if fetch fails
-                          window.open(order.file_url, '_blank')
+                      onClick={() => {
+                        const downloadFile = async () => {
+                          try {
+                            // Fetch the PDF as a blob to force download
+                            const response = await fetch(order.file_url!)
+                            const blob = await response.blob()
+
+                            // Create object URL and download
+                            const url = window.URL.createObjectURL(blob)
+                            const link = document.createElement('a')
+                            link.href = url
+                            link.download = `${order.order_number}.pdf`
+                            document.body.appendChild(link)
+                            link.click()
+
+                            // Cleanup
+                            document.body.removeChild(link)
+                            window.URL.revokeObjectURL(url)
+                          } catch (error) {
+                            console.error('Download failed:', error)
+                            // Fallback to opening in new tab if fetch fails
+                            window.open(order.file_url!, '_blank')
+                          }
                         }
+                        downloadFile()
                       }}
                       bg="white"
                     />

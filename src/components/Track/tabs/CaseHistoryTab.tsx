@@ -16,7 +16,11 @@ export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({ history }) => {
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Case History</h3>
         <div className="flex gap-2">
-          <Button text="Add Hearing" onClick={() => {}} bg="black" />
+          <Button
+            text="Add Hearing"
+            onClick={() => console.log('Add hearing clicked')}
+            bg="black"
+          />
         </div>
       </div>
       {history && history.length > 0 ? (

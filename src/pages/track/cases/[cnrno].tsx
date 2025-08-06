@@ -135,9 +135,7 @@ const CaseDetailsPage: NextPage = () => {
   // Initialize editable fields with real API data
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = useEditableFields({
     initialData: caseDetailsResponse?.data?.basic_information,
-    uuid:
-      caseDetailsResponse?.data?.basic_information?.uuid ||
-      generateUUIDFromString(`basic_${caseDetailsResponse?.data?.cnr_number || ''}`), // Use UUID or generate from CNR
+    uuid: generateUUIDFromString(`basic_${caseDetailsResponse?.data?.cnr_number || ''}`), // Generate UUID from CNR
     tableName: 'track__dithstrict__basic_information',
     onSave: (data: Record<string, any>) => {
       console.log('Saving basic information data:', data)
@@ -161,9 +159,7 @@ const CaseDetailsPage: NextPage = () => {
     cancelEdit: cancelPartyEdit
   } = useEditableFields({
     initialData: caseDetailsResponse?.data?.party_information,
-    uuid:
-      caseDetailsResponse?.data?.basic_information?.uuid || // Use the same UUID as basic info since parties belong to the same case
-      generateUUIDFromString(`party_${caseDetailsResponse?.data?.cnr_number || ''}`), // Fallback to generated UUID
+    uuid: generateUUIDFromString(`party_${caseDetailsResponse?.data?.cnr_number || ''}`), // Generate UUID from CNR
     tableName: 'track__district__parties',
     onSave: (data: Record<string, any>) => {
       console.log('Saving party information data:', data)

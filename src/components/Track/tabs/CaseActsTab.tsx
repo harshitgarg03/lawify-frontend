@@ -13,7 +13,7 @@ export const CaseActsTab: React.FC<CaseActsTabProps> = ({ acts }) => {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Acts & Sections</h3>
-        <Button text="Add Act" onClick={() => {}} bg="black" />
+        <Button text="Add Act" onClick={() => console.log('Add act clicked')} bg="black" />
       </div>
       {acts && acts.length > 0 ? (
         <div className="space-y-3">

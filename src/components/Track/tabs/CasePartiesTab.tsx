@@ -16,8 +16,8 @@ interface CasePartiesTabProps {
   startEditing?: (field: string) => void
 }
 
-export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ 
-  petitioners, 
+export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
+  petitioners,
   respondents,
   isEditing,
   updateField,
@@ -52,24 +52,54 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
                       {party.type}
                     </span>
                   </div>
-                  
+
                   {isEditing && updateField && cancelEdit && startEditing ? (
                     <>
                       <EditableField
                         value={party.party_name || ''}
-                        isEditing={isEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`)}
-                        onSave={(value: string) => updateField(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`, value)}
-                        onCancel={() => cancelEdit(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`)}
-                        onEdit={() => startEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.party_name`)}
+                        isEditing={isEditing(
+                          `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
+                        )}
+                        onSave={(value: string) =>
+                          updateField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`,
+                            value
+                          )
+                        }
+                        onCancel={() =>
+                          cancelEdit(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
+                          )
+                        }
+                        onEdit={() =>
+                          startEditing(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
+                          )
+                        }
                         label="Party Name"
                       />
-                      
+
                       <EditableField
                         value={party.advocate_name || ''}
-                        isEditing={isEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`)}
-                        onSave={(value: string) => updateField(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`, value)}
-                        onCancel={() => cancelEdit(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`)}
-                        onEdit={() => startEditing(`${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`)}
+                        isEditing={isEditing(
+                          `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
+                        )}
+                        onSave={(value: string) =>
+                          updateField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`,
+                            value
+                          )
+                        }
+                        onCancel={() =>
+                          cancelEdit(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
+                          )
+                        }
+                        onEdit={() =>
+                          startEditing(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
+                          )
+                        }
                         label="Advocate Name"
                       />
                     </>

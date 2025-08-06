@@ -148,7 +148,7 @@ export const useEditableFields = ({
 
       // API calls enabled - testing backend integration
       console.log('✅ API calls enabled for backend integration')
-      
+
       if (uuid && tableName) {
         try {
           setIsSaving(true)

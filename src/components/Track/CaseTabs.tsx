@@ -26,7 +26,13 @@ const tabConfig = [
   { id: 'contacts' as TabType, label: 'Parties', icon: FiUsers }
 ]
 
-export const CaseTabs: React.FC<CaseTabsProps> = ({ activeTab, setActiveTab, caseData, onOrderClick, partiesEditingProps }) => {
+export const CaseTabs: React.FC<CaseTabsProps> = ({
+  activeTab,
+  setActiveTab,
+  caseData,
+  onOrderClick,
+  partiesEditingProps
+}) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'listings':
