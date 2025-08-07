@@ -1,6 +1,6 @@
 import { NextPage } from 'next'
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import Layout from '@components/Layout/Layout'
 import Button from '@components/Button/Button'
 import { useEditableFields } from '@hooks/useEditableFields'
@@ -17,98 +17,109 @@ const CaseDetailsPage: NextPage = () => {
   const [activeTab, setActiveTab] = useState<TabType>('listings')
 
   // Use real API data
-  const { data: caseDetailsResponse, isLoading: loading, error } = useCaseDetails(cnrno as string)
-  console.log(caseDetailsResponse)
+  const {
+    data: caseDetailsResponse,
+    isLoading: loading,
+    error,
+    refetch
+  } = useCaseDetails(cnrno as string)
+  // console.log(caseDetailsResponse)
 
-  // Transform API data to match expected format
-  const transformedCaseData =
-    caseDetailsResponse?.success && caseDetailsResponse?.data
-      ? {
-          case: {
-            cnr_number: caseDetailsResponse.data.cnr_number,
-            case_type: caseDetailsResponse.data.basic_information?.case_type || '',
-            filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
-            filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
-            registration_number:
-              caseDetailsResponse.data.basic_information?.registration_number || '',
-            registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
-            case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
-            court_name: 'District Court',
-            court_number: '1',
-            id: 1,
-            user_id: 'current_user',
-            created_at:
-              caseDetailsResponse.data.queue_information?.added_at || new Date().toISOString(),
-            updated_at:
-              caseDetailsResponse.data.queue_information?.processed_at || new Date().toISOString(),
-            petitioners:
-              caseDetailsResponse.data.party_information?.petitioners?.map((p) => ({
-                party_name: p.party_name,
-                advocate_name: p.advocate_name || ''
-              })) || [],
-            respondents:
-              caseDetailsResponse.data.party_information?.respondents?.map((r) => ({
-                party_name: r.party_name,
-                advocate_name: r.advocate_name || ''
-              })) || [],
-            acts:
-              caseDetailsResponse.data.acts_and_sections?.map((act) => ({
-                act_name: act.act_name || '',
-                section: act.section || ''
-              })) || [],
-            history:
-              caseDetailsResponse.data.history?.map((h) => ({
-                judge: h.judge || '',
-                purpose: h.purpose || '',
-                hearing_date: h.hearing_date || '',
-                business_date: h.business_date || ''
-              })) || [],
-            orders:
-              caseDetailsResponse.data.orders?.map((order) => ({
-                order_date: order.order_date || '',
-                order_details: order.order_details || '',
-                order_number: order.order_number || '',
-                file_url: order.file_url || '',
-                is_downloaded: order.is_downloaded || false
-              })) || [],
-            ia_statuses: [],
-            transfers:
-              caseDetailsResponse.data.transfers?.map((transfer) => ({
-                registration_number: transfer.registration_number,
-                transfer_date: transfer.transfer_date,
-                from_court: transfer.from_court,
-                to_court: transfer.to_court
-              })) || []
-          }
-        }
-      : null
+  // Transform API data to match expected format - memoized to prevent infinite re-renders
+  const transformedCaseData = useMemo(() => {
+    if (!caseDetailsResponse?.success || !caseDetailsResponse?.data) {
+      return null
+    }
+
+    return {
+      case: {
+        cnr_number: caseDetailsResponse.data.cnr_number,
+        case_type: caseDetailsResponse.data.basic_information?.case_type || '',
+        filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
+        filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
+        registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',
+        registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
+        case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
+        court_name: 'District Court',
+        court_number: '1',
+        id: 1,
+        user_id: 'current_user',
+        created_at: caseDetailsResponse.data.queue_information?.added_at || '',
+        updated_at: caseDetailsResponse.data.queue_information?.processed_at || '',
+        petitioners:
+          caseDetailsResponse.data.party_information?.petitioners?.map((p) => ({
+            party_name: p.party_name,
+            advocate_name: p.advocate_name || ''
+          })) || [],
+        respondents:
+          caseDetailsResponse.data.party_information?.respondents?.map((r) => ({
+            party_name: r.party_name,
+            advocate_name: r.advocate_name || ''
+          })) || [],
+        acts:
+          caseDetailsResponse.data.acts_and_sections?.map((act) => ({
+            act_name: act.act_name || '',
+            section: act.section || ''
+          })) || [],
+        history:
+          caseDetailsResponse.data.history?.map((h) => ({
+            judge: h.judge || '',
+            purpose: h.purpose || '',
+            hearing_date: h.hearing_date || '',
+            business_date: h.business_date || ''
+          })) || [],
+        orders:
+          caseDetailsResponse.data.orders?.map((order) => ({
+            order_date: order.order_date || '',
+            order_details: order.order_details || '',
+            order_number: order.order_number || '',
+            file_url: order.file_url || '',
+            is_downloaded: order.is_downloaded || false
+          })) || [],
+        ia_statuses: [],
+        transfers:
+          caseDetailsResponse.data.transfers?.map((transfer) => ({
+            registration_number: transfer.registration_number,
+            transfer_date: transfer.transfer_date,
+            from_court: transfer.from_court,
+            to_court: transfer.to_court
+          })) || []
+      }
+    }
+  }, [caseDetailsResponse])
+
+  // Memoize the initial data to prevent unnecessary re-renders
+  const basicInfoInitialData = useMemo(() => transformedCaseData?.case || {}, [transformedCaseData])
 
   // Initialize editable fields for basic information section
   const basicInfoEditableFields = useEditableFields({
-    initialData: transformedCaseData?.case || {},
+    initialData: basicInfoInitialData,
     uuid: transformedCaseData?.case?.cnr_number || undefined,
     tableName: 'track__district__basic_information',
-    onSave: (data: Record<string, any>) => {
-      console.log('Saving basic info:', data)
+    onSave: (_data: Record<string, any>) => {
+      // console.log('Saving basic info:', data)
     },
-    onSaveSuccess: (response: any) => {
-      console.log('Basic info saved successfully:', response)
+    onSaveSuccess: (_response: any) => {
+      // console.log('Basic info saved successfully:', response)
     },
     onSaveError: (error: string) => {
       console.error('Failed to save basic info:', error)
     }
   })
 
+  // Memoize the initial data to prevent unnecessary re-renders
+  const partyInfoInitialData = useMemo(() => transformedCaseData?.case || {}, [transformedCaseData])
+
   // Initialize editable fields for party information section
   const partyInfoEditableFields = useEditableFields({
-    initialData: transformedCaseData?.case || {},
+    initialData: partyInfoInitialData,
     uuid: transformedCaseData?.case?.cnr_number || undefined,
     tableName: 'track__district__parties',
-    onSave: (data: Record<string, any>) => {
-      console.log('Saving party info:', data)
+    onSave: (_data: Record<string, any>) => {
+      // console.log('Saving party info:', data)
     },
-    onSaveSuccess: (response: any) => {
-      console.log('Party info saved successfully:', response)
+    onSaveSuccess: (_response: any) => {
+      // console.log('Party info saved successfully:', response)
     },
     onSaveError: (error: string) => {
       console.error('Failed to save party info:', error)
@@ -119,11 +130,11 @@ const CaseDetailsPage: NextPage = () => {
   const { editedData, isEditing, startEditing, updateField, cancelEdit } = basicInfoEditableFields
 
   // Debug logging
-  console.log('Editable fields initialized:', {
-    editedData,
-    hasData: !!editedData,
-    cnrNumber: transformedCaseData?.case?.cnr_number
-  })
+  // console.log('Editable fields initialized:', {
+  //   editedData,
+  //   hasData: !!editedData,
+  //   cnrNumber: transformedCaseData?.case?.cnr_number
+  // })
 
   // Initialize PDF modal
   const { isOpen, pdfUrl, orderNumber, orderDate, openModal, closeModal } = usePDFModal()
@@ -200,6 +211,7 @@ const CaseDetailsPage: NextPage = () => {
             }
           }}
           onOrderClick={openModal}
+          onOrdersRefresh={() => refetch()}
           partiesEditingProps={{
             isEditing: partyInfoEditableFields.isEditing,
             updateField: partyInfoEditableFields.updateField,

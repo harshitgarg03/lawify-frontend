@@ -1,4 +1,3 @@
-import Button from '@components/Button/Button'
 import EditableField from '@components/Form/EditableField'
 
 // Utility function to format date for display (dd/mm/yyyy)
@@ -178,36 +177,6 @@ export const CaseInfoGrid: React.FC<CaseInfoGridProps> = ({
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Bottom Row - Invoice Section (Full Width) */}
-      <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6">
-        <div className="flex justify-between items-center">
-          <h3 className="text-lg font-medium">Invoice</h3>
-          <Button
-            text="Raise an Invoice"
-            onClick={() => console.log('Raise invoice clicked')}
-            bg="black"
-          />
-        </div>
-        <div className="mt-4">
-          {editedData.invoice_data ? (
-            <div className="space-y-2">
-              <div className="text-sm text-gray-600">Invoice Available</div>
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <div className="text-sm font-medium">
-                  Invoice #{editedData.invoice_data.invoice_number}
-                </div>
-                <div className="text-sm text-gray-600">
-                  Amount: {editedData.invoice_data.amount}
-                </div>
-                <div className="text-sm text-gray-600">Date: {editedData.invoice_data.date}</div>
-              </div>
-            </div>
-          ) : (
-            <div className="text-sm text-gray-500">No invoice available</div>
-          )}
         </div>
       </div>
     </div>

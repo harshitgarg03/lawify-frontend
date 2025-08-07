@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import Button from '@components/Button/Button'
 import { FiList } from 'react-icons/fi'
+import AddOrderModal from '@components/Modal/AddOrderModal'
 
 interface CaseOrdersTabProps {
   orders: Array<{
@@ -10,14 +12,23 @@ interface CaseOrdersTabProps {
     is_downloaded: boolean
   }>
   onOrderClick?: (url: string, orderNum: string, date: string) => void
+  cnrNumber?: string
+  onOrdersRefresh?: () => void
 }
 
-export const CaseOrdersTab: React.FC<CaseOrdersTabProps> = ({ orders, onOrderClick }) => {
+export const CaseOrdersTab: React.FC<CaseOrdersTabProps> = ({
+  orders,
+  onOrderClick,
+  cnrNumber = '',
+  onOrdersRefresh
+}) => {
+  const [showAddOrderModal, setShowAddOrderModal] = useState(false)
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Orders</h3>
-        <Button text="Add Order" onClick={() => console.log('Add order clicked')} bg="black" />
+        <Button text="Add Order" onClick={() => setShowAddOrderModal(true)} bg="black" />
       </div>
       {orders && orders.length > 0 ? (
         <div className="space-y-3">
@@ -94,6 +105,14 @@ export const CaseOrdersTab: React.FC<CaseOrdersTabProps> = ({ orders, onOrderCli
           <p className="text-sm text-gray-500 mt-1">Court orders will be displayed here</p>
         </div>
       )}
+
+      {/* Add Order Modal */}
+      <AddOrderModal
+        isOpen={showAddOrderModal}
+        onClose={() => setShowAddOrderModal(false)}
+        cnrNumber={cnrNumber}
+        onOrderAdded={onOrdersRefresh}
+      />
     </div>
   )
 }

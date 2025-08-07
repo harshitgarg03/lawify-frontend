@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { editedInfoService, FieldChange } from '../services/editedInfoService'
 
 interface UseEditableFieldsProps {
@@ -24,15 +24,34 @@ export const useEditableFields = ({
   const [isSaving, setIsSaving] = useState(false)
   const [originalData, setOriginalData] = useState(initialData || {})
 
+  // Track if we've initialized with data to prevent unnecessary updates
+  const initializedRef = useRef(false)
+  const lastInitialDataRef = useRef<Record<string, any> | undefined>(undefined)
+
   // Update editedData when initialData changes (e.g., when API data loads)
   useEffect(() => {
-    console.log('🔄 useEffect triggered with initialData:', initialData)
-    if (initialData && Object.keys(initialData).length > 0) {
-      console.log('🔄 Setting editedData and originalData to:', initialData)
-      setEditedData(initialData)
-      setOriginalData(initialData)
-      setHasChanges(false)
+    // Skip if initialData hasn't actually changed or is empty
+    if (!initialData || Object.keys(initialData).length === 0) {
+      return
     }
+
+    // Skip if this is the same data we already processed
+    if (
+      lastInitialDataRef.current &&
+      JSON.stringify(lastInitialDataRef.current) === JSON.stringify(initialData)
+    ) {
+      return
+    }
+
+    // console.log('🔄 useEffect triggered with initialData:', initialData)
+    // console.log('🔄 Setting editedData and originalData to:', initialData)
+    setEditedData(initialData)
+    setOriginalData(initialData)
+    setHasChanges(false)
+
+    // Track that we've initialized and store the data
+    initializedRef.current = true
+    lastInitialDataRef.current = initialData
   }, [initialData])
 
   const startEditing = useCallback((fieldKey: string) => {
@@ -118,51 +137,51 @@ export const useEditableFields = ({
 
   const updateField = useCallback(
     async (fieldKey: string, value: any) => {
-      console.log('🎯 updateField called with:', { fieldKey, value })
-      console.log('🎯 Current hook state:', {
-        uuid,
-        tableName,
-        hasUuid: !!uuid,
-        hasTableName: !!tableName
-      })
+      // console.log('🎯 updateField called with:', { fieldKey, value })
+      // console.log('🎯 Current hook state:', {
+      //   uuid,
+      //   tableName,
+      //   hasUuid: !!uuid,
+      //   hasTableName: !!tableName
+      // })
 
       // Update the local state first
       setEditedData((prev) => {
-        console.log('🎯 Updating local state with:', { fieldKey, value, prevData: prev })
+        // console.log('🎯 Updating local state with:', { fieldKey, value, prevData: prev })
         const newData = setNestedValue(prev, fieldKey, value)
-        console.log('🎯 New local state:', newData)
+        // console.log('🎯 New local state:', newData)
         setHasChanges(JSON.stringify(newData) !== JSON.stringify(originalData))
         return newData
       })
       stopEditing(fieldKey)
 
       // If we have backend integration configured, save the individual field change
-      console.log('🔍 Backend integration check:', {
-        uuid,
-        tableName,
-        hasUuid: !!uuid,
-        hasTableName: !!tableName,
-        uuidLength: uuid?.length,
-        uuidFormat: uuid
-      })
+      // console.log('🔍 Backend integration check:', {
+      //   uuid,
+      //   tableName,
+      //   hasUuid: !!uuid,
+      //   hasTableName: !!tableName,
+      //   uuidLength: uuid?.length,
+      //   uuidFormat: uuid
+      // })
 
       // API calls enabled - testing backend integration
-      console.log('✅ API calls enabled for backend integration')
+      // console.log('✅ API calls enabled for backend integration')
 
       if (uuid && tableName) {
         try {
           setIsSaving(true)
 
-          console.log('🔧 Preparing to save field:', fieldKey)
-          console.log('🔧 UUID:', uuid)
-          console.log('🔧 Table Name:', tableName)
-          console.log('🔧 Original Data:', originalData)
+          // console.log('🔧 Preparing to save field:', fieldKey)
+          // console.log('🔧 UUID:', uuid)
+          // console.log('🔧 Table Name:', tableName)
+          // console.log('🔧 Original Data:', originalData)
 
           const oldValue = getNestedValue(originalData, fieldKey) || ''
           const formattedValue = formatValueForAPI(fieldKey, value)
-          console.log('🔧 Old Value:', oldValue)
-          console.log('🔧 New Value:', value)
-          console.log('🔧 Formatted Value:', formattedValue)
+          // console.log('🔧 Old Value:', oldValue)
+          // console.log('🔧 New Value:', value)
+          // console.log('🔧 Formatted Value:', formattedValue)
 
           const changes: Record<string, FieldChange> = {
             [fieldKey]: {
@@ -171,12 +190,12 @@ export const useEditableFields = ({
             }
           }
 
-          console.log('🔧 Changes object:', changes)
-          console.log('🔧 About to call API with payload:', {
-            uuid,
-            changes,
-            table_name: tableName
-          })
+          // console.log('🔧 Changes object:', changes)
+          // console.log('🔧 About to call API with payload:', {
+          //   uuid,
+          //   changes,
+          //   table_name: tableName
+          // })
 
           const response = await editedInfoService.saveEditedInfo({
             uuid,
@@ -184,17 +203,17 @@ export const useEditableFields = ({
             table_name: tableName
           })
 
-          console.log('🔧 API Response received:', response)
+          // console.log('🔧 API Response received:', response)
 
           if (response.success) {
             // Update original data to reflect the saved change
             setOriginalData((prev) => {
               const updated = setNestedValue(prev, fieldKey, value)
-              console.log('🔧 Updated original data:', updated)
+              // console.log('🔧 Updated original data:', updated)
               return updated
             })
 
-            console.log('🔧 Current edited data after save:', editedData)
+            // console.log('🔧 Current edited data after save:', editedData)
 
             if (onSaveSuccess) {
               onSaveSuccess(response.data)
@@ -224,13 +243,13 @@ export const useEditableFields = ({
 
   const cancelEdit = useCallback(
     (fieldKey: string) => {
-      console.log('🚫 cancelEdit called for field:', fieldKey)
+      // console.log('🚫 cancelEdit called for field:', fieldKey)
       if (originalData) {
         const originalValue = getNestedValue(originalData, fieldKey)
-        console.log('🚫 Reverting to original value:', originalValue)
+        // console.log('🚫 Reverting to original value:', originalValue)
         setEditedData((prev) => {
           const reverted = setNestedValue(prev, fieldKey, originalValue)
-          console.log('🚫 Reverted data:', reverted)
+          // console.log('🚫 Reverted data:', reverted)
           return reverted
         })
       }
