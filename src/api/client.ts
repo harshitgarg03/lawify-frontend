@@ -1,7 +1,8 @@
 import axios, { AxiosInstance, AxiosError, AxiosResponse } from 'axios'
-import { getAPIBaseURL } from '@constants/env.constants'
+import { getAPIBaseURL, getWorkflowsAPIBaseURL } from '@constants/env.constants'
 
 const API_BASE_URL = getAPIBaseURL()
+const WORKFLOWS_API_BASE_URL = getWorkflowsAPIBaseURL()
 
 interface ApiErrorResponse {
   message?: string
@@ -52,6 +53,16 @@ export const publicClient: AxiosInstance = axios.create({
 // Private API client - with automatic token authentication
 export const privateClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 30000,
+  headers: {
+    'Content-Type': 'application/json',
+    accept: 'application/json'
+  }
+})
+
+// Dedicated client for workflows/agents service (separate base URL)
+export const workflowsClient: AxiosInstance = axios.create({
+  baseURL: WORKFLOWS_API_BASE_URL,
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
@@ -168,3 +179,4 @@ const errorInterceptor = (error: AxiosError) => {
 // Add error handling to both clients
 publicClient.interceptors.response.use(responseInterceptor, errorInterceptor)
 privateClient.interceptors.response.use(responseInterceptor, errorInterceptor)
+workflowsClient.interceptors.response.use(responseInterceptor, errorInterceptor)
