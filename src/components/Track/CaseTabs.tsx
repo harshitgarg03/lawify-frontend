@@ -1,16 +1,18 @@
-import { FiFileText, FiUsers, FiEdit3, FiList } from 'react-icons/fi'
+import { FiFileText, FiUsers, FiEdit3, FiList, FiDollarSign } from 'react-icons/fi'
 import { CaseHistoryTab } from './tabs/CaseHistoryTab'
 import { CaseOrdersTab } from './tabs/CaseOrdersTab'
 import { CaseActsTab } from './tabs/CaseActsTab'
 import { CasePartiesTab } from './tabs/CasePartiesTab'
+import { CaseInvoiceTab } from './tabs/CaseInvoiceTab'
 
-export type TabType = 'listings' | 'orders' | 'acts' | 'contacts'
+export type TabType = 'listings' | 'orders' | 'acts' | 'contacts' | 'invoices'
 
 interface CaseTabsProps {
   activeTab: TabType
   setActiveTab: (tab: TabType) => void
   caseData: any
   onOrderClick?: (url: string, orderNum: string, date: string) => void
+  onOrdersRefresh?: () => void
   partiesEditingProps?: {
     isEditing: (field: string) => boolean
     updateField: (field: string, value: string) => void
@@ -23,7 +25,8 @@ const tabConfig = [
   { id: 'listings' as TabType, label: 'History', icon: FiFileText },
   { id: 'orders' as TabType, label: 'Orders', icon: FiList },
   { id: 'acts' as TabType, label: 'Acts & Sections', icon: FiEdit3 },
-  { id: 'contacts' as TabType, label: 'Parties', icon: FiUsers }
+  { id: 'contacts' as TabType, label: 'Parties', icon: FiUsers },
+  { id: 'invoices' as TabType, label: 'Invoices', icon: FiDollarSign }
 ]
 
 export const CaseTabs: React.FC<CaseTabsProps> = ({
@@ -31,6 +34,7 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
   setActiveTab,
   caseData,
   onOrderClick,
+  onOrdersRefresh,
   partiesEditingProps
 }) => {
   const renderTabContent = () => {
@@ -38,7 +42,14 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
       case 'listings':
         return <CaseHistoryTab history={caseData.case.history} />
       case 'orders':
-        return <CaseOrdersTab orders={caseData.case.orders} onOrderClick={onOrderClick} />
+        return (
+          <CaseOrdersTab
+            orders={caseData.case.orders}
+            onOrderClick={onOrderClick}
+            cnrNumber={caseData.case.cnr_number}
+            onOrdersRefresh={onOrdersRefresh}
+          />
+        )
       case 'acts':
         return <CaseActsTab acts={caseData.case.acts} />
       case 'contacts':
@@ -47,6 +58,15 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
             petitioners={caseData.case.petitioners}
             respondents={caseData.case.respondents}
             {...partiesEditingProps}
+          />
+        )
+      case 'invoices':
+        return (
+          <CaseInvoiceTab
+            invoiceData={caseData.case.invoice_data}
+            onRaiseInvoice={() =>
+              console.log('Raise invoice clicked for case:', caseData.case.cnr_number)
+            }
           />
         )
       default:
