@@ -426,7 +426,9 @@ export const useHighCourtBenches = (stateId: number | null) => {
 // Case Details API Functions
 export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetailsResponse> => {
   try {
-    const response = await privateClient.get<CaseDetailsResponse>(`/case-details/optimized/${cnrNumber}`)
+    const response = await privateClient.get<CaseDetailsResponse>(
+      `/case-details/optimized/${cnrNumber}`
+    )
 
     return response.data
   } catch (error) {
@@ -502,7 +504,7 @@ export const useManualRefetch = (options?: {
       queryClient.invalidateQueries({ queryKey: ['caseDetails'] })
       // Invalidate user queue
       queryClient.invalidateQueries({ queryKey: ['userCaseQueue'] })
-      
+
       // Call custom success handler if provided
       if (options?.onSuccess) {
         options.onSuccess(data)
@@ -510,7 +512,7 @@ export const useManualRefetch = (options?: {
     },
     onError: (error) => {
       console.error('Manual refetch mutation error:', error)
-      
+
       // Call custom error handler if provided
       if (options?.onError) {
         options.onError(error)

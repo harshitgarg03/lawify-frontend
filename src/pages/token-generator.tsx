@@ -22,12 +22,12 @@ const TokenGenerator: NextPage = () => {
     try {
       console.log('🔑 Generating long-term token...')
       const longTermToken = await getToken({ template: 'long-term-testing-token' })
-      
+
       if (longTermToken) {
         console.log('✅ Token generated successfully')
         console.log('Token preview:', `${longTermToken.substring(0, 50)}...`)
         setToken(longTermToken)
-        
+
         // Auto-copy to clipboard
         await navigator.clipboard.writeText(longTermToken)
         setCopied(true)
@@ -80,9 +80,16 @@ const TokenGenerator: NextPage = () => {
           <div className="bg-blue-50 rounded-lg p-4 mb-6">
             <h2 className="text-lg font-semibold text-blue-900 mb-2">Current User</h2>
             <div className="space-y-1 text-sm">
-              <p><span className="font-medium">User ID:</span> {user?.id}</p>
-              <p><span className="font-medium">Email:</span> {user?.primaryEmailAddress?.emailAddress}</p>
-              <p><span className="font-medium">Name:</span> {user?.firstName} {user?.lastName}</p>
+              <p>
+                <span className="font-medium">User ID:</span> {user?.id}
+              </p>
+              <p>
+                <span className="font-medium">Email:</span>{' '}
+                {user?.primaryEmailAddress?.emailAddress}
+              </p>
+              <p>
+                <span className="font-medium">Name:</span> {user?.firstName} {user?.lastName}
+              </p>
             </div>
           </div>
 
@@ -92,9 +99,7 @@ const TokenGenerator: NextPage = () => {
               onClick={generateToken}
               disabled={loading}
               className={`w-full py-3 px-6 rounded-lg font-medium text-white transition-colors ${
-                loading
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-green-600 hover:bg-green-700'
+                loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'
               }`}
             >
               {loading ? 'Generating Token...' : 'Generate Long-term Token'}
@@ -120,11 +125,11 @@ const TokenGenerator: NextPage = () => {
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-center mb-2">
                   <div className="text-green-400 mr-3">✅</div>
-                  <h3 className="text-sm font-medium text-green-800">Token Generated Successfully</h3>
+                  <h3 className="text-sm font-medium text-green-800">
+                    Token Generated Successfully
+                  </h3>
                 </div>
-                {copied && (
-                  <p className="text-sm text-green-700">Token copied to clipboard!</p>
-                )}
+                {copied && <p className="text-sm text-green-700">Token copied to clipboard!</p>}
               </div>
 
               {/* Token Preview */}
@@ -150,7 +155,12 @@ const TokenGenerator: NextPage = () => {
                   <li>• This token expires in ~10 years</li>
                   <li>• Only use for testing purposes</li>
                   <li>• Store securely and don't share publicly</li>
-                  <li>• Use in API requests: <code className="bg-yellow-100 px-1 rounded">Authorization: Bearer {token.substring(0, 20)}...</code></li>
+                  <li>
+                    • Use in API requests:{' '}
+                    <code className="bg-yellow-100 px-1 rounded">
+                      Authorization: Bearer {token.substring(0, 20)}...
+                    </code>
+                  </li>
                 </ul>
               </div>
 
@@ -162,14 +172,21 @@ const TokenGenerator: NextPage = () => {
                     <p className="text-sm font-medium text-gray-700 mb-1">Test with backend API:</p>
                     <code className="block bg-gray-800 text-green-400 text-xs p-2 rounded font-mono overflow-x-auto">
                       curl -H "Authorization: Bearer {token.substring(0, 20)}..." \{'\n'}
-                      {"     "}http://localhost:8000/api/v1/users/me
+                      {'     '}http://localhost:8000/api/v1/users/me
                     </code>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-700 mb-1">Or test with Postman/Insomnia:</p>
+                    <p className="text-sm font-medium text-gray-700 mb-1">
+                      Or test with Postman/Insomnia:
+                    </p>
                     <div className="bg-gray-100 p-2 rounded text-xs">
-                      <div><span className="font-medium">Header:</span> Authorization</div>
-                      <div><span className="font-medium">Value:</span> Bearer {token.substring(0, 30)}...</div>
+                      <div>
+                        <span className="font-medium">Header:</span> Authorization
+                      </div>
+                      <div>
+                        <span className="font-medium">Value:</span> Bearer {token.substring(0, 30)}
+                        ...
+                      </div>
                     </div>
                   </div>
                 </div>

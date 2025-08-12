@@ -95,7 +95,7 @@ class ClerkTokenManager {
   private async fetchTokenFromClerk(): Promise<string | null> {
     try {
       console.log('🔍 [DEBUG] Starting token retrieval process...')
-      
+
       // Check if we're in browser environment
       if (typeof window === 'undefined') {
         console.log('❌ [DEBUG] Not in browser environment')
@@ -125,7 +125,10 @@ class ClerkTokenManager {
       console.log('🔍 [DEBUG] Direct token exists:', !!directToken)
       if (!clerkInstance && directToken) {
         console.log('✅ [DEBUG] Found token via __clerk_db_jwt')
-        console.log('🔍 [DEBUG] Token preview:', directToken ? `${directToken.substring(0, 20)}...` : 'null')
+        console.log(
+          '🔍 [DEBUG] Token preview:',
+          directToken ? `${directToken.substring(0, 20)}...` : 'null'
+        )
         return directToken
       }
 
