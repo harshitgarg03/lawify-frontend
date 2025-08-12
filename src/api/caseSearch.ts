@@ -26,8 +26,8 @@ export interface ManualRefetchParams {
   operation_type: 'update'
   court_type: 'districtcourt'
   case_number: string
-  user_id: string
   case_details: Record<string, any>
+  court_code: number
   state_code: number
   court_complex_code: number
 }

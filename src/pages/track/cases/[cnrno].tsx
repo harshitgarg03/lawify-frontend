@@ -179,8 +179,8 @@ const CaseDetailsPage: NextPage = () => {
       operation_type: 'update' as const,
       court_type: 'districtcourt' as const,
       case_number: cnrno as string,
-      user_id: clerkUserId,
       case_details: {},
+      court_code: 0,
       state_code: 0,
       court_complex_code: 0
     }
