@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useAuth } from '@clerk/nextjs'
+import { useAuth, useUser } from '@clerk/nextjs'
 import { NextPage } from 'next'
 
 const TokenGenerator: NextPage = () => {
-  const { getToken, isSignedIn, user } = useAuth()
+  const { getToken, isSignedIn } = useAuth()
+  const { user } = useUser()
   const [token, setToken] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string>('')
