@@ -36,12 +36,19 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
   caseData,
   onOrderClick,
   onOrdersRefresh,
+  onHistoryRefresh,
   partiesEditingProps
 }) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'listings':
-        return <CaseHistoryTab history={caseData.case.history} />
+        return (
+          <CaseHistoryTab 
+            history={caseData.case.history}
+            cnrNumber={caseData.case.cnr_number}
+            onHistoryRefresh={onHistoryRefresh}
+          />
+        )
       case 'orders':
         return (
           <CaseOrdersTab
