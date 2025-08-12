@@ -13,6 +13,8 @@ import { usePDFModal } from '@hooks/usePDFModal'
 import { useCaseDetails, useManualRefetch } from '@api/caseSearch'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { useToast } from '@apideck/components'
+import { createSuccessToast, createErrorToast } from '@helpers/toast'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
@@ -21,6 +23,9 @@ const CaseDetailsPage: NextPage = () => {
 
   // Get user ID from Redux
   const { clerkUserId } = useSelector((state: RootState) => state.user)
+  
+  // Toast hook
+  const { addToast } = useToast()
 
   // Use real API data
   const {
@@ -30,13 +35,18 @@ const CaseDetailsPage: NextPage = () => {
     refetch
   } = useCaseDetails(cnrno as string)
 
-  // Manual refetch hook
+  // Manual refetch hook with custom handlers
   const {
     mutate: triggerRefetch,
-    isPending: isRefetching,
-    error: refetchError,
-    isSuccess: refetchSuccess
-  } = useManualRefetch()
+    isPending: isRefetching
+  } = useManualRefetch({
+    onSuccess: () => {
+      createSuccessToast(addToast, 'Refetch request submitted successfully. Data will be updated shortly.')
+    },
+    onError: (error: any) => {
+      createErrorToast(addToast, `Failed to submit refetch request: ${error.message || 'Unknown error'}`)
+    }
+  })
   // console.log(caseDetailsResponse)
 
   // Transform API data to match expected format - memoized to prevent infinite re-renders
@@ -242,18 +252,6 @@ const CaseDetailsPage: NextPage = () => {
           />
         </div>
 
-        {/* Status Messages */}
-        {refetchSuccess && (
-          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-green-800">
-            ✅ Refetch request submitted successfully. Data will be updated shortly.
-          </div>
-        )}
-
-        {refetchError && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-800">
-            ❌ Failed to submit refetch request: {refetchError.message}
-          </div>
-        )}
 
         <CaseHeader
           editedData={editedData}

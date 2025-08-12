@@ -488,7 +488,10 @@ export const manualRefetchCaseData = async (
   }
 }
 
-export const useManualRefetch = () => {
+export const useManualRefetch = (options?: {
+  onSuccess?: (data: ManualRefetchResponse) => void
+  onError?: (error: any) => void
+}) => {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -499,9 +502,19 @@ export const useManualRefetch = () => {
       queryClient.invalidateQueries({ queryKey: ['caseDetails'] })
       // Invalidate user queue
       queryClient.invalidateQueries({ queryKey: ['userCaseQueue'] })
+      
+      // Call custom success handler if provided
+      if (options?.onSuccess) {
+        options.onSuccess(data)
+      }
     },
     onError: (error) => {
       console.error('Manual refetch mutation error:', error)
+      
+      // Call custom error handler if provided
+      if (options?.onError) {
+        options.onError(error)
+      }
     }
   })
 }
