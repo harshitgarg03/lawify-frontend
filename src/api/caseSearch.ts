@@ -426,7 +426,7 @@ export const useHighCourtBenches = (stateId: number | null) => {
 // Case Details API Functions
 export const fetchCaseDetails = async (cnrNumber: string): Promise<CaseDetailsResponse> => {
   try {
-    const response = await privateClient.get<CaseDetailsResponse>(`/case-details/${cnrNumber}`)
+    const response = await privateClient.get<CaseDetailsResponse>(`/case-details/optimized/${cnrNumber}`)
 
     return response.data
   } catch (error) {
