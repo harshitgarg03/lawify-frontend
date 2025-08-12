@@ -13,6 +13,7 @@ interface CaseTabsProps {
   caseData: any
   onOrderClick?: (url: string, orderNum: string, date: string) => void
   onOrdersRefresh?: () => void
+  onHistoryRefresh?: () => void
   partiesEditingProps?: {
     isEditing: (field: string) => boolean
     updateField: (field: string, value: string) => void

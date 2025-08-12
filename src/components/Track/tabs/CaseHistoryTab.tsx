@@ -61,6 +61,14 @@ export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({
           </p>
         </div>
       )}
+
+      {/* Add Hearing Modal */}
+      <AddHearingModal
+        isOpen={showAddHearingModal}
+        onClose={() => setShowAddHearingModal(false)}
+        cnrNumber={cnrNumber}
+        onHearingAdded={onHistoryRefresh}
+      />
     </div>
   )
 }
