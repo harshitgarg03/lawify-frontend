@@ -46,6 +46,14 @@ export const CaseActsTab: React.FC<CaseActsTabProps> = ({
           <p className="text-sm text-gray-500 mt-1">Acts and sections will appear here</p>
         </div>
       )}
+
+      {/* Add Act Modal */}
+      <AddActModal
+        isOpen={showAddActModal}
+        onClose={() => setShowAddActModal(false)}
+        cnrNumber={cnrNumber}
+        onActAdded={onActsRefresh}
+      />
     </div>
   )
 }
