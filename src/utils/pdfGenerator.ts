@@ -3,12 +3,11 @@ import { CalendarCase } from '../data/mockCalendarData'
 export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCase[]) => {
   // Create a print-friendly HTML version
   const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
+    // Format as dd-mm-yyyy
+    const day = date.getDate().toString().padStart(2, '0')
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const year = date.getFullYear()
+    return `${day}-${month}-${year}`
   }
 
   const formatTime = (timeString?: string) => {
@@ -40,90 +39,65 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
             
             body {
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                line-height: 1.6;
+                line-height: 1.4;
                 color: #1f2937;
-                padding: 40px;
+                padding: 20px;
                 background: white;
+                font-size: 12px;
             }
             
             .header {
                 text-align: center;
-                border-bottom: 3px solid #2563eb;
-                padding-bottom: 30px;
-                margin-bottom: 40px;
+                border-bottom: 2px solid #2563eb;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
             }
             
             .header h1 {
-                font-size: 28px;
+                font-size: 18px;
                 font-weight: bold;
                 color: #2563eb;
-                margin-bottom: 10px;
+                margin-bottom: 8px;
             }
             
             .header .date-generated {
-                font-size: 12px;
+                font-size: 10px;
                 color: #6b7280;
-            }
-            
-            .stats {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 20px;
-                margin-bottom: 40px;
-            }
-            
-            .stat-card {
-                background: #f8fafc;
-                padding: 20px;
-                border-radius: 8px;
-                text-align: center;
-                border: 1px solid #e5e7eb;
-            }
-            
-            .stat-number {
-                font-size: 24px;
-                font-weight: bold;
-                color: #2563eb;
-            }
-            
-            .stat-label {
-                font-size: 12px;
-                color: #6b7280;
-                margin-top: 5px;
             }
             
             .case-item {
                 border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                padding: 30px;
-                margin-bottom: 30px;
+                border-radius: 6px;
+                padding: 12px;
+                margin-bottom: 8px;
                 page-break-inside: avoid;
+                break-inside: avoid;
             }
             
             .case-header {
                 display: flex;
                 justify-content: space-between;
                 align-items: start;
-                margin-bottom: 20px;
+                margin-bottom: 8px;
                 border-bottom: 1px solid #f3f4f6;
-                padding-bottom: 15px;
+                padding-bottom: 6px;
             }
             
             .case-number {
-                font-size: 18px;
+                font-size: 13px;
                 font-weight: 600;
-                margin-bottom: 5px;
+                margin-bottom: 2px;
             }
             
             .cnr-number {
-                font-size: 12px;
+                font-size: 10px;
                 color: #2563eb;
                 font-family: monospace;
                 font-weight: 500;
             }
             
             .case-type {
-                font-size: 14px;
+                font-size: 11px;
                 color: #374151;
                 font-weight: 500;
             }
@@ -131,20 +105,20 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
             .parties {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
-                gap: 30px;
-                margin-bottom: 20px;
+                gap: 15px;
+                margin-bottom: 8px;
             }
             
             .party-section h4 {
-                font-size: 14px;
+                font-size: 11px;
                 font-weight: 600;
                 color: #374151;
-                margin-bottom: 10px;
+                margin-bottom: 4px;
             }
             
             .party-item {
-                margin-bottom: 8px;
-                font-size: 13px;
+                margin-bottom: 3px;
+                font-size: 10px;
             }
             
             .party-name {
@@ -153,31 +127,31 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
             }
             
             .advocate-name {
-                font-size: 11px;
+                font-size: 9px;
                 color: #6b7280;
-                margin-left: 10px;
+                margin-left: 8px;
             }
             
             .hearing-details {
                 background: #f9fafb;
-                border-radius: 6px;
-                padding: 15px;
-                margin-bottom: 15px;
+                border-radius: 4px;
+                padding: 6px;
+                margin-bottom: 6px;
             }
             
             .hearing-details h4 {
-                font-size: 13px;
+                font-size: 10px;
                 font-weight: 600;
                 color: #374151;
-                margin-bottom: 8px;
+                margin-bottom: 4px;
             }
             
             .hearing-item {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                margin-bottom: 8px;
-                font-size: 12px;
+                margin-bottom: 3px;
+                font-size: 9px;
             }
             
             .hearing-purpose {
@@ -190,52 +164,60 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
             }
             
             .judge-info {
-                font-size: 11px;
+                font-size: 9px;
                 color: #6b7280;
-                margin-top: 4px;
+                margin-top: 2px;
             }
             
             .orders-section {
-                margin-top: 15px;
+                margin-top: 6px;
             }
             
             .orders-section h4 {
-                font-size: 13px;
+                font-size: 10px;
                 font-weight: 600;
                 color: #374151;
-                margin-bottom: 8px;
+                margin-bottom: 3px;
             }
             
             .order-info {
-                font-size: 11px;
+                font-size: 9px;
                 color: #6b7280;
-                line-height: 1.4;
+                line-height: 1.3;
             }
             
             .no-cases {
                 text-align: center;
-                padding: 60px 20px;
+                padding: 30px 20px;
                 color: #6b7280;
+                font-size: 12px;
             }
             
             .footer {
-                margin-top: 60px;
-                padding-top: 30px;
+                margin-top: 20px;
+                padding-top: 10px;
                 border-top: 1px solid #e5e7eb;
                 text-align: center;
-                font-size: 11px;
+                font-size: 9px;
                 color: #6b7280;
-                line-height: 1.5;
+                line-height: 1.3;
             }
             
             @media print {
                 body {
-                    padding: 20px;
+                    padding: 15px;
+                    font-size: 11px;
                 }
                 
                 .case-item {
                     page-break-inside: avoid;
                     break-inside: avoid;
+                    margin-bottom: 6px;
+                }
+                
+                .header {
+                    margin-bottom: 15px;
+                    padding-bottom: 10px;
                 }
             }
         </style>
@@ -244,21 +226,6 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
         <div class="header">
             <h1>${formatDate(selectedDate)}</h1>
             <div class="date-generated">Generated on ${new Date().toLocaleString()}</div>
-        </div>
-        
-        <div class="stats">
-            <div class="stat-card">
-                <div class="stat-number">${cases.length}</div>
-                <div class="stat-label">Total Cases</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number">${cases.filter(c => c.orders.length > 0).length}</div>
-                <div class="stat-label">With Orders</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number">${cases.filter(c => c.history.some(h => h.hearing_date === selectedDate.toISOString().split('T')[0])).length}</div>
-                <div class="stat-label">Hearings Today</div>
-            </div>
         </div>
         
         ${cases.length === 0 ? `

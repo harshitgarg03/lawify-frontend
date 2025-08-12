@@ -22,12 +22,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   if (!isOpen) return null
 
   const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
+    // Format as dd-mm-yyyy to match PDF
+    const day = date.getDate().toString().padStart(2, '0')
+    const month = (date.getMonth() + 1).toString().padStart(2, '0')
+    const year = date.getFullYear()
+    return `${day}-${month}-${year}`
   }
 
   const formatTime = (timeString?: string) => {
@@ -81,43 +80,17 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               style={{ width: '210mm', minHeight: '297mm' }}
             >
               {/* Document Header */}
-              <div className="text-center border-b-2 border-blue-600 pb-6 mb-8">
-                <div className="flex items-center justify-center space-x-3 mb-4">
-                  <div className="p-3 bg-blue-100 rounded-full">
-                    <Calendar className="h-8 w-8 text-blue-600" />
+              <div className="text-center border-b-2 border-blue-600 pb-4 mb-6">
+                <div className="flex items-center justify-center space-x-3 mb-3">
+                  <div className="p-2 bg-blue-100 rounded-full">
+                    <Calendar className="h-6 w-6 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-blue-600">{formatDate(selectedDate)}</p>
+                    <p className="text-lg font-bold text-blue-600">{formatDate(selectedDate)}</p>
                   </div>
                 </div>
-                <div className="text-sm text-gray-500">
+                <div className="text-xs text-gray-500">
                   Generated on {new Date().toLocaleString()}
-                </div>
-              </div>
-
-              {/* Summary Stats */}
-              <div className="grid grid-cols-3 gap-4 mb-8">
-                <div className="bg-blue-50 p-4 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-blue-600">{cases.length}</div>
-                  <div className="text-sm text-gray-600">Total Cases</div>
-                </div>
-                <div className="bg-green-50 p-4 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-green-600">
-                    {cases.filter((c) => c.orders.length > 0).length}
-                  </div>
-                  <div className="text-sm text-gray-600">With Orders</div>
-                </div>
-                <div className="bg-orange-50 p-4 rounded-lg text-center">
-                  <div className="text-2xl font-bold text-orange-600">
-                    {
-                      cases.filter((c) =>
-                        c.history.some(
-                          (h) => h.hearing_date === selectedDate.toISOString().split('T')[0]
-                        )
-                      ).length
-                    }
-                  </div>
-                  <div className="text-sm text-gray-600">Hearings Today</div>
                 </div>
               </div>
 
@@ -131,35 +104,35 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                   <p className="text-gray-600">No cases are scheduled for this date.</p>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-3">
                   {cases.map((caseItem, index) => (
                     <div
                       key={caseItem.id}
-                      className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow duration-200"
+                      className="border border-gray-200 rounded-lg p-3 hover:shadow-md transition-shadow duration-200"
                     >
                       {/* Case Header */}
-                      <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-start justify-between mb-2 border-b border-gray-100 pb-2">
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-800 mb-1">
+                          <h3 className="text-sm font-semibold text-gray-800 mb-1">
                             Case #{index + 1}
                           </h3>
-                          <p className="text-sm text-blue-600 font-mono">{caseItem.cnr_number}</p>
+                          <p className="text-xs text-blue-600 font-mono">{caseItem.cnr_number}</p>
                         </div>
                         <div className="text-right">
-                          <div className="text-sm text-gray-500">Case Type</div>
-                          <div className="font-medium text-gray-800">{caseItem.case_type}</div>
+                          <div className="text-xs text-gray-500">Case Type</div>
+                          <div className="text-xs font-medium text-gray-800">{caseItem.case_type}</div>
                         </div>
                       </div>
 
                       {/* Parties */}
-                      <div className="grid grid-cols-2 gap-6 mb-4">
+                      <div className="grid grid-cols-2 gap-4 mb-2">
                         <div>
-                          <h4 className="text-sm font-medium text-gray-700 mb-2">Petitioners</h4>
+                          <h4 className="text-xs font-medium text-gray-700 mb-1">Petitioners</h4>
                           {caseItem.petitioners.map((petitioner, idx) => (
-                            <div key={idx} className="text-sm text-gray-600 mb-1">
+                            <div key={idx} className="text-xs text-gray-600 mb-1">
                               <div className="font-medium">{petitioner.party_name}</div>
                               {petitioner.advocate_name && (
-                                <div className="text-xs text-gray-500">
+                                <div className="text-xs text-gray-400">
                                   Advocate: {petitioner.advocate_name}
                                 </div>
                               )}
@@ -167,12 +140,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                           ))}
                         </div>
                         <div>
-                          <h4 className="text-sm font-medium text-gray-700 mb-2">Respondents</h4>
+                          <h4 className="text-xs font-medium text-gray-700 mb-1">Respondents</h4>
                           {caseItem.respondents.map((respondent, idx) => (
-                            <div key={idx} className="text-sm text-gray-600 mb-1">
+                            <div key={idx} className="text-xs text-gray-600 mb-1">
                               <div className="font-medium">{respondent.party_name}</div>
                               {respondent.advocate_name && (
-                                <div className="text-xs text-gray-500">
+                                <div className="text-xs text-gray-400">
                                   Advocate: {respondent.advocate_name}
                                 </div>
                               )}
@@ -183,12 +156,12 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
                       {/* Hearing Details */}
                       {caseItem.history.length > 0 && (
-                        <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                          <h4 className="text-sm font-medium text-gray-700 mb-2">
+                        <div className="bg-gray-50 rounded-md p-2 mb-2">
+                          <h4 className="text-xs font-medium text-gray-700 mb-1">
                             Hearing Details
                           </h4>
                           {caseItem.history.map((hearing, idx) => (
-                            <div key={idx} className="text-sm text-gray-600 mb-2 last:mb-0">
+                            <div key={idx} className="text-xs text-gray-600 mb-1 last:mb-0">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">{hearing.purpose}</span>
                                 <span className="text-blue-600">
@@ -196,7 +169,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                                 </span>
                               </div>
                               {hearing.judge && (
-                                <div className="text-xs text-gray-500 mt-1">
+                                <div className="text-xs text-gray-400 mt-0.5">
                                   Judge: {hearing.judge}
                                 </div>
                               )}
@@ -207,8 +180,8 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
                       {/* Recent Orders */}
                       {caseItem.orders.length > 0 && (
-                        <div className="mt-4">
-                          <h4 className="text-sm font-medium text-gray-700 mb-2">Recent Orders</h4>
+                        <div className="mt-2">
+                          <h4 className="text-xs font-medium text-gray-700 mb-1">Recent Orders</h4>
                           <div className="text-xs text-gray-600">
                             Latest:{' '}
                             {new Date(
@@ -217,7 +190,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                             {' - '}
                             {caseItem.orders[caseItem.orders.length - 1].order_details.substring(
                               0,
-                              100
+                              80
                             )}
                             ...
                           </div>
