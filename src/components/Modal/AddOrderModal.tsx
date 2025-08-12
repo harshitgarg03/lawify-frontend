@@ -89,7 +89,10 @@ const AddOrderModal: React.FC<AddOrderModalProps> = ({
           createErrorToast(addToast, 'Invalid data provided. Please check your inputs.')
         } else if (error.isNetworkError()) {
           if (error.message.includes('timeout')) {
-            createErrorToast(addToast, 'Request timeout. The server is taking too long to respond. Please try again.')
+            createErrorToast(
+              addToast,
+              'Request timeout. The server is taking too long to respond. Please try again.'
+            )
           } else {
             createErrorToast(addToast, 'Network error. Please check your connection and try again.')
           }

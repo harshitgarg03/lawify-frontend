@@ -104,10 +104,7 @@ const AddHearingModal: React.FC<AddHearingModalProps> = ({
               'Request timeout. The server is taking too long to respond. Please try again.'
             )
           } else {
-            createErrorToast(
-              addToast,
-              'Network error. Please check your connection and try again.'
-            )
+            createErrorToast(addToast, 'Network error. Please check your connection and try again.')
           }
         } else {
           createErrorToast(addToast, error.message || 'Failed to add hearing. Please try again.')

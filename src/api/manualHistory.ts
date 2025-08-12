@@ -23,7 +23,9 @@ export interface ManualHistoryResponse {
   }
 }
 
-export const createManualHistory = async (data: ManualHistoryData): Promise<ManualHistoryResponse> => {
+export const createManualHistory = async (
+  data: ManualHistoryData
+): Promise<ManualHistoryResponse> => {
   try {
     const response = await privateClient.post('/district-court-track/manual-history', data, {
       timeout: 30000

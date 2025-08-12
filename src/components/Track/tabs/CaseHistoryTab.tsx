@@ -14,10 +14,10 @@ interface CaseHistoryTabProps {
   onHistoryRefresh?: () => void
 }
 
-export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({ 
-  history, 
+export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({
+  history,
   cnrNumber = '',
-  onHistoryRefresh 
+  onHistoryRefresh
 }) => {
   const [showAddHearingModal, setShowAddHearingModal] = useState(false)
 
@@ -26,11 +26,7 @@ export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Case History</h3>
         <div className="flex gap-2">
-          <Button
-            text="Add Hearing"
-            onClick={() => setShowAddHearingModal(true)}
-            bg="black"
-          />
+          <Button text="Add Hearing" onClick={() => setShowAddHearingModal(true)} bg="black" />
         </div>
       </div>
       {history && history.length > 0 ? (

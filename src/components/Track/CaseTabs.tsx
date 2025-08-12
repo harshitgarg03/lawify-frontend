@@ -43,7 +43,7 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
     switch (activeTab) {
       case 'listings':
         return (
-          <CaseHistoryTab 
+          <CaseHistoryTab
             history={caseData.case.history}
             cnrNumber={caseData.case.cnr_number}
             onHistoryRefresh={onHistoryRefresh}
