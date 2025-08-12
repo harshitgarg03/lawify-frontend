@@ -87,8 +87,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                     <Calendar className="h-8 w-8 text-blue-600" />
                   </div>
                   <div>
-                    <h1 className="text-3xl font-bold text-gray-800">Daily Case Schedule</h1>
-                    <p className="text-lg text-blue-600 font-medium">{formatDate(selectedDate)}</p>
+                    <p className="text-2xl font-bold text-blue-600">{formatDate(selectedDate)}</p>
                   </div>
                 </div>
                 <div className="text-sm text-gray-500">

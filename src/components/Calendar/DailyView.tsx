@@ -5,6 +5,7 @@ import { ViewNavigation } from './ViewNavigation'
 import { DatePickerModal } from './DatePickerModal'
 import { CaseCardHorizontal } from './CaseCardHorizontal'
 import { PrintPreviewModal } from './PrintPreviewModal'
+import { generateCalendarPDF } from '../../utils/pdfGenerator'
 
 interface DailyViewProps {
   selectedDate: Date
@@ -79,12 +80,15 @@ export const DailyView: React.FC<DailyViewProps> = ({
     setIsDatePickerOpen(false)
   }
 
-  const handlePrintPDF = () => {
-    // Placeholder for PDF generation
-    console.log('Generating PDF for date:', selectedDate)
-    console.log('Cases to include:', sortedCases)
-    // TODO: Implement PDF generation logic
-    alert('PDF download functionality will be implemented here!')
+  const handlePrintPDF = async () => {
+    try {
+      await generateCalendarPDF(selectedDate, sortedCases)
+      // Close the print preview modal after successful PDF generation
+      setIsPrintPreviewOpen(false)
+    } catch (error) {
+      console.error('Error generating PDF:', error)
+      alert('Error generating PDF. Please try again.')
+    }
   }
 
   const handleDownloadExcel = () => {
