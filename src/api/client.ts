@@ -125,7 +125,10 @@ class ClerkTokenManager {
       console.log('🔍 [DEBUG] Direct token exists:', !!directToken)
       if (!clerkInstance && directToken) {
         console.log('✅ [DEBUG] Found token via __clerk_db_jwt')
-        console.log('🔍 [DEBUG] Token preview:', directToken ? `${directToken.substring(0, 20)}...` : 'null')
+        console.log(
+          '🔍 [DEBUG] Token preview:',
+          directToken ? `${directToken.substring(0, 20)}...` : 'null'
+        )
         return directToken
       }
 
