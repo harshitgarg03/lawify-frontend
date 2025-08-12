@@ -211,9 +211,6 @@ privateClient.interceptors.request.use(async (config) => {
         '❌ [DEBUG] No token available - request will be sent without Authorization header'
       )
 
-
-      console.log('❌ [DEBUG] No token available - request will be sent without Authorization header')
-
     }
   } catch (error) {
     console.error('❌ [DEBUG] Error getting token for request:', error)
