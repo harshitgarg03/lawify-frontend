@@ -124,6 +124,11 @@ class ClerkTokenManager {
       console.log('🔍 [DEBUG] Direct token exists:', !!directToken)
       if (!clerkInstance && directToken) {
         console.log('✅ [DEBUG] Found token via __clerk_db_jwt')
+        console.log(
+          '🔍 [DEBUG] Token preview:',
+          directToken ? `${directToken.substring(0, 20)}...` : 'null'
+        )
+
         return directToken
       }
 
@@ -201,6 +206,11 @@ privateClient.interceptors.request.use(async (config) => {
       console.log('✅ [DEBUG] Authorization header added to request')
       console.log('🔍 [DEBUG] Final headers:', Object.keys(config.headers || {}))
     } else {
+
+      console.log(
+        '❌ [DEBUG] No token available - request will be sent without Authorization header'
+      )
+
 
       console.log('❌ [DEBUG] No token available - request will be sent without Authorization header')
 

@@ -94,7 +94,6 @@ const AddOrderModal: React.FC<AddOrderModalProps> = ({
               'Request timeout. The server is taking too long to respond. Please try again.'
             )
 
-
           } else {
             createErrorToast(addToast, 'Network error. Please check your connection and try again.')
           }

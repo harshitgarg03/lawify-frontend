@@ -58,7 +58,6 @@ const ChatPage: NextPage<ChatPageProps> = () => {
           style={{ minHeight: 'calc(100vh - 120px)' }}
         >
 
-
           <div className="text-center mb-8">
             <div className="text-3xl font-medium mb-4">What can I help with?</div>
           </div>
