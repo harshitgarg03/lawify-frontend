@@ -2,6 +2,7 @@ import Layout from '@components/Layout/Layout'
 import { useRouter } from 'next/router'
 import { useCallDetails } from '@api/scribe'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
+import ChatBubble from '@components/Chat/ChatBubble'
 import EmptyLoader from '@components/Loader/EmptyLoader'
 import { FaArrowLeft } from 'react-icons/fa6'
 import IconButton from '@components/Button/IconButton'
@@ -99,10 +100,15 @@ const CallDetailsPage = () => {
               <div className="px-6 py-4 border-b border-gray-200">
                 <h2 className="text-lg font-semibold text-gray-900">Transcription</h2>
               </div>
-              <div className="p-6">
-                <MarkdownRenderer
-                  markdownContent={removeTimestamps(callDetails.meeting_transcription)}
-                />
+              <div className="p-6 bg-gray-50 max-h-96 overflow-y-auto">
+                <div className="space-y-2">
+                  {removeTimestamps(callDetails.meeting_transcription)
+                    .split('\n')
+                    .filter((line) => line.trim().length > 0)
+                    .map((message, index) => (
+                      <ChatBubble key={index} message={message.trim()} />
+                    ))}
+                </div>
               </div>
             </div>
           </div>

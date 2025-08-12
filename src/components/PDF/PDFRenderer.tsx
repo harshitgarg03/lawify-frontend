@@ -1,14 +1,18 @@
 import React, { useState } from 'react'
-import { FaSpinner, FaExclamationTriangle, FaDownload } from 'react-icons/fa'
-import { downloadPDF } from '@utils/pdfHelpers'
+import { FaSpinner, FaExclamationTriangle } from 'react-icons/fa'
 
 interface PDFRendererProps {
   pdfUrl: string
   orderNumber: string
   orderDate: string
+  onDownload?: () => void
 }
 
-const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber }) => {
+const PDFRenderer: React.FC<PDFRendererProps> = ({
+  pdfUrl,
+  orderNumber: _orderNumber,
+  onDownload: _onDownload
+}) => {
   const [isLoading, setIsLoading] = useState(true)
   const [hasError, setHasError] = useState(false)
 
@@ -20,14 +24,6 @@ const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber }) => {
   const handleError = () => {
     setIsLoading(false)
     setHasError(true)
-  }
-
-  const handleDownload = async () => {
-    try {
-      await downloadPDF(pdfUrl, orderNumber)
-    } catch (error) {
-      console.error('Download failed:', error)
-    }
   }
 
   const handleRetry = () => {
@@ -59,23 +55,6 @@ const PDFRenderer: React.FC<PDFRendererProps> = ({ pdfUrl, orderNumber }) => {
 
   return (
     <div className="flex flex-col h-full">
-      {/* PDF Controls */}
-      <div className="flex items-center justify-between gap-4 p-4 bg-gray-50 border-b">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">PDF Viewer</span>
-        </div>
-
-        {/* Download Button */}
-        <button
-          onClick={handleDownload}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors"
-          title="Download PDF"
-        >
-          <FaDownload size={14} />
-          Download
-        </button>
-      </div>
-
       {/* PDF Content */}
       <div className="flex-1 relative">
         {isLoading && (

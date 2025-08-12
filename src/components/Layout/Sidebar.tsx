@@ -55,7 +55,7 @@ const Sidebar = () => {
       </div>
 
       {/* Navigation Items */}
-      <div className="flex flex-col p-2 flex-shrink-0">
+      <div className="flex flex-col p-2 flex-shrink-0 space-y-3">
         {NAVIGATION_ITEMS_WITH_HOME.map((item) => (
           <div
             key={item.label}
@@ -67,7 +67,10 @@ const Sidebar = () => {
             onClick={() => handleNavigationClick(item)}
             title={isCollapsed ? item.label : ''}
           >
-            <IconButton onClick={(e) => e.stopPropagation()} icon={<item.icon />} size={6} />
+            <div className="p-2 hover:cursor-pointer rounded-md">
+              <item.icon className="text-text_color-tertiary w-6 h-6" />
+            </div>
+
             {!isCollapsed && <div className="text-sm">{item.label}</div>}
           </div>
         ))}

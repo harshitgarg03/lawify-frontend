@@ -9,12 +9,18 @@ import { CaseInfoGrid } from '@components/Track/CaseInfoGrid'
 import { CaseTabs, TabType } from '@components/Track/CaseTabs'
 import PDFViewerModal from '@components/PDF/PDFViewerModal'
 import { usePDFModal } from '@hooks/usePDFModal'
-import { useCaseDetails } from '@api/caseSearch'
+
+import { useCaseDetails, useManualRefetch } from '@api/caseSearch'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
   const [activeTab, setActiveTab] = useState<TabType>('listings')
+
+  // Get user ID from Redux
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   // Use real API data
   const {
@@ -23,6 +29,14 @@ const CaseDetailsPage: NextPage = () => {
     error,
     refetch
   } = useCaseDetails(cnrno as string)
+
+  // Manual refetch hook
+  const {
+    mutate: triggerRefetch,
+    isPending: isRefetching,
+    error: refetchError,
+    isSuccess: refetchSuccess
+  } = useManualRefetch()
   // console.log(caseDetailsResponse)
 
   // Transform API data to match expected format - memoized to prevent infinite re-renders
@@ -34,12 +48,14 @@ const CaseDetailsPage: NextPage = () => {
     return {
       case: {
         cnr_number: caseDetailsResponse.data.cnr_number,
+        basic_info_uuid: caseDetailsResponse.data.basic_information?.uuid || '',
         case_type: caseDetailsResponse.data.basic_information?.case_type || '',
         filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
         filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
         registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',
         registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
         case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
+        queue_status: caseDetailsResponse.data.queue_information?.status || 'pending',
         court_name: 'District Court',
         court_number: '1',
         id: 1,
@@ -48,21 +64,25 @@ const CaseDetailsPage: NextPage = () => {
         updated_at: caseDetailsResponse.data.queue_information?.processed_at || '',
         petitioners:
           caseDetailsResponse.data.party_information?.petitioners?.map((p) => ({
+            uuid: p.uuid || '',
             party_name: p.party_name,
             advocate_name: p.advocate_name || ''
           })) || [],
         respondents:
           caseDetailsResponse.data.party_information?.respondents?.map((r) => ({
+            uuid: r.uuid || '',
             party_name: r.party_name,
             advocate_name: r.advocate_name || ''
           })) || [],
         acts:
           caseDetailsResponse.data.acts_and_sections?.map((act) => ({
+            uuid: act.uuid || '',
             act_name: act.act_name || '',
             section: act.section || ''
           })) || [],
         history:
           caseDetailsResponse.data.history?.map((h) => ({
+            uuid: h.uuid || '',
             judge: h.judge || '',
             purpose: h.purpose || '',
             hearing_date: h.hearing_date || '',
@@ -70,15 +90,18 @@ const CaseDetailsPage: NextPage = () => {
           })) || [],
         orders:
           caseDetailsResponse.data.orders?.map((order) => ({
+            uuid: order.uuid || '',
             order_date: order.order_date || '',
             order_details: order.order_details || '',
             order_number: order.order_number || '',
             file_url: order.file_url || '',
-            is_downloaded: order.is_downloaded || false
+            is_downloaded: order.is_downloaded || false,
+            download_error: order.download_error || ''
           })) || [],
         ia_statuses: [],
         transfers:
           caseDetailsResponse.data.transfers?.map((transfer) => ({
+            uuid: transfer.uuid || '',
             registration_number: transfer.registration_number,
             transfer_date: transfer.transfer_date,
             from_court: transfer.from_court,
@@ -94,7 +117,7 @@ const CaseDetailsPage: NextPage = () => {
   // Initialize editable fields for basic information section
   const basicInfoEditableFields = useEditableFields({
     initialData: basicInfoInitialData,
-    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    uuid: transformedCaseData?.case?.basic_info_uuid || undefined,
     tableName: 'track__district__basic_information',
     onSave: (_data: Record<string, any>) => {
       // console.log('Saving basic info:', data)
@@ -113,7 +136,7 @@ const CaseDetailsPage: NextPage = () => {
   // Initialize editable fields for party information section
   const partyInfoEditableFields = useEditableFields({
     initialData: partyInfoInitialData,
-    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    uuid: transformedCaseData?.case?.basic_info_uuid || undefined,
     tableName: 'track__district__parties',
     onSave: (_data: Record<string, any>) => {
       // console.log('Saving party info:', data)
@@ -143,6 +166,29 @@ const CaseDetailsPage: NextPage = () => {
     router.push('/track')
   }
 
+  const handleManualRefetch = () => {
+    console.log('Manual refetch triggered', { cnrno, clerkUserId })
+
+    if (!cnrno || !clerkUserId) {
+      console.error('Missing required data:', { cnrno, clerkUserId })
+      return
+    }
+
+    const payload = {
+      cnr_number: cnrno as string,
+      operation_type: 'update' as const,
+      court_type: 'districtcourt' as const,
+      case_number: cnrno as string,
+      case_details: {},
+      court_code: 0,
+      state_code: 0,
+      court_complex_code: 0
+    }
+
+    console.log('Refetch payload:', payload)
+    triggerRefetch(payload)
+  }
+
   // Handle loading state
   if (loading) {
     return (
@@ -164,6 +210,12 @@ const CaseDetailsPage: NextPage = () => {
         <div className="p-8 max-w-7xl mx-auto">
           <div className="flex items-center gap-4 mb-8">
             <Button text="Back" onClick={handleBack} bg="black" />
+            <Button
+              text={isRefetching ? 'Refetching...' : 'Refetch Data'}
+              onClick={handleManualRefetch}
+              bg="black"
+              disabled={isRefetching || !cnrno || !clerkUserId}
+            />
           </div>
           <div className="text-center py-12">
             <div className="text-red-600 text-lg font-medium mb-2">Failed to load case details</div>
@@ -182,7 +234,26 @@ const CaseDetailsPage: NextPage = () => {
       <div className="p-8 max-w-7xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
           <Button text="Back" onClick={handleBack} bg="black" />
+          <Button
+            text={isRefetching ? 'Refetching...' : 'Refetch Data'}
+            onClick={handleManualRefetch}
+            bg="black"
+            disabled={isRefetching || !cnrno || !clerkUserId}
+          />
         </div>
+
+        {/* Status Messages */}
+        {refetchSuccess && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-green-800">
+            ✅ Refetch request submitted successfully. Data will be updated shortly.
+          </div>
+        )}
+
+        {refetchError && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-800">
+            ❌ Failed to submit refetch request: {refetchError.message}
+          </div>
+        )}
 
         <CaseHeader
           editedData={editedData}

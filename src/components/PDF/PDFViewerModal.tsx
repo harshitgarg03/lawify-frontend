@@ -1,7 +1,8 @@
 import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FaTimes } from 'react-icons/fa'
+import { FaTimes, FaDownload } from 'react-icons/fa'
 import PDFRenderer from './PDFRenderer'
+import { downloadPDF } from '@utils/pdfHelpers'
 
 interface PDFViewerModalProps {
   isOpen: boolean
@@ -27,6 +28,14 @@ const PDFViewerModal: React.FC<PDFViewerModalProps> = ({
   const handleEscapeKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       onClose()
+    }
+  }
+
+  const handleDownload = async () => {
+    try {
+      await downloadPDF(pdfUrl, orderNumber)
+    } catch (error) {
+      console.error('Download failed:', error)
     }
   }
 
@@ -71,7 +80,19 @@ const PDFViewerModal: React.FC<PDFViewerModalProps> = ({
                   {orderNumber} - {orderDate}
                 </p>
               </div>
+
               <div className="flex items-center gap-2">
+                {/* Download Button */}
+                <button
+                  onClick={handleDownload}
+                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors"
+                  title="Download PDF"
+                >
+                  <FaDownload size={14} />
+                  Download
+                </button>
+
+                {/* Close Button with Cross */}
                 <button
                   onClick={onClose}
                   className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
@@ -83,7 +104,12 @@ const PDFViewerModal: React.FC<PDFViewerModalProps> = ({
 
             {/* PDF Content */}
             <div className="flex-1 h-full">
-              <PDFRenderer pdfUrl={pdfUrl} orderNumber={orderNumber} orderDate={orderDate} />
+              <PDFRenderer
+                pdfUrl={pdfUrl}
+                orderNumber={orderNumber}
+                orderDate={orderDate}
+                onDownload={handleDownload}
+              />
             </div>
           </motion.div>
         </motion.div>

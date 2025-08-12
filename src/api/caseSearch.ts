@@ -20,6 +20,30 @@ import {
   CaseDetailsResponse
 } from '@models/caseSearch'
 
+// Manual Refetch Interfaces
+export interface ManualRefetchParams {
+  cnr_number: string
+  operation_type: 'update'
+  court_type: 'districtcourt'
+  case_number: string
+  case_details: Record<string, any>
+  court_code: number
+  state_code: number
+  court_complex_code: number
+}
+
+export interface ManualRefetchResponse {
+  success: boolean
+  message: string
+  queue_item?: {
+    cnr_number: string
+    user_id: string
+    status: string
+    added_at: string
+    processed_at?: string
+  }
+}
+
 // Advocate Search API Functions
 export const fetchCasesByAdvocateName = async (
   data: AdvocateSearchParams
@@ -438,5 +462,46 @@ export const useCaseBasicInfo = (cnrNumber: string | null) => {
     queryKey: ['caseBasicInfo', cnrNumber],
     queryFn: () => fetchCaseBasicInfo(cnrNumber as string),
     enabled: !!cnrNumber
+  })
+}
+
+// Manual Refetch API Functions
+export const manualRefetchCaseData = async (
+  params: ManualRefetchParams
+): Promise<ManualRefetchResponse> => {
+  try {
+    console.log('Making manual refetch API call:', params)
+    const response = await privateClient.post<ManualRefetchResponse>(
+      '/district-court-track/manual-refetch',
+      params
+    )
+    console.log('Manual refetch API response:', response.data)
+    return response.data
+  } catch (error: any) {
+    console.error('Error triggering manual refetch:', error)
+    console.error('Error details:', {
+      message: error?.message,
+      response: error?.response?.data,
+      status: error?.response?.status
+    })
+    throw error
+  }
+}
+
+export const useManualRefetch = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (params: ManualRefetchParams) => manualRefetchCaseData(params),
+    onSuccess: (data) => {
+      console.log('Manual refetch successful:', data)
+      // Invalidate case details to trigger refresh
+      queryClient.invalidateQueries({ queryKey: ['caseDetails'] })
+      // Invalidate user queue
+      queryClient.invalidateQueries({ queryKey: ['userCaseQueue'] })
+    },
+    onError: (error) => {
+      console.error('Manual refetch mutation error:', error)
+    }
   })
 }
