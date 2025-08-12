@@ -212,6 +212,7 @@ const CaseDetailsPage: NextPage = () => {
           }}
           onOrderClick={openModal}
           onOrdersRefresh={() => refetch()}
+          onHistoryRefresh={() => refetch()}
           partiesEditingProps={{
             isEditing: partyInfoEditableFields.isEditing,
             updateField: partyInfoEditableFields.updateField,
