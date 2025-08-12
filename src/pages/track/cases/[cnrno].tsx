@@ -48,6 +48,7 @@ const CaseDetailsPage: NextPage = () => {
     return {
       case: {
         cnr_number: caseDetailsResponse.data.cnr_number,
+        basic_info_uuid: caseDetailsResponse.data.basic_information?.uuid || '',
         case_type: caseDetailsResponse.data.basic_information?.case_type || '',
         filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
         filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
@@ -63,21 +64,25 @@ const CaseDetailsPage: NextPage = () => {
         updated_at: caseDetailsResponse.data.queue_information?.processed_at || '',
         petitioners:
           caseDetailsResponse.data.party_information?.petitioners?.map((p) => ({
+            uuid: p.uuid || '',
             party_name: p.party_name,
             advocate_name: p.advocate_name || ''
           })) || [],
         respondents:
           caseDetailsResponse.data.party_information?.respondents?.map((r) => ({
+            uuid: r.uuid || '',
             party_name: r.party_name,
             advocate_name: r.advocate_name || ''
           })) || [],
         acts:
           caseDetailsResponse.data.acts_and_sections?.map((act) => ({
+            uuid: act.uuid || '',
             act_name: act.act_name || '',
             section: act.section || ''
           })) || [],
         history:
           caseDetailsResponse.data.history?.map((h) => ({
+            uuid: h.uuid || '',
             judge: h.judge || '',
             purpose: h.purpose || '',
             hearing_date: h.hearing_date || '',
@@ -85,15 +90,18 @@ const CaseDetailsPage: NextPage = () => {
           })) || [],
         orders:
           caseDetailsResponse.data.orders?.map((order) => ({
+            uuid: order.uuid || '',
             order_date: order.order_date || '',
             order_details: order.order_details || '',
             order_number: order.order_number || '',
             file_url: order.file_url || '',
-            is_downloaded: order.is_downloaded || false
+            is_downloaded: order.is_downloaded || false,
+            download_error: order.download_error || ''
           })) || [],
         ia_statuses: [],
         transfers:
           caseDetailsResponse.data.transfers?.map((transfer) => ({
+            uuid: transfer.uuid || '',
             registration_number: transfer.registration_number,
             transfer_date: transfer.transfer_date,
             from_court: transfer.from_court,
@@ -109,7 +117,7 @@ const CaseDetailsPage: NextPage = () => {
   // Initialize editable fields for basic information section
   const basicInfoEditableFields = useEditableFields({
     initialData: basicInfoInitialData,
-    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    uuid: transformedCaseData?.case?.basic_info_uuid || undefined,
     tableName: 'track__district__basic_information',
     onSave: (_data: Record<string, any>) => {
       // console.log('Saving basic info:', data)
@@ -128,7 +136,7 @@ const CaseDetailsPage: NextPage = () => {
   // Initialize editable fields for party information section
   const partyInfoEditableFields = useEditableFields({
     initialData: partyInfoInitialData,
-    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    uuid: transformedCaseData?.case?.basic_info_uuid || undefined,
     tableName: 'track__district__parties',
     onSave: (_data: Record<string, any>) => {
       // console.log('Saving party info:', data)
