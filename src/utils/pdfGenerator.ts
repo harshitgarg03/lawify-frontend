@@ -228,13 +228,18 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
             <div class="date-generated">Generated on ${new Date().toLocaleString()}</div>
         </div>
         
-        ${cases.length === 0 ? `
+        ${
+          cases.length === 0
+            ? `
             <div class="no-cases">
                 <h3>No Cases Scheduled</h3>
                 <p>No cases are scheduled for this date.</p>
             </div>
-        ` : `
-            ${cases.map((caseItem, index) => `
+        `
+            : `
+            ${cases
+              .map(
+                (caseItem, index) => `
                 <div class="case-item">
                     <div class="case-header">
                         <div>
@@ -247,49 +252,90 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
                     <div class="parties">
                         <div class="party-section">
                             <h4>Petitioners</h4>
-                            ${caseItem.petitioners.map(petitioner => `
+                            ${caseItem.petitioners
+                              .map(
+                                (petitioner) => `
                                 <div class="party-item">
                                     <div class="party-name">${petitioner.party_name}</div>
-                                    ${petitioner.advocate_name ? `<div class="advocate-name">Advocate: ${petitioner.advocate_name}</div>` : ''}
+                                    ${
+                                      petitioner.advocate_name
+                                        ? `<div class="advocate-name">Advocate: ${petitioner.advocate_name}</div>`
+                                        : ''
+                                    }
                                 </div>
-                            `).join('')}
+                            `
+                              )
+                              .join('')}
                         </div>
                         <div class="party-section">
                             <h4>Respondents</h4>
-                            ${caseItem.respondents.map(respondent => `
+                            ${caseItem.respondents
+                              .map(
+                                (respondent) => `
                                 <div class="party-item">
                                     <div class="party-name">${respondent.party_name}</div>
-                                    ${respondent.advocate_name ? `<div class="advocate-name">Advocate: ${respondent.advocate_name}</div>` : ''}
+                                    ${
+                                      respondent.advocate_name
+                                        ? `<div class="advocate-name">Advocate: ${respondent.advocate_name}</div>`
+                                        : ''
+                                    }
                                 </div>
-                            `).join('')}
+                            `
+                              )
+                              .join('')}
                         </div>
                     </div>
                     
-                    ${caseItem.history.length > 0 ? `
+                    ${
+                      caseItem.history.length > 0
+                        ? `
                         <div class="hearing-details">
                             <h4>Hearing Details</h4>
-                            ${caseItem.history.map(hearing => `
+                            ${caseItem.history
+                              .map(
+                                (hearing) => `
                                 <div class="hearing-item">
                                     <span class="hearing-purpose">${hearing.purpose}</span>
-                                    <span class="hearing-time">${formatTime(hearing.hearing_date)}</span>
+                                    <span class="hearing-time">${formatTime(
+                                      hearing.hearing_date
+                                    )}</span>
                                 </div>
-                                ${hearing.judge ? `<div class="judge-info">Judge: ${hearing.judge}</div>` : ''}
-                            `).join('')}
+                                ${
+                                  hearing.judge
+                                    ? `<div class="judge-info">Judge: ${hearing.judge}</div>`
+                                    : ''
+                                }
+                            `
+                              )
+                              .join('')}
                         </div>
-                    ` : ''}
+                    `
+                        : ''
+                    }
                     
-                    ${caseItem.orders.length > 0 ? `
+                    ${
+                      caseItem.orders.length > 0
+                        ? `
                         <div class="orders-section">
                             <h4>Recent Orders</h4>
                             <div class="order-info">
-                                Latest: ${new Date(caseItem.orders[caseItem.orders.length - 1].order_date).toLocaleDateString()} - 
-                                ${caseItem.orders[caseItem.orders.length - 1].order_details.substring(0, 100)}...
+                                Latest: ${new Date(
+                                  caseItem.orders[caseItem.orders.length - 1].order_date
+                                ).toLocaleDateString()} - 
+                                ${caseItem.orders[
+                                  caseItem.orders.length - 1
+                                ].order_details.substring(0, 100)}...
                             </div>
                         </div>
-                    ` : ''}
+                    `
+                        : ''
+                    }
                 </div>
-            `).join('')}
-        `}
+            `
+              )
+              .join('')}
+        `
+        }
         
         <div class="footer">
             <p>This document was generated automatically from the Case Management System.</p>
@@ -304,7 +350,7 @@ export const generateCalendarPDF = async (selectedDate: Date, cases: CalendarCas
   if (printWindow) {
     printWindow.document.write(htmlContent)
     printWindow.document.close()
-    
+
     // Wait for content to load, then trigger print
     printWindow.onload = () => {
       setTimeout(() => {

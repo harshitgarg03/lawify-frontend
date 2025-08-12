@@ -120,7 +120,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                         </div>
                         <div className="text-right">
                           <div className="text-xs text-gray-500">Case Type</div>
-                          <div className="text-xs font-medium text-gray-800">{caseItem.case_type}</div>
+                          <div className="text-xs font-medium text-gray-800">
+                            {caseItem.case_type}
+                          </div>
                         </div>
                       </div>
 

@@ -5,7 +5,11 @@ import { ViewNavigation } from './ViewNavigation'
 import { DatePickerModal } from './DatePickerModal'
 import { CaseCardHorizontal } from './CaseCardHorizontal'
 import { PrintPreviewModal } from './PrintPreviewModal'
+import { ExcelExportModal } from './ExcelExportModal'
 import { generateCalendarPDF } from '../../utils/pdfGenerator'
+import { generateHTMLExcel } from '../../utils/htmlToExcel'
+import { generateDirectExcel } from '../../utils/directExcelExport'
+import { generateCalendarCSV } from '../../utils/csvExport'
 
 interface DailyViewProps {
   selectedDate: Date
@@ -24,6 +28,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false)
+  const [isExcelExportOpen, setIsExcelExportOpen] = useState(false)
 
   // Generate cases specifically for the selected date - regenerate when date changes
   const [cases, setCases] = useState<CalendarCase[]>(() => {
@@ -91,12 +96,65 @@ export const DailyView: React.FC<DailyViewProps> = ({
     }
   }
 
-  const handleDownloadExcel = () => {
-    // Placeholder for Excel generation
-    console.log('Generating Excel for date:', selectedDate)
-    console.log('Cases to include:', sortedCases)
-    // TODO: Implement Excel generation logic
-    alert('Excel download functionality will be implemented here!')
+  const handleDownloadExcel = async (businessDate?: Date) => {
+    try {
+      console.log('Generating Excel for date:', selectedDate)
+      console.log('Cases to include:', sortedCases)
+      console.log('Business date:', businessDate)
+
+      // Try direct Excel export first (XLSX format)
+      try {
+        console.log('Attempting direct Excel (.xlsx) export...')
+        const result = await generateDirectExcel(selectedDate, sortedCases, businessDate)
+
+        if (result.success) {
+          console.log('Excel file generated successfully:', result.filename)
+          // Close both modals after successful Excel generation
+          setIsPrintPreviewOpen(false)
+          setIsExcelExportOpen(false)
+          return
+        }
+      } catch (excelError) {
+        console.error('Direct Excel (.xlsx) export failed, trying HTML Excel (.xls):', excelError)
+
+        // Try HTML to Excel as fallback
+        try {
+          console.log('Attempting HTML to Excel (.xls) export as fallback...')
+          generateHTMLExcel(selectedDate, sortedCases, businessDate)
+          console.log('HTML Excel file generated successfully')
+
+          // Close both modals after successful HTML Excel generation
+          setIsPrintPreviewOpen(false)
+          setIsExcelExportOpen(false)
+
+          // Notify user about format difference
+          alert('Downloaded as .xls format (Excel will open it correctly)')
+          return
+        } catch (htmlExcelError) {
+          console.error('HTML Excel export also failed, falling back to CSV:', htmlExcelError)
+
+          // Final fallback to CSV
+          generateCalendarCSV(selectedDate, sortedCases, businessDate)
+          console.log('CSV file generated as final fallback')
+
+          // Close both modals after successful CSV generation
+          setIsPrintPreviewOpen(false)
+          setIsExcelExportOpen(false)
+
+          // Notify user about final fallback
+          alert('Excel export encountered issues. Downloaded as CSV instead.')
+          return
+        }
+      }
+    } catch (error) {
+      console.error('Error generating export file:', error)
+      alert('Error generating export file. Please try again.')
+    }
+  }
+
+  const handleExcelExportFromPreview = () => {
+    setIsPrintPreviewOpen(false)
+    setIsExcelExportOpen(true)
   }
 
   return (
@@ -221,7 +279,16 @@ export const DailyView: React.FC<DailyViewProps> = ({
         selectedDate={selectedDate}
         cases={sortedCases}
         onPrintPDF={handlePrintPDF}
-        onDownloadExcel={handleDownloadExcel}
+        onDownloadExcel={handleExcelExportFromPreview}
+      />
+
+      {/* Excel Export Modal */}
+      <ExcelExportModal
+        isOpen={isExcelExportOpen}
+        onClose={() => setIsExcelExportOpen(false)}
+        selectedDate={selectedDate}
+        cases={sortedCases}
+        onExportExcel={handleDownloadExcel}
       />
     </div>
   )
