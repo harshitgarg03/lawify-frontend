@@ -1,19 +1,29 @@
+import { useState } from 'react'
 import Button from '@components/Button/Button'
 import { FiList } from 'react-icons/fi'
+import AddActModal from '@components/Modal/AddActModal'
 
 interface CaseActsTabProps {
   acts: Array<{
     act_name: string
     section: string
   }>
+  cnrNumber?: string
+  onActsRefresh?: () => void
 }
 
-export const CaseActsTab: React.FC<CaseActsTabProps> = ({ acts }) => {
+export const CaseActsTab: React.FC<CaseActsTabProps> = ({ 
+  acts, 
+  cnrNumber = '',
+  onActsRefresh 
+}) => {
+  const [showAddActModal, setShowAddActModal] = useState(false)
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Acts & Sections</h3>
-        <Button text="Add Act" onClick={() => console.log('Add act clicked')} bg="black" />
+        <Button text="Add Act" onClick={() => setShowAddActModal(true)} bg="black" />
       </div>
       {acts && acts.length > 0 ? (
         <div className="space-y-3">
