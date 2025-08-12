@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react'
-import { Calendar, SortAsc, Clock } from 'lucide-react'
+import { Calendar, SortAsc, Clock, Printer } from 'lucide-react'
 import { CalendarCase, generateCasesForDate } from '../../data/mockCalendarData'
 import { ViewNavigation } from './ViewNavigation'
 import { DatePickerModal } from './DatePickerModal'
 import { CaseCardHorizontal } from './CaseCardHorizontal'
+import { PrintPreviewModal } from './PrintPreviewModal'
 
 interface DailyViewProps {
   selectedDate: Date
@@ -21,6 +22,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
   const [sortBy, setSortBy] = useState<SortOption>('cnr')
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false)
 
   // Generate cases specifically for the selected date - regenerate when date changes
   const [cases, setCases] = useState<CalendarCase[]>(() => {
@@ -77,6 +79,22 @@ export const DailyView: React.FC<DailyViewProps> = ({
     setIsDatePickerOpen(false)
   }
 
+  const handlePrintPDF = () => {
+    // Placeholder for PDF generation
+    console.log('Generating PDF for date:', selectedDate)
+    console.log('Cases to include:', sortedCases)
+    // TODO: Implement PDF generation logic
+    alert('PDF download functionality will be implemented here!')
+  }
+
+  const handleDownloadExcel = () => {
+    // Placeholder for Excel generation
+    console.log('Generating Excel for date:', selectedDate)
+    console.log('Cases to include:', sortedCases)
+    // TODO: Implement Excel generation logic
+    alert('Excel download functionality will be implemented here!')
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
@@ -117,6 +135,16 @@ export const DailyView: React.FC<DailyViewProps> = ({
                   <option value="latest_order">Sort by Latest Order</option>
                 </select>
               </div>
+
+              {/* Print Button */}
+              <button
+                onClick={() => setIsPrintPreviewOpen(true)}
+                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 transform hover:scale-105 shadow-md group"
+                disabled={sortedCases.length === 0}
+              >
+                <Printer className="h-4 w-4 group-hover:scale-110 transition-transform duration-200" />
+                <span className="font-medium">Print Schedule</span>
+              </button>
             </div>
           </div>
         </div>
@@ -180,6 +208,16 @@ export const DailyView: React.FC<DailyViewProps> = ({
         onClose={() => setIsDatePickerOpen(false)}
         onDateSelect={handleDateChange}
         selectedDate={selectedDate}
+      />
+
+      {/* Print Preview Modal */}
+      <PrintPreviewModal
+        isOpen={isPrintPreviewOpen}
+        onClose={() => setIsPrintPreviewOpen(false)}
+        selectedDate={selectedDate}
+        cases={sortedCases}
+        onPrintPDF={handlePrintPDF}
+        onDownloadExcel={handleDownloadExcel}
       />
     </div>
   )

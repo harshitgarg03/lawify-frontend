@@ -23,7 +23,7 @@ const CaseDetailsPage: NextPage = () => {
 
   // Get user ID from Redux
   const { clerkUserId } = useSelector((state: RootState) => state.user)
-  
+
   // Toast hook
   const { addToast } = useToast()
 
@@ -36,15 +36,18 @@ const CaseDetailsPage: NextPage = () => {
   } = useCaseDetails(cnrno as string)
 
   // Manual refetch hook with custom handlers
-  const {
-    mutate: triggerRefetch,
-    isPending: isRefetching
-  } = useManualRefetch({
+  const { mutate: triggerRefetch, isPending: isRefetching } = useManualRefetch({
     onSuccess: () => {
-      createSuccessToast(addToast, 'Refetch request submitted successfully. Data will be updated shortly.')
+      createSuccessToast(
+        addToast,
+        'Refetch request submitted successfully. Data will be updated shortly.'
+      )
     },
     onError: (error: any) => {
-      createErrorToast(addToast, `Failed to submit refetch request: ${error.message || 'Unknown error'}`)
+      createErrorToast(
+        addToast,
+        `Failed to submit refetch request: ${error.message || 'Unknown error'}`
+      )
     }
   })
   // console.log(caseDetailsResponse)
@@ -251,7 +254,6 @@ const CaseDetailsPage: NextPage = () => {
             disabled={isRefetching || !cnrno || !clerkUserId}
           />
         </div>
-
 
         <CaseHeader
           editedData={editedData}

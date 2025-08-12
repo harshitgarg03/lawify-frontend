@@ -76,7 +76,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           {/* Preview Content */}
           <div className="p-6 max-h-[60vh] overflow-y-auto bg-gray-50">
             {/* Print Preview Document */}
-            <div className="bg-white shadow-lg rounded-lg p-8 mx-auto" style={{ width: '210mm', minHeight: '297mm' }}>
+            <div
+              className="bg-white shadow-lg rounded-lg p-8 mx-auto"
+              style={{ width: '210mm', minHeight: '297mm' }}
+            >
               {/* Document Header */}
               <div className="text-center border-b-2 border-blue-600 pb-6 mb-8">
                 <div className="flex items-center justify-center space-x-3 mb-4">
@@ -101,13 +104,19 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 </div>
                 <div className="bg-green-50 p-4 rounded-lg text-center">
                   <div className="text-2xl font-bold text-green-600">
-                    {cases.filter(c => c.orders.length > 0).length}
+                    {cases.filter((c) => c.orders.length > 0).length}
                   </div>
                   <div className="text-sm text-gray-600">With Orders</div>
                 </div>
                 <div className="bg-orange-50 p-4 rounded-lg text-center">
                   <div className="text-2xl font-bold text-orange-600">
-                    {cases.filter(c => c.history.some(h => h.hearing_date === selectedDate.toISOString().split('T')[0])).length}
+                    {
+                      cases.filter((c) =>
+                        c.history.some(
+                          (h) => h.hearing_date === selectedDate.toISOString().split('T')[0]
+                        )
+                      ).length
+                    }
                   </div>
                   <div className="text-sm text-gray-600">Hearings Today</div>
                 </div>
@@ -125,7 +134,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               ) : (
                 <div className="space-y-6">
                   {cases.map((caseItem, index) => (
-                    <div key={caseItem.id} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
+                    <div
+                      key={caseItem.id}
+                      className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow duration-200"
+                    >
                       {/* Case Header */}
                       <div className="flex items-start justify-between mb-4">
                         <div>
@@ -148,7 +160,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                             <div key={idx} className="text-sm text-gray-600 mb-1">
                               <div className="font-medium">{petitioner.party_name}</div>
                               {petitioner.advocate_name && (
-                                <div className="text-xs text-gray-500">Advocate: {petitioner.advocate_name}</div>
+                                <div className="text-xs text-gray-500">
+                                  Advocate: {petitioner.advocate_name}
+                                </div>
                               )}
                             </div>
                           ))}
@@ -159,7 +173,9 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                             <div key={idx} className="text-sm text-gray-600 mb-1">
                               <div className="font-medium">{respondent.party_name}</div>
                               {respondent.advocate_name && (
-                                <div className="text-xs text-gray-500">Advocate: {respondent.advocate_name}</div>
+                                <div className="text-xs text-gray-500">
+                                  Advocate: {respondent.advocate_name}
+                                </div>
                               )}
                             </div>
                           ))}
@@ -169,15 +185,21 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                       {/* Hearing Details */}
                       {caseItem.history.length > 0 && (
                         <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                          <h4 className="text-sm font-medium text-gray-700 mb-2">Hearing Details</h4>
+                          <h4 className="text-sm font-medium text-gray-700 mb-2">
+                            Hearing Details
+                          </h4>
                           {caseItem.history.map((hearing, idx) => (
                             <div key={idx} className="text-sm text-gray-600 mb-2 last:mb-0">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">{hearing.purpose}</span>
-                                <span className="text-blue-600">{formatTime(hearing.hearing_date)}</span>
+                                <span className="text-blue-600">
+                                  {formatTime(hearing.hearing_date)}
+                                </span>
                               </div>
                               {hearing.judge && (
-                                <div className="text-xs text-gray-500 mt-1">Judge: {hearing.judge}</div>
+                                <div className="text-xs text-gray-500 mt-1">
+                                  Judge: {hearing.judge}
+                                </div>
                               )}
                             </div>
                           ))}
@@ -189,9 +211,16 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                         <div className="mt-4">
                           <h4 className="text-sm font-medium text-gray-700 mb-2">Recent Orders</h4>
                           <div className="text-xs text-gray-600">
-                            Latest: {new Date(caseItem.orders[caseItem.orders.length - 1].order_date).toLocaleDateString()}
+                            Latest:{' '}
+                            {new Date(
+                              caseItem.orders[caseItem.orders.length - 1].order_date
+                            ).toLocaleDateString()}
                             {' - '}
-                            {caseItem.orders[caseItem.orders.length - 1].order_details.substring(0, 100)}...
+                            {caseItem.orders[caseItem.orders.length - 1].order_details.substring(
+                              0,
+                              100
+                            )}
+                            ...
                           </div>
                         </div>
                       )}
@@ -214,7 +243,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               <div className="h-2 w-2 bg-green-500 rounded-full"></div>
               <span>Preview ready for export</span>
             </div>
-            
+
             <div className="flex items-center space-x-3">
               <button
                 onClick={onDownloadExcel}
@@ -223,7 +252,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                 <FileSpreadsheet className="h-4 w-4" />
                 <span>Export to Excel</span>
               </button>
-              
+
               <button
                 onClick={onPrintPDF}
                 className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 transform hover:scale-105 shadow-md"
