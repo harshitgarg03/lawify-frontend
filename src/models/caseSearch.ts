@@ -155,6 +155,7 @@ export interface CnrSearchResponse {
 
 // NEW SCHEMA - To be used for fetching comprehensive case details
 export interface BasicInformation {
+  uuid?: string
   case_type: string
   filing_number: string
   filing_date: string
@@ -171,6 +172,7 @@ export interface QueueInformation {
 }
 
 export interface Party {
+  uuid?: string
   party_name: string
   advocate_name: string
 }
@@ -181,19 +183,23 @@ export interface PartyInformation {
 }
 
 export interface ActAndSection {
+  uuid?: string
   act_name: string
   section: string
 }
 
 export interface Order {
+  uuid?: string
   order_date: string
   order_details: string
   order_number: string
   file_url?: string
   is_downloaded: boolean
+  download_error?: string
 }
 
 export interface CaseHistory {
+  uuid?: string
   judge: string
   business_date: string
   hearing_date: string
@@ -201,7 +207,8 @@ export interface CaseHistory {
 }
 
 export interface CaseTransfer {
-  id: number
+  uuid?: string
+  id?: number
   registration_number: string | null
   transfer_date: string | null
   from_court: string | null

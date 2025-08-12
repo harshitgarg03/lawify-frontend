@@ -52,12 +52,7 @@ const ChatPage: NextPage<ChatPageProps> = () => {
     <Layout>
       {!hasChatStarted ? (
         // Full height centered layout when no chat has started
-
-        <div
-          className="h-full flex flex-col justify-center items-center px-4"
-          style={{ minHeight: 'calc(100vh - 120px)' }}
-        >
-
+        <div className="h-full flex flex-col justify-center items-center px-4" style={{ minHeight: 'calc(100vh - 120px)' }}>
           <div className="text-center mb-8">
             <div className="text-3xl font-medium mb-4">What can I help with?</div>
           </div>

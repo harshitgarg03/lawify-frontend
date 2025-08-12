@@ -13,6 +13,8 @@ interface CaseTabsProps {
   caseData: any
   onOrderClick?: (url: string, orderNum: string, date: string) => void
   onOrdersRefresh?: () => void
+  onHistoryRefresh?: () => void
+  onActsRefresh?: () => void
   partiesEditingProps?: {
     isEditing: (field: string) => boolean
     updateField: (field: string, value: string) => void
@@ -35,12 +37,20 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
   caseData,
   onOrderClick,
   onOrdersRefresh,
+  onHistoryRefresh,
+  onActsRefresh,
   partiesEditingProps
 }) => {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'listings':
-        return <CaseHistoryTab history={caseData.case.history} />
+        return (
+          <CaseHistoryTab
+            history={caseData.case.history}
+            cnrNumber={caseData.case.cnr_number}
+            onHistoryRefresh={onHistoryRefresh}
+          />
+        )
       case 'orders':
         return (
           <CaseOrdersTab
@@ -51,7 +61,13 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
           />
         )
       case 'acts':
-        return <CaseActsTab acts={caseData.case.acts} />
+        return (
+          <CaseActsTab
+            acts={caseData.case.acts}
+            cnrNumber={caseData.case.cnr_number}
+            onActsRefresh={onActsRefresh}
+          />
+        )
       case 'contacts':
         return (
           <CasePartiesTab

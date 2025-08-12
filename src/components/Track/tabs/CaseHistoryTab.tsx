@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import Button from '@components/Button/Button'
 import { FiFileText } from 'react-icons/fi'
+import AddHearingModal from '@components/Modal/AddHearingModal'
 
 interface CaseHistoryTabProps {
   history: Array<{
@@ -8,19 +10,23 @@ interface CaseHistoryTabProps {
     hearing_date: string
     business_date: string
   }>
+  cnrNumber?: string
+  onHistoryRefresh?: () => void
 }
 
-export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({ history }) => {
+export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({
+  history,
+  cnrNumber = '',
+  onHistoryRefresh
+}) => {
+  const [showAddHearingModal, setShowAddHearingModal] = useState(false)
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Case History</h3>
         <div className="flex gap-2">
-          <Button
-            text="Add Hearing"
-            onClick={() => console.log('Add hearing clicked')}
-            bg="black"
-          />
+          <Button text="Add Hearing" onClick={() => setShowAddHearingModal(true)} bg="black" />
         </div>
       </div>
       {history && history.length > 0 ? (
@@ -51,6 +57,14 @@ export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({ history }) => {
           </p>
         </div>
       )}
+
+      {/* Add Hearing Modal */}
+      <AddHearingModal
+        isOpen={showAddHearingModal}
+        onClose={() => setShowAddHearingModal(false)}
+        cnrNumber={cnrNumber}
+        onHearingAdded={onHistoryRefresh}
+      />
     </div>
   )
 }

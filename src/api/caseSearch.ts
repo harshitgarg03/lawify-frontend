@@ -26,8 +26,8 @@ export interface ManualRefetchParams {
   operation_type: 'update'
   court_type: 'districtcourt'
   case_number: string
-  user_id: string
   case_details: Record<string, any>
+  court_code: number
   state_code: number
   court_complex_code: number
 }
@@ -488,7 +488,10 @@ export const manualRefetchCaseData = async (
   }
 }
 
-export const useManualRefetch = () => {
+export const useManualRefetch = (options?: {
+  onSuccess?: (data: ManualRefetchResponse) => void
+  onError?: (error: any) => void
+}) => {
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -499,9 +502,19 @@ export const useManualRefetch = () => {
       queryClient.invalidateQueries({ queryKey: ['caseDetails'] })
       // Invalidate user queue
       queryClient.invalidateQueries({ queryKey: ['userCaseQueue'] })
+      
+      // Call custom success handler if provided
+      if (options?.onSuccess) {
+        options.onSuccess(data)
+      }
     },
     onError: (error) => {
       console.error('Manual refetch mutation error:', error)
+      
+      // Call custom error handler if provided
+      if (options?.onError) {
+        options.onError(error)
+      }
     }
   })
 }
