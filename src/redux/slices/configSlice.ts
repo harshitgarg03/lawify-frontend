@@ -32,20 +32,15 @@ const configSlice = createSlice({
     },
     setActiveSectionSidebar: (state, action) => {
       state.activeSectionSidebar = action.payload
-      // When section is active, ensure sidebar is open but don't change mode
       if (action.payload) {
-        // Only change to section mode if main sidebar is currently collapsed
-        if (state.sidebarMode === 'collapsed') {
-          state.sidebarMode = 'section'
-        }
-        // If main sidebar is full, keep it full (both sidebars open)
+        // Always use section mode when a section is active
+        // This automatically collapses main sidebar to icons
+        state.sidebarMode = 'section'
         state.isSidebarOpen = true
         state.isSectionSidebarCollapsed = false
       } else {
-        // When closing section sidebar, revert to appropriate main sidebar mode
-        if (state.sidebarMode === 'section') {
-          state.sidebarMode = 'collapsed'
-        }
+        // When closing section, revert to collapsed mode
+        state.sidebarMode = 'collapsed'
         state.isSectionSidebarCollapsed = false
       }
     },

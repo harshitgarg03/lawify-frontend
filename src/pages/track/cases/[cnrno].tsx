@@ -9,12 +9,18 @@ import { CaseInfoGrid } from '@components/Track/CaseInfoGrid'
 import { CaseTabs, TabType } from '@components/Track/CaseTabs'
 import PDFViewerModal from '@components/PDF/PDFViewerModal'
 import { usePDFModal } from '@hooks/usePDFModal'
-import { useCaseDetails } from '@api/caseSearch'
+
+import { useCaseDetails, useManualRefetch } from '@api/caseSearch'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
   const { cnrno } = router.query
   const [activeTab, setActiveTab] = useState<TabType>('listings')
+
+  // Get user ID from Redux
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   // Use real API data
   const {
@@ -23,6 +29,14 @@ const CaseDetailsPage: NextPage = () => {
     error,
     refetch
   } = useCaseDetails(cnrno as string)
+
+  // Manual refetch hook
+  const {
+    mutate: triggerRefetch,
+    isPending: isRefetching,
+    error: refetchError,
+    isSuccess: refetchSuccess
+  } = useManualRefetch()
   // console.log(caseDetailsResponse)
 
   // Transform API data to match expected format - memoized to prevent infinite re-renders
@@ -143,6 +157,31 @@ const CaseDetailsPage: NextPage = () => {
     router.push('/track')
   }
 
+
+  const handleManualRefetch = () => {
+    console.log('Manual refetch triggered', { cnrno, clerkUserId })
+
+    if (!cnrno || !clerkUserId) {
+      console.error('Missing required data:', { cnrno, clerkUserId })
+      return
+    }
+
+    const payload = {
+      cnr_number: cnrno as string,
+      operation_type: 'update' as const,
+      court_type: 'districtcourt' as const,
+      case_number: cnrno as string,
+      user_id: clerkUserId,
+      case_details: {},
+      state_code: 0,
+      court_complex_code: 0
+    }
+
+    console.log('Refetch payload:', payload)
+    triggerRefetch(payload)
+  }
+
+
   // Handle loading state
   if (loading) {
     return (
@@ -164,6 +203,12 @@ const CaseDetailsPage: NextPage = () => {
         <div className="p-8 max-w-7xl mx-auto">
           <div className="flex items-center gap-4 mb-8">
             <Button text="Back" onClick={handleBack} bg="black" />
+            <Button
+              text={isRefetching ? 'Refetching...' : 'Refetch Data'}
+              onClick={handleManualRefetch}
+              bg="black"
+              disabled={isRefetching || !cnrno || !clerkUserId}
+            />
           </div>
           <div className="text-center py-12">
             <div className="text-red-600 text-lg font-medium mb-2">Failed to load case details</div>
@@ -182,7 +227,27 @@ const CaseDetailsPage: NextPage = () => {
       <div className="p-8 max-w-7xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
           <Button text="Back" onClick={handleBack} bg="black" />
+          <Button
+            text={isRefetching ? 'Refetching...' : 'Refetch Data'}
+            onClick={handleManualRefetch}
+            bg="black"
+            disabled={isRefetching || !cnrno || !clerkUserId}
+          />
         </div>
+
+
+        {/* Status Messages */}
+        {refetchSuccess && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-green-800">
+            ✅ Refetch request submitted successfully. Data will be updated shortly.
+          </div>
+        )}
+
+        {refetchError && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-800">
+            ❌ Failed to submit refetch request: {refetchError.message}
+          </div>
+        )}
 
         <CaseHeader
           editedData={editedData}
