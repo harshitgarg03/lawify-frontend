@@ -67,7 +67,6 @@ const Sidebar = () => {
             onClick={() => handleNavigationClick(item)}
             title={isCollapsed ? item.label : ''}
           >
-
             <div className="p-2 hover:cursor-pointer rounded-md">
               <item.icon className="text-text_color-tertiary w-6 h-6" />
             </div>

@@ -17,7 +17,9 @@ export const CaseHeader: React.FC<CaseHeaderProps> = ({
   cancelEdit,
   startEditing
 }) => {
-  const statusBadge = getStatusBadge(editedData?.case_stage || '')
+  const statusBadge = getStatusBadge(
+    editedData?.queue_status || editedData?.case_stage || 'pending'
+  )
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-border_color-primary p-6 mb-8">

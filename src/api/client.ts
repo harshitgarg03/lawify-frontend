@@ -206,11 +206,9 @@ privateClient.interceptors.request.use(async (config) => {
       console.log('✅ [DEBUG] Authorization header added to request')
       console.log('🔍 [DEBUG] Final headers:', Object.keys(config.headers || {}))
     } else {
-
       console.log(
         '❌ [DEBUG] No token available - request will be sent without Authorization header'
       )
-
     }
   } catch (error) {
     console.error('❌ [DEBUG] Error getting token for request:', error)

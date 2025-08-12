@@ -54,6 +54,7 @@ const CaseDetailsPage: NextPage = () => {
         registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',
         registration_date: caseDetailsResponse.data.basic_information?.registration_date || '',
         case_stage: caseDetailsResponse.data.basic_information?.case_stage || '',
+        queue_status: caseDetailsResponse.data.queue_information?.status || 'pending',
         court_name: 'District Court',
         court_number: '1',
         id: 1,
@@ -157,7 +158,6 @@ const CaseDetailsPage: NextPage = () => {
     router.push('/track')
   }
 
-
   const handleManualRefetch = () => {
     console.log('Manual refetch triggered', { cnrno, clerkUserId })
 
@@ -180,7 +180,6 @@ const CaseDetailsPage: NextPage = () => {
     console.log('Refetch payload:', payload)
     triggerRefetch(payload)
   }
-
 
   // Handle loading state
   if (loading) {
@@ -234,7 +233,6 @@ const CaseDetailsPage: NextPage = () => {
             disabled={isRefetching || !cnrno || !clerkUserId}
           />
         </div>
-
 
         {/* Status Messages */}
         {refetchSuccess && (
