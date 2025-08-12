@@ -23,9 +23,6 @@ const CaseDetailsPage: NextPage = () => {
 
   // Get user ID from Redux
   const { clerkUserId } = useSelector((state: RootState) => state.user)
-  
-  // Toast hook
-  const { addToast } = useToast()
 
   // Toast hook
   const { addToast } = useToast()

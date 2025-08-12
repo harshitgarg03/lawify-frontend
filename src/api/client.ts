@@ -95,7 +95,7 @@ class ClerkTokenManager {
   private async fetchTokenFromClerk(): Promise<string | null> {
     try {
       console.log('🔍 [DEBUG] Starting token retrieval process...')
-      
+
       // Check if we're in browser environment
       if (typeof window === 'undefined') {
         console.log('❌ [DEBUG] Not in browser environment')
