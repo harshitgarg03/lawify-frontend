@@ -38,6 +38,7 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
   onOrderClick,
   onOrdersRefresh,
   onHistoryRefresh,
+  onActsRefresh,
   partiesEditingProps
 }) => {
   const renderTabContent = () => {
