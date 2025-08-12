@@ -12,12 +12,7 @@ interface AddActModalProps {
   onActAdded?: () => void
 }
 
-const AddActModal: React.FC<AddActModalProps> = ({
-  isOpen,
-  onClose,
-  cnrNumber,
-  onActAdded
-}) => {
+const AddActModal: React.FC<AddActModalProps> = ({ isOpen, onClose, cnrNumber, onActAdded }) => {
   const { addToast } = useToast()
   const [loading, setLoading] = useState(false)
   const [showModal, setShowModal] = useState(false)
@@ -96,10 +91,7 @@ const AddActModal: React.FC<AddActModalProps> = ({
               'Request timeout. The server is taking too long to respond. Please try again.'
             )
           } else {
-            createErrorToast(
-              addToast,
-              'Network error. Please check your connection and try again.'
-            )
+            createErrorToast(addToast, 'Network error. Please check your connection and try again.')
           }
         } else {
           createErrorToast(addToast, error.message || 'Failed to add act. Please try again.')

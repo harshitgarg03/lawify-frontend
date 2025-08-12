@@ -12,10 +12,10 @@ interface CaseActsTabProps {
   onActsRefresh?: () => void
 }
 
-export const CaseActsTab: React.FC<CaseActsTabProps> = ({ 
-  acts, 
+export const CaseActsTab: React.FC<CaseActsTabProps> = ({
+  acts,
   cnrNumber = '',
-  onActsRefresh 
+  onActsRefresh
 }) => {
   const [showAddActModal, setShowAddActModal] = useState(false)
 

@@ -62,7 +62,7 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
         )
       case 'acts':
         return (
-          <CaseActsTab 
+          <CaseActsTab
             acts={caseData.case.acts}
             cnrNumber={caseData.case.cnr_number}
             onActsRefresh={onActsRefresh}
