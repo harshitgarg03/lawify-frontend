@@ -285,12 +285,6 @@ const CaseDetailsPage: NextPage = () => {
           onOrdersRefresh={() => refetch()}
           onHistoryRefresh={() => refetch()}
           onActsRefresh={() => refetch()}
-          partiesEditingProps={{
-            isEditing: partyInfoEditableFields.isEditing,
-            updateField: partyInfoEditableFields.updateField,
-            cancelEdit: partyInfoEditableFields.cancelEdit,
-            startEditing: partyInfoEditableFields.startEditing
-          }}
         />
       </div>
 
