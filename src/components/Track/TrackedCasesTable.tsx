@@ -111,7 +111,7 @@ const TrackedCasesTable: React.FC = () => {
         noDataMessage="No tracked cases found."
         paginated={true}
         defaultItemsPerPage={10}
-        paginationClassName="mt-4"
+        paginationClassName="mt-4 px-6"
       />
     </div>
   )

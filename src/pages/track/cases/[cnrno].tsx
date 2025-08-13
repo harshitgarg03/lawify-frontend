@@ -63,6 +63,7 @@ const CaseDetailsPage: NextPage = () => {
         cnr_number: caseDetailsResponse.data.cnr_number,
         basic_info_uuid: caseDetailsResponse.data.basic_information?.uuid || '',
         case_type: caseDetailsResponse.data.basic_information?.case_type || '',
+        case_name: caseDetailsResponse.data.case_name || '',
         filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
         filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
         registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',

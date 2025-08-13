@@ -31,18 +31,18 @@ export const CaseHeader: React.FC<CaseHeaderProps> = ({
               Court: {editedData?.court_name || '-'} #{editedData?.court_number || '-'}
             </span>
           </div>
-          <div className="text-sm text-gray-600 mb-2">{editedData?.case_type || '-'}</div>
+          <div className="text-sm text-gray-600 mb-2">{editedData?.case_name || '-'}</div>
           <div className="text-sm text-gray-600 mb-4">
             Filing Number: {editedData?.filing_number || '-'}
           </div>
 
           <div className="mb-4">
             <EditableField
-              value={editedData?.case_type || ''}
-              isEditing={isEditing('case_type')}
-              onSave={(value: string) => updateField('case_type', value)}
-              onCancel={() => cancelEdit('case_type')}
-              onEdit={() => startEditing('case_type')}
+              value={editedData?.case_name || ''}
+              isEditing={isEditing('case_name')}
+              onSave={(value: string) => updateField('case_name', value)}
+              onCancel={() => cancelEdit('case_name')}
+              onEdit={() => startEditing('case_name')}
               className="text-2xl font-semibold"
             />
           </div>

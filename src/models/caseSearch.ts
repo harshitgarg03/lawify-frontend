@@ -217,6 +217,7 @@ export interface CaseTransfer {
 
 export interface CaseDetailsData {
   cnr_number: string
+  case_name?: string
   basic_information: BasicInformation
   queue_information: QueueInformation
   party_information: PartyInformation

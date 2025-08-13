@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router'
 import { useDispatch } from 'react-redux'
 import { toggleSectionSidebarCollapse } from '@redux/slices/configSlice'
-import { FiSidebar, FiHome, FiBriefcase, FiSearch, FiCalendar, FiPlus } from 'react-icons/fi'
+import { FiSidebar, FiHome, FiBriefcase, FiSearch, FiPlus } from 'react-icons/fi'
 
 const TrackSectionSidebar = () => {
   const router = useRouter()
@@ -14,9 +14,8 @@ const TrackSectionSidebar = () => {
   const trackItems = [
     { icon: FiHome, label: 'Dashboard', route: '/track' },
     { icon: FiBriefcase, label: 'My Cases', route: '/track' },
-    { icon: FiSearch, label: 'Search Cases', route: '/track' },
-    { icon: FiCalendar, label: 'Schedule', route: '/track' },
-    { icon: FiPlus, label: 'Add New Case', route: '/track' }
+    { icon: FiSearch, label: 'Search Cases', route: '/track/cases/search' },
+    { icon: FiPlus, label: 'Add Case', route: '/track/cases/search' }
   ]
 
   return (

@@ -55,7 +55,7 @@ const Sidebar = () => {
       </div>
 
       {/* Navigation Items */}
-      <div className="flex flex-col p-2 flex-shrink-0 space-y-3">
+      <div className="flex flex-col p-2 flex-shrink-0 space-y-1">
         {NAVIGATION_ITEMS_WITH_HOME.map((item) => (
           <div
             key={item.label}
@@ -79,11 +79,11 @@ const Sidebar = () => {
       {/* Scrollable content area */}
       {!isCollapsed && (
         <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
-          <div className="border-t border-border_color-primary my-2 flex-shrink-0" />
+          <div className="border-t border-border_color-primary my-1 flex-shrink-0" />
           <div className="flex-shrink-0">
             <ScanSheetList />
           </div>
-          <div className="border-t border-border_color-primary my-2 flex-shrink-0" />
+          <div className="border-t border-border_color-primary my-1 flex-shrink-0" />
           <div className="flex-1 min-h-0">
             <ConversationList />
           </div>
