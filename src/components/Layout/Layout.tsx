@@ -8,6 +8,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { RootState } from '@redux/store'
 import TrackSectionSidebar from '@components/Track/TrackSectionSidebar'
 import { toggleSectionSidebarCollapse } from '@redux/slices/configSlice'
+import { useSidebarPersistence } from '@hooks/useSidebarPersistence'
 import { FiChevronRight } from 'react-icons/fi'
 
 type LayoutProps = {
@@ -34,6 +35,9 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
     (state: RootState) => state.config
   )
   const dispatch = useDispatch()
+
+  // Hydrate sidebar state from localStorage after component mounts
+  useSidebarPersistence()
 
   return (
     <div className="font-basier-circle flex min-h-screen max-h-screen bg-bg_color-page relative">

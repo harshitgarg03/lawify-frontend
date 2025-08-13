@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
+import { loadSidebarState, saveSidebarState } from '@helpers/sidebarPersistence'
 
 interface ConfigState {
   isSidebarOpen: boolean
@@ -18,6 +19,18 @@ const configSlice = createSlice({
   name: 'config',
   initialState,
   reducers: {
+    // Hydrate sidebar state from localStorage after component mounts
+    hydrateSidebarState: (state) => {
+      const persistedState = loadSidebarState()
+      if (persistedState) {
+        state.activeSectionSidebar = persistedState.activeSectionSidebar
+        state.isSectionSidebarCollapsed = persistedState.isSectionSidebarCollapsed
+        // If we have an active section sidebar, set sidebarMode to 'section'
+        if (persistedState.activeSectionSidebar) {
+          state.sidebarMode = 'section'
+        }
+      }
+    },
     toggleSidebar: (state) => {
       if (state.activeSectionSidebar && state.sidebarMode === 'section') {
         // If in section mode, toggle between collapsed icons and full sidebar
@@ -43,6 +56,12 @@ const configSlice = createSlice({
         state.sidebarMode = 'collapsed'
         state.isSectionSidebarCollapsed = false
       }
+
+      // Persist sidebar state to localStorage
+      saveSidebarState({
+        activeSectionSidebar: state.activeSectionSidebar,
+        isSectionSidebarCollapsed: state.isSectionSidebarCollapsed
+      })
     },
     toggleMainSidebarMode: (state) => {
       // Toggle between full and collapsed icons (never completely hide)
@@ -60,6 +79,12 @@ const configSlice = createSlice({
     toggleSectionSidebarCollapse: (state) => {
       // Toggle section sidebar between full and collapsed to toggle bar
       state.isSectionSidebarCollapsed = !state.isSectionSidebarCollapsed
+
+      // Persist sidebar state to localStorage
+      saveSidebarState({
+        activeSectionSidebar: state.activeSectionSidebar,
+        isSectionSidebarCollapsed: state.isSectionSidebarCollapsed
+      })
     },
     toggleBothSidebars: (state) => {
       if (state.isSidebarOpen && state.activeSectionSidebar) {
@@ -73,11 +98,18 @@ const configSlice = createSlice({
         state.activeSectionSidebar = 'track'
         state.sidebarMode = 'section'
       }
+
+      // Persist sidebar state to localStorage
+      saveSidebarState({
+        activeSectionSidebar: state.activeSectionSidebar,
+        isSectionSidebarCollapsed: state.isSectionSidebarCollapsed
+      })
     }
   }
 })
 
 export const {
+  hydrateSidebarState,
   toggleSidebar,
   setSidebarMode,
   setActiveSectionSidebar,
