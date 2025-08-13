@@ -1,9 +1,15 @@
 import React, { useState, useMemo } from 'react'
-import { Calendar, SortAsc, Clock } from 'lucide-react'
+import { Calendar, SortAsc, Clock, Printer } from 'lucide-react'
 import { CalendarCase, generateCasesForDate } from '../../data/mockCalendarData'
 import { ViewNavigation } from './ViewNavigation'
 import { DatePickerModal } from './DatePickerModal'
 import { CaseCardHorizontal } from './CaseCardHorizontal'
+import { PrintPreviewModal } from './PrintPreviewModal'
+import { ExcelExportModal } from './ExcelExportModal'
+import { generateCalendarPDF } from '../../utils/pdfGenerator'
+import { generateHTMLExcel } from '../../utils/htmlToExcel'
+import { generateDirectExcel } from '../../utils/directExcelExport'
+import { generateCalendarCSV } from '../../utils/csvExport'
 
 interface DailyViewProps {
   selectedDate: Date
@@ -21,6 +27,8 @@ export const DailyView: React.FC<DailyViewProps> = ({
   const [sortBy, setSortBy] = useState<SortOption>('cnr')
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false)
+  const [isExcelExportOpen, setIsExcelExportOpen] = useState(false)
 
   // Generate cases specifically for the selected date - regenerate when date changes
   const [cases, setCases] = useState<CalendarCase[]>(() => {
@@ -77,6 +85,77 @@ export const DailyView: React.FC<DailyViewProps> = ({
     setIsDatePickerOpen(false)
   }
 
+  const handlePrintPDF = async () => {
+    try {
+      await generateCalendarPDF(selectedDate, sortedCases)
+      // Close the print preview modal after successful PDF generation
+      setIsPrintPreviewOpen(false)
+    } catch (error) {
+      console.error('Error generating PDF:', error)
+      alert('Error generating PDF. Please try again.')
+    }
+  }
+
+  const handleDownloadExcel = async () => {
+    try {
+      console.log('Generating Excel for date:', selectedDate)
+      console.log('Cases to include:', sortedCases)
+
+      // Try direct Excel export first (XLSX format)
+      try {
+        console.log('Attempting direct Excel (.xlsx) export...')
+        const result = await generateDirectExcel(selectedDate, sortedCases)
+
+        if (result.success) {
+          console.log('Excel file generated successfully:', result.filename)
+          // Close both modals after successful Excel generation
+          setIsPrintPreviewOpen(false)
+          setIsExcelExportOpen(false)
+          return
+        }
+      } catch (excelError) {
+        console.error('Direct Excel (.xlsx) export failed, trying HTML Excel (.xls):', excelError)
+
+        // Try HTML to Excel as fallback
+        try {
+          console.log('Attempting HTML to Excel (.xls) export as fallback...')
+          generateHTMLExcel(selectedDate, sortedCases)
+          console.log('HTML Excel file generated successfully')
+
+          // Close both modals after successful HTML Excel generation
+          setIsPrintPreviewOpen(false)
+          setIsExcelExportOpen(false)
+
+          // Notify user about format difference
+          alert('Downloaded as .xls format (Excel will open it correctly)')
+          return
+        } catch (htmlExcelError) {
+          console.error('HTML Excel export also failed, falling back to CSV:', htmlExcelError)
+
+          // Final fallback to CSV
+          generateCalendarCSV(selectedDate, sortedCases)
+          console.log('CSV file generated as final fallback')
+
+          // Close both modals after successful CSV generation
+          setIsPrintPreviewOpen(false)
+          setIsExcelExportOpen(false)
+
+          // Notify user about final fallback
+          alert('Excel export encountered issues. Downloaded as CSV instead.')
+          return
+        }
+      }
+    } catch (error) {
+      console.error('Error generating export file:', error)
+      alert('Error generating export file. Please try again.')
+    }
+  }
+
+  const handleExcelExportFromPreview = () => {
+    setIsPrintPreviewOpen(false)
+    setIsExcelExportOpen(true)
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
@@ -117,6 +196,16 @@ export const DailyView: React.FC<DailyViewProps> = ({
                   <option value="latest_order">Sort by Latest Order</option>
                 </select>
               </div>
+
+              {/* Print Button */}
+              <button
+                onClick={() => setIsPrintPreviewOpen(true)}
+                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 transform hover:scale-105 shadow-md group"
+                disabled={sortedCases.length === 0}
+              >
+                <Printer className="h-4 w-4 group-hover:scale-110 transition-transform duration-200" />
+                <span className="font-medium">Print Schedule</span>
+              </button>
             </div>
           </div>
         </div>
@@ -180,6 +269,25 @@ export const DailyView: React.FC<DailyViewProps> = ({
         onClose={() => setIsDatePickerOpen(false)}
         onDateSelect={handleDateChange}
         selectedDate={selectedDate}
+      />
+
+      {/* Print Preview Modal */}
+      <PrintPreviewModal
+        isOpen={isPrintPreviewOpen}
+        onClose={() => setIsPrintPreviewOpen(false)}
+        selectedDate={selectedDate}
+        cases={sortedCases}
+        onPrintPDF={handlePrintPDF}
+        onDownloadExcel={handleExcelExportFromPreview}
+      />
+
+      {/* Excel Export Modal */}
+      <ExcelExportModal
+        isOpen={isExcelExportOpen}
+        onClose={() => setIsExcelExportOpen(false)}
+        selectedDate={selectedDate}
+        cases={sortedCases}
+        onExportExcel={handleDownloadExcel}
       />
     </div>
   )
