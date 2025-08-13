@@ -96,16 +96,15 @@ export const DailyView: React.FC<DailyViewProps> = ({
     }
   }
 
-  const handleDownloadExcel = async (businessDate?: Date) => {
+  const handleDownloadExcel = async () => {
     try {
       console.log('Generating Excel for date:', selectedDate)
       console.log('Cases to include:', sortedCases)
-      console.log('Business date:', businessDate)
 
       // Try direct Excel export first (XLSX format)
       try {
         console.log('Attempting direct Excel (.xlsx) export...')
-        const result = await generateDirectExcel(selectedDate, sortedCases, businessDate)
+        const result = await generateDirectExcel(selectedDate, sortedCases)
 
         if (result.success) {
           console.log('Excel file generated successfully:', result.filename)
@@ -120,7 +119,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
         // Try HTML to Excel as fallback
         try {
           console.log('Attempting HTML to Excel (.xls) export as fallback...')
-          generateHTMLExcel(selectedDate, sortedCases, businessDate)
+          generateHTMLExcel(selectedDate, sortedCases)
           console.log('HTML Excel file generated successfully')
 
           // Close both modals after successful HTML Excel generation
@@ -134,7 +133,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
           console.error('HTML Excel export also failed, falling back to CSV:', htmlExcelError)
 
           // Final fallback to CSV
-          generateCalendarCSV(selectedDate, sortedCases, businessDate)
+          generateCalendarCSV(selectedDate, sortedCases)
           console.log('CSV file generated as final fallback')
 
           // Close both modals after successful CSV generation

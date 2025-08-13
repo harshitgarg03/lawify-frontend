@@ -1,11 +1,7 @@
 import { CalendarCase } from '../data/mockCalendarData'
 
 // Direct Excel export using a more stable approach
-export const generateDirectExcel = async (
-  selectedDate: Date,
-  cases: CalendarCase[],
-  businessDate?: Date
-) => {
+export const generateDirectExcel = async (selectedDate: Date, cases: CalendarCase[]) => {
   try {
     console.log('Starting direct Excel export...')
 
@@ -14,15 +10,13 @@ export const generateDirectExcel = async (
       throw new Error('Excel export must run on client side')
     }
 
-    // Format business date if provided
+    // Format date for filename
     const formatDateForFilename = (date: Date): string => {
       const day = date.getDate().toString().padStart(2, '0')
       const month = (date.getMonth() + 1).toString().padStart(2, '0')
       const year = date.getFullYear()
       return `${day}-${month}-${year}`
     }
-
-    const businessDateString = businessDate ? formatDateForFilename(businessDate) : ''
 
     // Generate random causelist
     const generateRandomCauselist = (): string => {
@@ -93,7 +87,7 @@ export const generateDirectExcel = async (
         primaryPetitioner,
         courtName,
         generateRandomCauselist(),
-        businessDateString
+        '' // Empty next business date column - users can fill this in manually
       ])
     })
 

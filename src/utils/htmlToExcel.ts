@@ -1,21 +1,15 @@
 import { CalendarCase } from '../data/mockCalendarData'
 
 // Simple HTML to Excel export - works without complex dependencies
-export const generateHTMLExcel = (
-  selectedDate: Date,
-  cases: CalendarCase[],
-  businessDate?: Date
-): void => {
+export const generateHTMLExcel = (selectedDate: Date, cases: CalendarCase[]): void => {
   try {
-    // Format business date if provided
+    // Format date for filename
     const formatDateForFilename = (date: Date): string => {
       const day = date.getDate().toString().padStart(2, '0')
       const month = (date.getMonth() + 1).toString().padStart(2, '0')
       const year = date.getFullYear()
       return `${day}-${month}-${year}`
     }
-
-    const businessDateString = businessDate ? formatDateForFilename(businessDate) : ''
 
     // Generate random causelist
     const generateRandomCauselist = (): string => {
@@ -72,7 +66,7 @@ export const generateHTMLExcel = (
                     <td>${primaryPetitioner}</td>
                     <td>${courtName}</td>
                     <td>${generateRandomCauselist()}</td>
-                    <td>${businessDateString}</td>
+                    <td></td>
                   </tr>
                 `
                 })

@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { X, FileSpreadsheet, Calendar, Download } from 'lucide-react'
+import React from 'react'
+import { X, FileSpreadsheet, Download } from 'lucide-react'
 import { CalendarCase } from '../../data/mockCalendarData'
 
 interface ExcelExportModalProps {
@@ -7,7 +7,7 @@ interface ExcelExportModalProps {
   onClose: () => void
   selectedDate: Date
   cases: CalendarCase[]
-  onExportExcel: (businessDate?: Date) => void
+  onExportExcel: () => void
 }
 
 export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
@@ -17,9 +17,6 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
   cases,
   onExportExcel
 }) => {
-  const [businessDate, setBusinessDate] = useState<Date | null>(null)
-  const [useBusinessDate, setUseBusinessDate] = useState(false)
-
   if (!isOpen) return null
 
   const formatDate = (date: Date) => {
@@ -30,8 +27,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
   }
 
   const handleExport = () => {
-    const dateToUse = useBusinessDate && businessDate ? businessDate : undefined
-    onExportExcel(dateToUse)
+    onExportExcel()
   }
 
   const generateRandomCauselist = (): string => {
@@ -79,41 +75,6 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
 
           {/* Content */}
           <div className="p-6">
-            {/* Business Date Option */}
-            <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <h3 className="text-sm font-semibold text-blue-800 mb-3">Export Options</h3>
-
-              <div className="flex items-center space-x-3 mb-3">
-                <input
-                  type="checkbox"
-                  id="useBusinessDate"
-                  checked={useBusinessDate}
-                  onChange={(e) => setUseBusinessDate(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <label htmlFor="useBusinessDate" className="text-sm font-medium text-blue-700">
-                  Pre-fill Next Business Date column
-                </label>
-              </div>
-
-              {useBusinessDate && (
-                <div className="flex items-center space-x-3">
-                  <Calendar className="h-4 w-4 text-blue-600" />
-                  <input
-                    type="date"
-                    value={businessDate ? businessDate.toISOString().split('T')[0] : ''}
-                    onChange={(e) =>
-                      setBusinessDate(e.target.value ? new Date(e.target.value) : null)
-                    }
-                    className="px-3 py-2 border border-blue-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <span className="text-xs text-blue-600">
-                    This date will be pre-filled in the Excel file (editable after export)
-                  </span>
-                </div>
-              )}
-            </div>
-
             {/* Preview Table */}
             <div className="mb-6">
               <h3 className="text-lg font-semibold text-gray-800 mb-4">Export Preview</h3>
@@ -156,13 +117,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                             {generateRandomCauselist()}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-500">
-                            {useBusinessDate && businessDate ? (
-                              <span className="text-blue-600 font-medium">
-                                {formatDate(businessDate)}
-                              </span>
-                            ) : (
-                              <span className="italic">Empty (editable)</span>
-                            )}
+                            <span className="italic">Empty (editable)</span>
                           </td>
                         </tr>
                       ))}

@@ -1,15 +1,8 @@
 import { CalendarCase } from '../data/mockCalendarData'
 
 // CSV export as a fallback if Excel has issues
-export const generateCalendarCSV = (
-  selectedDate: Date,
-  cases: CalendarCase[],
-  businessDate?: Date
-): void => {
+export const generateCalendarCSV = (selectedDate: Date, cases: CalendarCase[]): void => {
   try {
-    // Format business date if provided
-    const businessDateString = businessDate ? formatDateForFilename(businessDate) : ''
-
     // Generate random causelist entries
     const generateRandomCauselist = (): string => {
       const causelists = [
@@ -40,7 +33,7 @@ export const generateCalendarCSV = (
         primaryPetitioner,
         courtName,
         generateRandomCauselist(),
-        businessDateString
+        '' // Empty next business date column - users can fill this in manually
       ]
     })
 
