@@ -15,6 +15,14 @@ interface CaseTabsProps {
   onOrdersRefresh?: () => void
   onHistoryRefresh?: () => void
   onActsRefresh?: () => void
+  onPartiesRefresh?: () => void
+  partiesEditingProps?: {
+    isEditing: (field: string) => boolean
+    updateField: (field: string, value: string) => void
+    cancelEdit: (field: string) => void
+    startEditing: (field: string) => void
+  }
+
 }
 
 const tabConfig = [
@@ -32,7 +40,9 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
   onOrderClick,
   onOrdersRefresh,
   onHistoryRefresh,
-  onActsRefresh
+  onActsRefresh,
+  onPartiesRefresh,
+  partiesEditingProps
 }) => {
   const renderTabContent = () => {
     switch (activeTab) {
@@ -66,6 +76,10 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
           <CasePartiesTab
             petitioners={caseData.case.petitioners}
             respondents={caseData.case.respondents}
+            cnrNumber={caseData.case.cnr_number}
+            onPartiesRefresh={onPartiesRefresh}
+            {...partiesEditingProps}
+
           />
         )
       case 'invoices':

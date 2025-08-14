@@ -286,6 +286,7 @@ const CaseDetailsPage: NextPage = () => {
           onOrderClick={openModal}
           onOrdersRefresh={() => refetch()}
           onHistoryRefresh={() => refetch()}
+          onPartiesRefresh={() => refetch()}
           onActsRefresh={() => refetch()}
         />
       </div>
