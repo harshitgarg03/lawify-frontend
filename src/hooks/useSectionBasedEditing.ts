@@ -123,7 +123,6 @@ export const useSectionBasedEditing = ({
           return
         }
 
-
         const oldValue = getOldValue(fieldKey)
         const formattedValue = formatValueForAPI(fieldKey, value)
 
@@ -139,7 +138,6 @@ export const useSectionBasedEditing = ({
           changes,
           table_name: tableName
         }
-
 
         const response = await editedInfoService.saveEditedInfo(payload)
 

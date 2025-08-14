@@ -44,38 +44,44 @@ export const usePartyEditing = ({
   )
 
   // Helper to get party UUID from field path
-  const getPartyUUID = useCallback((fieldPath: string): string | undefined => {
-    const [partyType, indexStr] = fieldPath.split('.')
-    const index = parseInt(indexStr, 10)
+  const getPartyUUID = useCallback(
+    (fieldPath: string): string | undefined => {
+      const [partyType, indexStr] = fieldPath.split('.')
+      const index = parseInt(indexStr, 10)
 
-    if (partyType === 'petitioners' && index >= 0 && index < petitioners.length) {
-      return petitioners[index].uuid
-    }
-    if (partyType === 'respondents' && index >= 0 && index < respondents.length) {
-      return respondents[index].uuid
-    }
-    return undefined
-  }, [petitioners, respondents])
+      if (partyType === 'petitioners' && index >= 0 && index < petitioners.length) {
+        return petitioners[index].uuid
+      }
+      if (partyType === 'respondents' && index >= 0 && index < respondents.length) {
+        return respondents[index].uuid
+      }
+      return undefined
+    },
+    [petitioners, respondents]
+  )
 
   // Helper to get old value from field path
-  const getOldValue = useCallback((fieldPath: string): string => {
-    const [partyType, indexStr, fieldName] = fieldPath.split('.')
-    const index = parseInt(indexStr, 10)
+  const getOldValue = useCallback(
+    (fieldPath: string): string => {
+      const [partyType, indexStr, fieldName] = fieldPath.split('.')
+      const index = parseInt(indexStr, 10)
 
-    let party: Party | undefined
-    if (partyType === 'petitioners' && index >= 0 && index < petitioners.length) {
-      party = petitioners[index]
-    } else if (partyType === 'respondents' && index >= 0 && index < respondents.length) {
-      party = respondents[index]
-    }
+      let party: Party | undefined
+      if (partyType === 'petitioners' && index >= 0 && index < petitioners.length) {
+        party = petitioners[index]
+      } else if (partyType === 'respondents' && index >= 0 && index < respondents.length) {
+        party = respondents[index]
+      }
 
-    if (!party) return ''
+      if (!party) return ''
 
-    if (fieldName === 'party_name') return party.party_name || ''
-    if (fieldName === 'advocate_name') return party.advocate_name || ''
+      if (fieldName === 'party_name') return party.party_name || ''
+      if (fieldName === 'advocate_name') return party.advocate_name || ''
 
-    return ''
-  }, [petitioners, respondents])
+      return ''
+    },
+    [petitioners, respondents]
+  )
 
   const updateField = useCallback(
     async (fieldKey: string, value: string) => {

@@ -19,24 +19,24 @@ interface CasePartiesTabProps {
   startEditing?: (field: string) => void
 }
 
-export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
-  petitioners,
-  respondents
-}) => {
+export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, respondents }) => {
   const [editingFields, setEditingFields] = useState<Set<string>>(new Set())
   const [isSaving, setIsSaving] = useState(false)
 
   // Simple editing state management
-  const isEditingField = useCallback((fieldKey: string) => {
-    return editingFields.has(fieldKey)
-  }, [editingFields])
+  const isEditingField = useCallback(
+    (fieldKey: string) => {
+      return editingFields.has(fieldKey)
+    },
+    [editingFields]
+  )
 
   const startEditingField = useCallback((fieldKey: string) => {
-    setEditingFields(prev => new Set([...prev, fieldKey]))
+    setEditingFields((prev) => new Set([...prev, fieldKey]))
   }, [])
 
   const stopEditingField = useCallback((fieldKey: string) => {
-    setEditingFields(prev => {
+    setEditingFields((prev) => {
       const newSet = new Set(prev)
       newSet.delete(fieldKey)
       return newSet
@@ -44,66 +44,72 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
   }, [])
 
   // Direct party field update with correct UUID
-  const updatePartyField = useCallback(async (fieldKey: string, value: string) => {
-    console.log('🎯 DIRECT PARTY UPDATE called with:', fieldKey, value)
-    
-    // Parse the field key to get party info
-    const [partyType, indexStr, fieldName] = fieldKey.split('.')
-    const index = parseInt(indexStr, 10)
-    
-    let party: Party | undefined
-    if (partyType === 'petitioners' && index >= 0 && index < petitioners.length) {
-      party = petitioners[index]
-    } else if (partyType === 'respondents' && index >= 0 && index < respondents.length) {
-      party = respondents[index]
-    }
+  const updatePartyField = useCallback(
+    async (fieldKey: string, value: string) => {
+      console.log('🎯 DIRECT PARTY UPDATE called with:', fieldKey, value)
 
-    if (!party || !party.uuid) {
-      console.error('❌ Party or UUID not found for field:', fieldKey)
-      return
-    }
+      // Parse the field key to get party info
+      const [partyType, indexStr, fieldName] = fieldKey.split('.')
+      const index = parseInt(indexStr, 10)
 
-    console.log('✅ Using party UUID:', party.uuid, 'for field:', fieldKey)
+      let party: Party | undefined
+      if (partyType === 'petitioners' && index >= 0 && index < petitioners.length) {
+        party = petitioners[index]
+      } else if (partyType === 'respondents' && index >= 0 && index < respondents.length) {
+        party = respondents[index]
+      }
 
-    try {
-      setIsSaving(true)
-      stopEditingField(fieldKey)
+      if (!party || !party.uuid) {
+        console.error('❌ Party or UUID not found for field:', fieldKey)
+        return
+      }
 
-      const oldValue = fieldName === 'party_name' ? party.party_name : party.advocate_name || ''
-      
-      const changes = {
-        [fieldName]: {
-          old_value: oldValue,
-          updated_value: value
+      console.log('✅ Using party UUID:', party.uuid, 'for field:', fieldKey)
+
+      try {
+        setIsSaving(true)
+        stopEditingField(fieldKey)
+
+        const oldValue = fieldName === 'party_name' ? party.party_name : party.advocate_name || ''
+
+        const changes = {
+          [fieldName]: {
+            old_value: oldValue,
+            updated_value: value
+          }
         }
+
+        const payload = {
+          uuid: party.uuid,
+          changes,
+          table_name: 'track__district__parties'
+        }
+
+        console.log('🚀 DIRECT PARTY API Payload:', payload)
+
+        const response = await editedInfoService.saveEditedInfo(payload)
+
+        if (response.success) {
+          console.log('✅ Party field saved successfully')
+          // Optionally trigger a refresh here
+        } else {
+          console.error('❌ Failed to save party field:', response.message)
+        }
+      } catch (error) {
+        console.error('❌ Error saving party field:', error)
+      } finally {
+        setIsSaving(false)
       }
+    },
+    [petitioners, respondents, stopEditingField]
+  )
 
-      const payload = {
-        uuid: party.uuid,
-        changes,
-        table_name: 'track__district__parties'
-      }
-
-      console.log('🚀 DIRECT PARTY API Payload:', payload)
-
-      const response = await editedInfoService.saveEditedInfo(payload)
-
-      if (response.success) {
-        console.log('✅ Party field saved successfully')
-        // Optionally trigger a refresh here
-      } else {
-        console.error('❌ Failed to save party field:', response.message)
-      }
-    } catch (error) {
-      console.error('❌ Error saving party field:', error)
-    } finally {
-      setIsSaving(false)
-    }
-  }, [petitioners, respondents, stopEditingField])
-
-  const cancelEditField = useCallback((fieldKey: string) => {
-    stopEditingField(fieldKey)
-  }, [stopEditingField])
+  const cancelEditField = useCallback(
+    (fieldKey: string) => {
+      stopEditingField(fieldKey)
+    },
+    [stopEditingField]
+  )
 
   const allParties = [
     ...(petitioners || []).map((p, idx) => ({ ...p, type: 'Petitioner', originalIndex: idx })),
