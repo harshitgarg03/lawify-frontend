@@ -3,10 +3,11 @@
 ## Component Design Principles
 
 ### Single Responsibility Rule
+
 Each component should have one clear purpose and responsibility. If a component is doing multiple things, extract sub-components.
 
 ```typescript
-// ✅ Good - Single responsibility  
+// ✅ Good - Single responsibility
 const MessagesList: React.FC = () => {
   // Only handles rendering list of messages
 }
@@ -22,20 +23,22 @@ const MessagesWithSearch: React.FC = () => {
 ```
 
 ### Component Size Limits
+
 - **Maximum 200 lines** per component file
 - **Maximum 150 lines** for the main component function
 - **Maximum 8 props** per component interface
 - **Extract sub-components** when JSX exceeds 50 lines
 
 ### Props Interface Standards
+
 ```typescript
 // ✅ Well-structured props interface
 interface MessageItemProps {
-  message: Message              // Required data
-  isUser: boolean              // Required state
+  message: Message // Required data
+  isUser: boolean // Required state
   onEdit?: (id: string) => void // Optional handlers
-  className?: string           // Optional styling
-  testId?: string             // Optional testing
+  className?: string // Optional styling
+  testId?: string // Optional testing
 }
 
 // ❌ Too many props - needs refactoring
@@ -48,7 +51,7 @@ interface OverloadedProps {
   prop6: array
   prop7: string
   prop8: number
-  prop9: boolean  // This exceeds our 8-prop limit
+  prop9: boolean // This exceeds our 8-prop limit
 }
 ```
 
@@ -72,18 +75,14 @@ interface ComponentProps {
 }
 
 // 3. Component implementation
-export const ComponentName: React.FC<ComponentProps> = ({
-  data,
-  onAction,
-  className = ''
-}) => {
+export const ComponentName: React.FC<ComponentProps> = ({ data, onAction, className = '' }) => {
   // 4. State declarations (group related state)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   // 5. Custom hooks
   const { processData, isProcessing } = useCustomHook(data.id)
-  
+
   // 6. Event handlers (max 15 lines each)
   const handleSubmit = useCallback(async () => {
     setLoading(true)
@@ -96,16 +95,16 @@ export const ComponentName: React.FC<ComponentProps> = ({
       setLoading(false)
     }
   }, [data.id, processData, onAction])
-  
+
   // 7. Effects (if needed)
   useEffect(() => {
     // Keep effects simple and focused
   }, [dependency])
-  
+
   // 8. Early returns for loading/error states
   if (error) return <ErrorMessage message={error} />
   if (loading) return <LoadingSpinner />
-  
+
   // 9. Render method (consider extraction if >50 lines)
   return (
     <div className={`component-wrapper ${className}`}>
@@ -123,17 +122,20 @@ export default ComponentName
 ## Tailwind CSS Guidelines
 
 ### Class Organization
+
 ```typescript
 // ✅ Organize classes logically
 const Component = () => (
-  <div className="
+  <div
+    className="
     flex items-center justify-between     // Layout
     w-full max-w-md mx-auto              // Sizing & positioning  
     p-4 px-6                             // Spacing
     bg-white border border-gray-200      // Background & borders
     rounded-lg shadow-sm                 // Visual effects
     hover:shadow-md transition-shadow    // Interactions
-  ">
+  "
+  >
     Content
   </div>
 )
@@ -146,29 +148,33 @@ const BUTTON_STYLES = {
 } as const
 
 const Button = ({ variant = 'primary' }) => (
-  <button className={`px-4 py-2 rounded-md ${BUTTON_STYLES[variant]}`}>
-    Click me
-  </button>
+  <button className={`px-4 py-2 rounded-md ${BUTTON_STYLES[variant]}`}>Click me</button>
 )
 ```
 
 ### Responsive Design Patterns
+
 ```typescript
 // ✅ Mobile-first responsive design
 const ResponsiveComponent = () => (
-  <div className="
+  <div
+    className="
     grid grid-cols-1           // Mobile: single column
     md:grid-cols-2            // Tablet: 2 columns  
     lg:grid-cols-3            // Desktop: 3 columns
     gap-4 md:gap-6            // Responsive spacing
     p-4 md:p-6 lg:p-8         // Responsive padding
-  ">
-    {items.map(item => (
-      <div key={item.id} className="
+  "
+  >
+    {items.map((item) => (
+      <div
+        key={item.id}
+        className="
         w-full                  // Full width on mobile
         max-w-sm mx-auto       // Constrained on larger screens
         lg:max-w-none lg:mx-0  // Full width on large screens
-      ">
+      "
+      >
         {item.content}
       </div>
     ))}
@@ -179,21 +185,25 @@ const ResponsiveComponent = () => (
 ## Custom Hooks Integration
 
 ### Data Fetching Hooks
+
 ```typescript
 // hooks/useMessages.ts
 export const useMessages = (conversationId: string) => {
   const [messages, setMessages] = useState<Message[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
-  const sendMessage = useCallback(async (content: string) => {
+
+  const sendMessage = useCallback(
+    async (content: string) => {
+      // Implementation
+    },
+    [conversationId]
+  )
+
+  const refreshMessages = useCallback(async () => {
     // Implementation
   }, [conversationId])
-  
-  const refreshMessages = useCallback(async () => {
-    // Implementation  
-  }, [conversationId])
-  
+
   return {
     messages,
     loading,
@@ -206,12 +216,12 @@ export const useMessages = (conversationId: string) => {
 // Component usage
 const MessagesComponent = () => {
   const { messages, loading, sendMessage } = useMessages(conversationId)
-  
+
   if (loading) return <LoadingSpinner />
-  
+
   return (
     <div>
-      {messages.map(message => (
+      {messages.map((message) => (
         <MessageItem key={message.id} message={message} />
       ))}
       <MessageForm onSubmit={sendMessage} />
@@ -221,27 +231,26 @@ const MessagesComponent = () => {
 ```
 
 ### UI State Hooks
+
 ```typescript
 // hooks/useToggle.ts
 export const useToggle = (initialValue = false) => {
   const [value, setValue] = useState(initialValue)
-  
-  const toggle = useCallback(() => setValue(v => !v), [])
+
+  const toggle = useCallback(() => setValue((v) => !v), [])
   const setTrue = useCallback(() => setValue(true), [])
   const setFalse = useCallback(() => setValue(false), [])
-  
+
   return { value, toggle, setTrue, setFalse }
 }
 
 // Component usage
 const CollapsibleSection = () => {
   const { value: isOpen, toggle } = useToggle()
-  
+
   return (
     <div>
-      <button onClick={toggle}>
-        {isOpen ? 'Collapse' : 'Expand'}
-      </button>
+      <button onClick={toggle}>{isOpen ? 'Collapse' : 'Expand'}</button>
       {isOpen && <SectionContent />}
     </div>
   )
@@ -251,38 +260,39 @@ const CollapsibleSection = () => {
 ## Performance Optimization
 
 ### Memoization Strategies
+
 ```typescript
 // ✅ Memo for expensive renders
 export const ExpensiveList = React.memo<{ items: Item[] }>(({ items }) => {
   return (
     <div>
-      {items.map(item => (
+      {items.map((item) => (
         <ExpensiveItem key={item.id} item={item} />
       ))}
     </div>
   )
 })
 
-// ✅ useMemo for expensive calculations  
+// ✅ useMemo for expensive calculations
 const ProcessedData = ({ rawData }: { rawData: RawData[] }) => {
   const processedItems = useMemo(() => {
     return rawData
-      .filter(item => item.active)
-      .map(item => transformItem(item))
+      .filter((item) => item.active)
+      .map((item) => transformItem(item))
       .sort((a, b) => a.priority - b.priority)
   }, [rawData])
-  
+
   return <DataList items={processedItems} />
 }
 
 // ✅ useCallback for handlers passed to children
 const ParentComponent = () => {
   const [count, setCount] = useState(0)
-  
+
   const handleIncrement = useCallback(() => {
-    setCount(c => c + 1)
+    setCount((c) => c + 1)
   }, [])
-  
+
   return (
     <div>
       <ChildComponent onIncrement={handleIncrement} />
@@ -295,6 +305,7 @@ const ParentComponent = () => {
 ## Error Handling Patterns
 
 ### Component Error Boundaries
+
 ```typescript
 // components/ErrorBoundary.tsx
 interface ErrorBoundaryState {
@@ -310,15 +321,15 @@ export class ComponentErrorBoundary extends React.Component<
     super(props)
     this.state = { hasError: false }
   }
-  
+
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { hasError: true, error }
   }
-  
+
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('Component error:', error, errorInfo)
   }
-  
+
   render() {
     if (this.state.hasError) {
       return (
@@ -328,24 +339,25 @@ export class ComponentErrorBoundary extends React.Component<
         </div>
       )
     }
-    
+
     return this.props.children
   }
 }
 ```
 
 ### Async Error Handling
+
 ```typescript
 // Custom hook for async operations
-const useAsyncOperation = <T,>(operation: () => Promise<T>) => {
+const useAsyncOperation = <T>(operation: () => Promise<T>) => {
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
+
   const execute = useCallback(async () => {
     setLoading(true)
     setError(null)
-    
+
     try {
       const result = await operation()
       setData(result)
@@ -355,7 +367,7 @@ const useAsyncOperation = <T,>(operation: () => Promise<T>) => {
       setLoading(false)
     }
   }, [operation])
-  
+
   return { data, loading, error, execute }
 }
 ```
@@ -363,6 +375,7 @@ const useAsyncOperation = <T,>(operation: () => Promise<T>) => {
 ## Component Testing Patterns
 
 ### Testing Structure
+
 ```typescript
 // ComponentName.test.tsx
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
@@ -378,26 +391,26 @@ describe('ComponentName', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
-  
+
   it('renders with required props', () => {
     render(<ComponentName {...mockProps} />)
     expect(screen.getByText('Test')).toBeInTheDocument()
   })
-  
+
   it('handles user interactions', async () => {
     render(<ComponentName {...mockProps} />)
-    
+
     fireEvent.click(screen.getByRole('button'))
-    
+
     await waitFor(() => {
       expect(mockProps.onAction).toHaveBeenCalledWith('1')
     })
   })
-  
+
   it('handles error states', () => {
     const errorProps = { ...mockProps, data: null }
     render(<ComponentName {...errorProps} />)
-    
+
     expect(screen.getByText(/error/i)).toBeInTheDocument()
   })
 })
@@ -406,6 +419,7 @@ describe('ComponentName', () => {
 ## Quality Checklist
 
 ### Before Component Completion
+
 ```
 [ ] Component has single, clear responsibility
 [ ] File size under 200 lines
@@ -422,6 +436,7 @@ describe('ComponentName', () => {
 ```
 
 ### Component Architecture Review
+
 ```
 [ ] Can this be split into smaller components?
 [ ] Is shared logic extracted to custom hooks?

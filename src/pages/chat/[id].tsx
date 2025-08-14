@@ -50,26 +50,30 @@ const ChatPage: NextPage<ChatPageProps> = () => {
 
   return (
     <Layout>
-      <div className="flex-grow flex flex-col">
-        {/* Messages being rendered on the screen */}
-        {hasChatStarted && (
-          <div className="overflow-none max-h-[calc(100vh-250px)]">
+      {!hasChatStarted ? (
+        // Full height centered layout when no chat has started
+        <div
+          className="h-full flex flex-col justify-center items-center px-4"
+          style={{ minHeight: 'calc(100vh - 120px)' }}
+        >
+          <div className="text-center mb-8">
+            <div className="text-3xl font-medium mb-4">What can I help with?</div>
+          </div>
+          <div className="w-full max-w-2xl">
+            <MessageForm />
+          </div>
+        </div>
+      ) : (
+        // Standard chat layout when chat has started
+        <div className="h-full flex flex-col">
+          <div className="flex-1 overflow-y-auto" ref={messagesListRef}>
             <MessagesList />
           </div>
-        )}
-
-        {/* Message form */}
-        <div className={`${hasChatStarted ? 'mt-auto' : 'my-auto'}`} ref={messagesListRef}>
-          {/* Header when no messages have been sent */}
-          <div className="flex flex-row w-full justify-center items-center">
-            {!hasChatStarted && (
-              <div className="text-center text-3xl font-medium my-4">What can I help with?</div>
-            )}
+          <div className="flex-shrink-0 p-4">
+            <MessageForm />
           </div>
-
-          <MessageForm />
         </div>
-      </div>
+      )}
     </Layout>
   )
 }

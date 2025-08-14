@@ -2,6 +2,8 @@ import { NextPage } from 'next'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
 import { useUserCaseQueue } from '@api/caseSearch'
+import { useUsageStats, checkFeatureAccess } from '@api/usage'
+import { useUsageLimitModal } from '@hooks/useUsageLimitModal'
 import TrackedCasesTable from '@components/Track/TrackedCasesTable'
 import Layout from '@components/Layout/Layout'
 import Button from '@components/Button/Button'
@@ -11,6 +13,8 @@ const Track: NextPage = () => {
   const router = useRouter()
   const { clerkUserId } = useSelector((state: RootState) => state.user)
   const { data: queueItems } = useUserCaseQueue(clerkUserId)
+  const { usage } = useUsageStats(clerkUserId)
+  const { showUsageLimitModal } = useUsageLimitModal()
 
   // Calculate statistics
   const totalCases = queueItems?.length ?? 0
@@ -20,6 +24,12 @@ const Track: NextPage = () => {
       .length ?? 0
 
   const handleAddNewCase = () => {
+    // Check if user has access to add new cases
+    if (usage && !checkFeatureAccess(usage)) {
+      showUsageLimitModal()
+      return
+    }
+
     router.push('/track/cases/search')
   }
 

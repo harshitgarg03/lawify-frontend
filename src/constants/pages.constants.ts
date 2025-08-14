@@ -1,5 +1,6 @@
 import {
   FiFolder,
+  FiGitBranch,
   FiHome,
   FiMessageSquare,
   FiPenTool,
@@ -18,6 +19,7 @@ export const TRANSCRIPTION_PAGE_ROUTE = '/transcribe'
 export const RECORDING_PAGE_ROUTE = '/recording'
 export const CALL_DETAILS_PAGE_ROUTE = (id: string | number) => `/calls/${id}`
 export const TRACK_PAGE_ROUTE = '/track'
+export const WORKFLOWS_PAGE_ROUTE = '/workflows'
 
 // Tools
 export const CRAFT_TOOL = 'craft'
@@ -52,6 +54,9 @@ export const navigationFunctions = {
   },
   handlePricingClick: (router: NextRouter) => () => {
     router.push(PRICING_PAGE_ROUTE)
+  },
+  handleWorkflowsClick: (router: NextRouter) => () => {
+    router.push(WORKFLOWS_PAGE_ROUTE)
   }
 }
 
@@ -72,6 +77,13 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     route: TRANSCRIPTION_PAGE_ROUTE,
     onClick: navigationFunctions.handleTranscribeClick,
     description: 'Record calls with your clients and automatically track action items.'
+  },
+  {
+    icon: FiGitBranch,
+    label: 'Workflows',
+    route: WORKFLOWS_PAGE_ROUTE,
+    onClick: navigationFunctions.handleWorkflowsClick,
+    description: 'Create and manage your workflows with AI-powered assistance.'
   },
   {
     icon: FiTool,

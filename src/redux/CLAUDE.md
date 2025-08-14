@@ -1,11 +1,13 @@
 # Redux State Management Standards
 
 ## Overview
+
 Centralized state management using Redux Toolkit for global application state. Each slice should be focused (max 100 lines), follow established patterns, and integrate seamlessly with React components.
 
 ## Store Configuration
 
 ### Store Setup Pattern
+
 ```typescript
 // redux/store.ts - Centralized store configuration
 import { configureStore } from '@reduxjs/toolkit'
@@ -19,15 +21,15 @@ export const store = configureStore({
   reducer: {
     config: configSlice,
     scan: scanSlice,
-    user: userSlice,
+    user: userSlice
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
-        ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
-      },
+        ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE']
+      }
     }),
-  devTools: process.env.NODE_ENV !== 'production',
+  devTools: process.env.NODE_ENV !== 'production'
 })
 
 // Typed hooks for better TypeScript support
@@ -41,6 +43,7 @@ export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector
 ## Slice Creation Patterns
 
 ### Slice Structure Template
+
 ```typescript
 // redux/slices/featureSlice.ts - Feature-specific state slice
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit'
@@ -101,15 +104,15 @@ const featureSlice = createSlice({
     setSelectedItem: (state, action: PayloadAction<FeatureData | null>) => {
       state.selectedItem = action.payload
     },
-    
+
     updateFilters: (state, action: PayloadAction<Partial<FilterState>>) => {
       state.filters = { ...state.filters, ...action.payload }
     },
-    
+
     clearError: (state) => {
       state.error = null
     },
-    
+
     resetState: (state) => {
       Object.assign(state, initialState)
     }
@@ -129,7 +132,7 @@ const featureSlice = createSlice({
         state.loading = false
         state.error = action.payload as string
       })
-      
+
       .addCase(createFeatureItem.fulfilled, (state, action) => {
         state.data.push(action.payload)
         state.selectedItem = action.payload
@@ -155,9 +158,10 @@ export const selectFilteredData = createSelector(
   [selectFeatureData, selectFeatureFilters],
   (data, filters) => {
     return data
-      .filter(item => 
-        item.name.toLowerCase().includes(filters.search.toLowerCase()) &&
-        (filters.category === 'all' || item.category === filters.category)
+      .filter(
+        (item) =>
+          item.name.toLowerCase().includes(filters.search.toLowerCase()) &&
+          (filters.category === 'all' || item.category === filters.category)
       )
       .sort((a, b) => {
         switch (filters.sortBy) {
@@ -178,6 +182,7 @@ export default featureSlice.reducer
 ## Component Integration Patterns
 
 ### Using Redux in Components
+
 ```typescript
 // components/FeatureComponent.tsx - Redux integration
 import React, { useEffect, useCallback } from 'react'
@@ -193,48 +198,49 @@ import {
 
 export const FeatureComponent: React.FC = () => {
   const dispatch = useAppDispatch()
-  
+
   // Select data from store
   const data = useAppSelector(selectFilteredData)
   const loading = useAppSelector(selectFeatureLoading)
   const error = useAppSelector(selectFeatureError)
   const filters = useAppSelector(selectFeatureFilters)
-  
+
   // Load data on mount
   useEffect(() => {
     dispatch(fetchFeatureData({ page: 1, limit: 20 }))
   }, [dispatch])
-  
+
   // Event handlers
-  const handleFilterChange = useCallback((newFilters: Partial<FilterState>) => {
-    dispatch(updateFilters(newFilters))
-  }, [dispatch])
-  
-  const handleItemSelect = useCallback((item: FeatureData) => {
-    dispatch(setSelectedItem(item))
-  }, [dispatch])
-  
+  const handleFilterChange = useCallback(
+    (newFilters: Partial<FilterState>) => {
+      dispatch(updateFilters(newFilters))
+    },
+    [dispatch]
+  )
+
+  const handleItemSelect = useCallback(
+    (item: FeatureData) => {
+      dispatch(setSelectedItem(item))
+    },
+    [dispatch]
+  )
+
   // Early returns for loading/error states
   if (loading) return <LoadingSpinner />
   if (error) return <ErrorMessage message={error} />
-  
+
   return (
     <div className="feature-component">
-      <FilterControls
-        filters={filters}
-        onFilterChange={handleFilterChange}
-      />
-      
-      <DataList
-        items={data}
-        onItemSelect={handleItemSelect}
-      />
+      <FilterControls filters={filters} onFilterChange={handleFilterChange} />
+
+      <DataList items={data} onItemSelect={handleItemSelect} />
     </div>
   )
 }
 ```
 
 ### Custom Redux Hooks
+
 ```typescript
 // hooks/redux/useFeature.ts - Custom hooks for Redux logic
 export const useFeatureData = () => {
@@ -242,15 +248,18 @@ export const useFeatureData = () => {
   const data = useAppSelector(selectFilteredData)
   const loading = useAppSelector(selectFeatureLoading)
   const error = useAppSelector(selectFeatureError)
-  
+
   const refetch = useCallback(() => {
     dispatch(fetchFeatureData({ page: 1, limit: 20 }))
   }, [dispatch])
-  
-  const createItem = useCallback((itemData: CreateItemData) => {
-    return dispatch(createFeatureItem(itemData))
-  }, [dispatch])
-  
+
+  const createItem = useCallback(
+    (itemData: CreateItemData) => {
+      return dispatch(createFeatureItem(itemData))
+    },
+    [dispatch]
+  )
+
   return {
     data,
     loading,
@@ -264,23 +273,31 @@ export const useFeatureData = () => {
 export const useFeatureFilters = () => {
   const dispatch = useAppDispatch()
   const filters = useAppSelector(selectFeatureFilters)
-  
-  const updateSearch = useCallback((search: string) => {
-    dispatch(updateFilters({ search }))
-  }, [dispatch])
-  
-  const updateCategory = useCallback((category: string) => {
-    dispatch(updateFilters({ category }))
-  }, [dispatch])
-  
+
+  const updateSearch = useCallback(
+    (search: string) => {
+      dispatch(updateFilters({ search }))
+    },
+    [dispatch]
+  )
+
+  const updateCategory = useCallback(
+    (category: string) => {
+      dispatch(updateFilters({ category }))
+    },
+    [dispatch]
+  )
+
   const resetFilters = useCallback(() => {
-    dispatch(updateFilters({
-      search: '',
-      category: 'all',
-      sortBy: 'name'
-    }))
+    dispatch(
+      updateFilters({
+        search: '',
+        category: 'all',
+        sortBy: 'name'
+      })
+    )
   }, [dispatch])
-  
+
   return {
     filters,
     updateSearch,
@@ -293,6 +310,7 @@ export const useFeatureFilters = () => {
 ## Async Thunk Patterns
 
 ### Complex Async Operations
+
 ```typescript
 // Handle multi-step async operations
 export const processFeatureWorkflow = createAsyncThunk(
@@ -304,15 +322,15 @@ export const processFeatureWorkflow = createAsyncThunk(
       if (!validationResult.data.valid) {
         return rejectWithValue('Invalid workflow data')
       }
-      
+
       // Step 2: Process workflow
       const processResult = await apiClient.post('/process', workflowData)
-      
+
       // Step 3: Update related state if needed
       if (processResult.data.updatedItems) {
         dispatch(fetchFeatureData({ refresh: true }))
       }
-      
+
       return processResult.data
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Workflow failed')
@@ -327,12 +345,12 @@ export const conditionalFetch = createAsyncThunk(
     const state = getState() as RootState
     const lastFetch = state.feature.lastFetchTime
     const now = Date.now()
-    
+
     // Only fetch if data is stale (older than 5 minutes)
-    if (lastFetch && (now - lastFetch) < 5 * 60 * 1000) {
+    if (lastFetch && now - lastFetch < 5 * 60 * 1000) {
       return state.feature.data // Return cached data
     }
-    
+
     try {
       const response = await apiClient.get('/feature/data', { params })
       return response.data
@@ -344,6 +362,7 @@ export const conditionalFetch = createAsyncThunk(
 ```
 
 ### Error Handling in Thunks
+
 ```typescript
 // Standardized error handling
 export const robustApiCall = createAsyncThunk(
@@ -357,7 +376,7 @@ export const robustApiCall = createAsyncThunk(
       if (axios.isAxiosError(error)) {
         const status = error.response?.status
         const message = error.response?.data?.message || error.message
-        
+
         switch (status) {
           case 400:
             return rejectWithValue(`Invalid request: ${message}`)
@@ -373,7 +392,7 @@ export const robustApiCall = createAsyncThunk(
             return rejectWithValue(message)
         }
       }
-      
+
       return rejectWithValue('An unexpected error occurred')
     }
   }
@@ -383,6 +402,7 @@ export const robustApiCall = createAsyncThunk(
 ## State Normalization Patterns
 
 ### Normalized State Structure
+
 ```typescript
 // For managing relational data efficiently
 interface NormalizedState<T> {
@@ -413,11 +433,10 @@ const featureSlice = createSlice({
     setFeatures: featureAdapter.setAll
   },
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchFeatures.fulfilled, (state, action) => {
-        featureAdapter.setAll(state, action.payload)
-        state.loading = false
-      })
+    builder.addCase(fetchFeatures.fulfilled, (state, action) => {
+      featureAdapter.setAll(state, action.payload)
+      state.loading = false
+    })
   }
 })
 
@@ -432,6 +451,7 @@ export const {
 ## Performance Optimization
 
 ### Memoized Selectors
+
 ```typescript
 import { createSelector } from '@reduxjs/toolkit'
 
@@ -441,8 +461,8 @@ export const selectExpensiveComputation = createSelector(
   (data, filters) => {
     // This will only recompute when data or filters change
     return data
-      .filter(item => complexFilterLogic(item, filters))
-      .map(item => expensiveTransformation(item))
+      .filter((item) => complexFilterLogic(item, filters))
+      .map((item) => expensiveTransformation(item))
       .sort((a, b) => complexSortLogic(a, b))
   }
 )
@@ -451,7 +471,7 @@ export const selectExpensiveComputation = createSelector(
 export const selectNestedData = createSelector(
   [selectAllFeatures, selectUserPreferences],
   (features, preferences) => {
-    return features.map(feature => ({
+    return features.map((feature) => ({
       ...feature,
       userSpecificData: calculateUserData(feature, preferences)
     }))
@@ -460,6 +480,7 @@ export const selectNestedData = createSelector(
 ```
 
 ### State Cleanup
+
 ```typescript
 // Cleanup actions for memory management
 const featureSlice = createSlice({
@@ -469,14 +490,14 @@ const featureSlice = createSlice({
     // Clear stale data
     clearStaleData: (state) => {
       const now = Date.now()
-      state.data = state.data.filter(item => 
-        (now - new Date(item.lastAccessed).getTime()) < 24 * 60 * 60 * 1000
+      state.data = state.data.filter(
+        (item) => now - new Date(item.lastAccessed).getTime() < 24 * 60 * 60 * 1000
       )
     },
-    
+
     // Reset to initial state
     resetSlice: () => initialState,
-    
+
     // Partial cleanup
     clearCache: (state) => {
       state.cache = {}
@@ -489,17 +510,20 @@ const featureSlice = createSlice({
 ## Task-Specific Implementation Guidelines
 
 ### Adding New Slice (20-25 min task)
+
 1. **Step 1**: Define state interface and initial state (5 min)
 2. **Step 2**: Create basic reducers (8 min)
 3. **Step 3**: Add async thunks if needed (7 min)
 4. **Step 4**: Export selectors and actions (5 min)
 
 ### Adding Async Thunk (15-20 min task)
+
 1. **Step 1**: Define thunk function with error handling (10 min)
 2. **Step 2**: Add extraReducers for thunk states (5 min)
 3. **Step 3**: Test loading/error states (5 min)
 
 ### Creating Custom Hook (10-15 min task)
+
 1. **Step 1**: Identify common selector/dispatch patterns (3 min)
 2. **Step 2**: Create reusable hook (8 min)
 3. **Step 3**: Add to component (4 min)
@@ -507,6 +531,7 @@ const featureSlice = createSlice({
 ## Quality Checklist for Redux
 
 ### Before Implementation
+
 ```
 [ ] Task broken into <25 min chunks
 [ ] State shape planned and normalized
@@ -516,6 +541,7 @@ const featureSlice = createSlice({
 ```
 
 ### After Implementation
+
 ```
 [ ] yarn lint:fix passed
 [ ] yarn format applied
@@ -530,6 +556,7 @@ const featureSlice = createSlice({
 ```
 
 ### Redux Specific Checks
+
 ```
 [ ] State shape is flat and normalized
 [ ] Actions follow naming conventions

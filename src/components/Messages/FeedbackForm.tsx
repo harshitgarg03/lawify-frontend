@@ -28,9 +28,16 @@ export const FeedbackForm = ({
   const { addToast } = useToast()
   const { markFeedbackReceived } = useMessages()
 
-  // Reset form when closed
+  // Reset form when closed and prevent body scroll when modal is open
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+      document.body.style.paddingRight = '0px'
+    } else {
+      document.body.style.overflow = 'unset'
+      document.body.style.paddingRight = '0px'
+
+      // Reset form when closed
       setOverallScore(null)
       setShowDetailedFeedback(false)
       setFeedbackText('')
@@ -39,6 +46,12 @@ export const FeedbackForm = ({
         completeness_score: null,
         clarity_score: null
       })
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = 'unset'
+      document.body.style.paddingRight = '0px'
     }
   }, [isOpen])
 
@@ -99,10 +112,11 @@ export const FeedbackForm = ({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
       onClick={handleOverlayClick}
     >
-      <div className="bg-white rounded-lg shadow-xl w-[500px] max-w-[90vw]">
+      {/* Modal */}
+      <div className="relative bg-white rounded-lg shadow-2xl w-[500px] max-w-[90vw]">
         <div className="p-6 space-y-6">
           <h3 className="text-lg font-semibold text-gray-900">How would you rate this response?</h3>
 

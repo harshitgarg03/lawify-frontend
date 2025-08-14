@@ -37,7 +37,7 @@ export interface CallDetails {
 
 export const createCall = async (params: CallRequest): Promise<CallResponse> => {
   try {
-    const response = await privateClient.post<CallResponse>('/meeting-notes', params)
+    const response = await privateClient.post<CallResponse>('/meeting-notes/', params)
     return response.data
   } catch (error) {
     console.error('Error creating call:', error)

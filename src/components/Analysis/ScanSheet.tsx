@@ -6,6 +6,8 @@ import type { VaultFile } from '@api/vault'
 import { processDocuments, useScanSheetDetails, useScanSheets } from '@api/scan'
 import { useSelector } from 'react-redux'
 import { RootState } from '@redux/store'
+import { useUsageStats, checkFeatureAccess } from '@api/usage'
+import { useUsageLimitModal } from '@hooks/useUsageLimitModal'
 import { createErrorToast } from '@helpers/toast'
 import { useToast } from '@apideck/components'
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
@@ -29,6 +31,8 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
   const scanSheetId = router.query.id ? parseInt(router.query.id as string) : 0
   const { data: scanSheetDetails } = useScanSheetDetails(scanSheetId)
   const { refetch: refetchScanSheets } = useScanSheets(clerkUserId)
+  const { usage } = useUsageStats(clerkUserId)
+  const { showUsageLimitModal } = useUsageLimitModal()
 
   useEffect(() => {
     if (scanSheetDetails && Array.isArray(scanSheetDetails)) {
@@ -40,6 +44,12 @@ const ScanSheet = ({ selectedFiles, onBack }: ScanSheetProps) => {
 
   const handleAddQuestion = async () => {
     if (newQuestion.trim()) {
+      // Check if user has access to process questions
+      if (usage && !checkFeatureAccess(usage)) {
+        showUsageLimitModal()
+        return
+      }
+
       setIsProcessing(true)
       const questionId = Date.now().toString()
 

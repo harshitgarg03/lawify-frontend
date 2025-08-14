@@ -1,8 +1,14 @@
 import Layout from '@components/Layout/Layout'
 import { useEffect, useState, useRef } from 'react'
-import Lottie from 'lottie-react'
+import dynamic from 'next/dynamic'
 import recordingAnimation from '@animations/voice_assistant.json'
 import { useRouter } from 'next/router'
+
+// Dynamic import of Lottie to avoid SSR issues
+const Lottie = dynamic(() => import('lottie-react'), {
+  ssr: false,
+  loading: () => <div className="w-64 h-64" />
+})
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
 import { TRANSCRIPTION_PAGE_ROUTE, CALL_DETAILS_PAGE_ROUTE } from '@constants/pages.constants'

@@ -1,6 +1,6 @@
 import MarkdownRenderer from '@components/Text/MarkdownRenderer'
 import { SimpleMessage } from '@models/messages'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { FaTimes, FaRegFileAlt } from 'react-icons/fa'
 import IconButton from '@components/Button/IconButton'
 import Button from '@components/Button/Button'
@@ -27,6 +27,23 @@ interface DocumentPopupProps {
 }
 
 const DocumentPopup = ({ isOpen, onClose, title, content }: DocumentPopupProps) => {
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+      document.body.style.paddingRight = '0px'
+    } else {
+      document.body.style.overflow = 'unset'
+      document.body.style.paddingRight = '0px'
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = 'unset'
+      document.body.style.paddingRight = '0px'
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -38,10 +55,11 @@ const DocumentPopup = ({ isOpen, onClose, title, content }: DocumentPopupProps) 
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4"
       onClick={handleOverlayClick}
     >
-      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
+      {/* Modal */}
+      <div className="relative bg-white rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
         <div className="p-4 border-b border-gray-200 flex justify-between items-center">
           <h3 className="font-semibold text-lg">
             <MarkdownRenderer markdownContent={title} />

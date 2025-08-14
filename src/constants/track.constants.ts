@@ -1,5 +1,5 @@
 import { IconType } from 'react-icons'
-import { FiHome, FiBriefcase, FiSearch, FiCalendar, FiList } from 'react-icons/fi'
+import { FiHome, FiBriefcase, FiSearch, FiList } from 'react-icons/fi'
 import { NextRouter } from 'next/router'
 
 // Track Page Routes
@@ -62,12 +62,6 @@ export const TRACK_NAVIGATION_ITEMS: TrackNavigationItem[] = [
         label: 'Search Cases',
         route: TRACK_SEARCH_CASES_ROUTE,
         onClick: trackNavigationFunctions.handleSearchCasesClick
-      },
-      {
-        icon: FiCalendar,
-        label: 'Schedule',
-        route: TRACK_SCHEDULE_ROUTE,
-        onClick: trackNavigationFunctions.handleScheduleClick
       }
     ]
   },

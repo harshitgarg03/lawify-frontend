@@ -1,6 +1,7 @@
 # API Layer Standards & Patterns
 
 ## Overview
+
 Centralized API client patterns for consistent data fetching, error handling, and request/response management across the application. All API functions should be small (max 100 lines per file), focused, and follow established conventions.
 
 The API layer uses two distinct clients: **publicClient** for endpoints that don't require authentication, and **privateClient** for user-specific endpoints with automatic token management via Redux.
@@ -8,6 +9,7 @@ The API layer uses two distinct clients: **publicClient** for endpoints that don
 ## API Client Architecture
 
 ### Dual Client Configuration
+
 ```typescript
 // api/client.ts - Public and Private clients
 import axios, { AxiosInstance, AxiosError, AxiosResponse } from 'axios'
@@ -29,7 +31,7 @@ export const publicClient: AxiosInstance = axios.create({
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
-    'accept': 'application/json'
+    accept: 'application/json'
   }
 })
 
@@ -39,7 +41,7 @@ export const privateClient: AxiosInstance = axios.create({
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
-    'accept': 'application/json'
+    accept: 'application/json'
   }
 })
 
@@ -47,16 +49,17 @@ export const privateClient: AxiosInstance = axios.create({
 privateClient.interceptors.request.use((config) => {
   // Get the latest token from Redux store on every request
   const token = store.getState().user.accessToken
-  
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
-  
+
   return config
 })
 ```
 
 ### Centralized Error Handling
+
 ```typescript
 // Custom error class for API errors
 export class ApiError extends Error {
@@ -68,7 +71,7 @@ export class ApiError extends Error {
     const errorData = axiosError.response?.data as ApiErrorResponse
     const message = errorData?.message || axiosError.message
     super(message)
-    
+
     this.name = 'ApiError'
     this.status = axiosError.response?.status || 500
     this.code = errorData?.code || 'UNKNOWN_ERROR'
@@ -93,7 +96,7 @@ const responseInterceptor = (response: AxiosResponse) => response
 
 const errorInterceptor = (error: AxiosError) => {
   console.error('API Error:', error)
-  
+
   if (axios.isAxiosError(error)) {
     console.error('API Error details:', {
       status: error.response?.status,
@@ -102,7 +105,7 @@ const errorInterceptor = (error: AxiosError) => {
     })
     throw new ApiError(error)
   }
-  
+
   throw error
 }
 
@@ -116,14 +119,17 @@ privateClient.interceptors.response.use(responseInterceptor, errorInterceptor)
 ### Client Selection Guide
 
 **Use `publicClient` for:**
+
 - Public endpoints that don't require authentication
 - Case templates, public legal data, system status
 
 **Use `privateClient` for:**
+
 - User-specific endpoints requiring authentication
 - Conversations, messages, vault files, scan sheets, user data
 
 ### Public API Example
+
 ```typescript
 // api/case.ts - Public API functions
 import { publicClient, ApiError } from './client'
@@ -145,7 +151,8 @@ export const getCaseTemplates = async (): Promise<CaseTemplate[]> => {
 }
 ```
 
-### Private API Example  
+### Private API Example
+
 ```typescript
 // api/conversations.ts - Private API functions
 import { privateClient, ApiError } from './client'
@@ -169,6 +176,7 @@ export const getConversations = async (sender_id: number): Promise<Conversation[
 ```
 
 ### CRUD Operations Template
+
 ```typescript
 // api/[resource].ts - Resource-specific API functions (Private)
 import { privateClient, ApiError } from './client'
@@ -201,11 +209,9 @@ export const getResource = async (id: string): Promise<ResourceResponse> => {
   }
 }
 
-export const createResource = async (
-  data: CreateResourceRequest
-): Promise<ResourceResponse> => {
+export const createResource = async (data: CreateResourceRequest): Promise<ResourceResponse> => {
   try {
-    const response = await privateClient.post('/resources', data)  
+    const response = await privateClient.post('/resources', data)
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
@@ -219,22 +225,23 @@ export const createResource = async (
 ```
 
 ### Complex Query Parameters
+
 ```typescript
 // Handle complex search/filter parameters
 export interface SearchParams {
   query?: string
   filters?: Record<string, any>
-  sort?: { field: string, direction: 'asc' | 'desc' }
-  pagination?: { page: number, limit: number }
+  sort?: { field: string; direction: 'asc' | 'desc' }
+  pagination?: { page: number; limit: number }
 }
 
 export const searchResources = async (
   params: SearchParams
-): Promise<{ items: ResourceResponse[], total: number }> => {
+): Promise<{ items: ResourceResponse[]; total: number }> => {
   try {
     // Build query string from complex params
     const queryParams = new URLSearchParams()
-    
+
     if (params.query) queryParams.set('q', params.query)
     if (params.pagination?.page) queryParams.set('page', params.pagination.page.toString())
     if (params.pagination?.limit) queryParams.set('limit', params.pagination.limit.toString())
@@ -242,7 +249,7 @@ export const searchResources = async (
       queryParams.set('sortBy', params.sort.field)
       queryParams.set('sortDir', params.sort.direction)
     }
-    
+
     // Add filters
     if (params.filters) {
       Object.entries(params.filters).forEach(([key, value]) => {
@@ -251,7 +258,7 @@ export const searchResources = async (
         }
       })
     }
-    
+
     const response = await apiClient.get(`/resources/search?${queryParams}`)
     return response.data
   } catch (error) {
@@ -263,17 +270,19 @@ export const searchResources = async (
 ## React Query Integration
 
 ### Updated Hook Signatures
+
 With the new client architecture, React Query hooks have simplified signatures since authentication is handled automatically:
 
 ```typescript
 // Before: Manual token passing (OLD PATTERN - DO NOT USE)
 const { data } = useConversations(userId, accessToken) // ❌ Old way
 
-// After: Automatic token management (NEW PATTERN) 
+// After: Automatic token management (NEW PATTERN)
 const { data } = useConversations(userId) // ✅ New way
 ```
 
 ### Query Hooks Pattern
+
 ```typescript
 // api/conversations.ts - React Query integration (Updated)
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -312,23 +321,25 @@ export const useScanSheets = (senderId: number) => {
 ```
 
 ### Mutation Hooks with New Pattern
+
 ```typescript
 // api/llms.ts - Message sending with automatic auth
 export const useCreateMessage = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: addMessage, // No token parameter needed
     onSuccess: (data) => {
       // Invalidate conversation data
       queryClient.invalidateQueries({ queryKey: ['conversations'] })
       queryClient.invalidateQueries({ queryKey: ['messages', data.conversation_id] })
-    },
+    }
   })
 }
 ```
 
 ### Migration Guide for Existing Hooks
+
 ```typescript
 // OLD PATTERN (Before client update)
 export const useOldConversations = (userId: number, accessToken?: string) => {
@@ -350,27 +361,28 @@ export const useConversations = (userId: number) => {
 ```
 
 ### Optimistic Updates Pattern
+
 ```typescript
 // Optimistic updates for better UX
 export const useOptimisticUpdateResource = () => {
   const queryClient = useQueryClient()
-  
+
   return useMutation({
     mutationFn: resourceApi.updateResource,
     onMutate: async (variables) => {
       // Cancel outgoing refetches
       await queryClient.cancelQueries({ queryKey: resourceKeys.detail(variables.id) })
-      
+
       // Snapshot previous value
       const previousResource = queryClient.getQueryData(resourceKeys.detail(variables.id))
-      
+
       // Optimistically update
       queryClient.setQueryData(resourceKeys.detail(variables.id), (old: ResourceResponse) => ({
         ...old,
         ...variables,
         updatedAt: new Date().toISOString()
       }))
-      
+
       return { previousResource }
     },
     onError: (err, variables, context) => {
@@ -384,7 +396,7 @@ export const useOptimisticUpdateResource = () => {
       if (data) {
         queryClient.invalidateQueries({ queryKey: resourceKeys.detail(data.id) })
       }
-    },
+    }
   })
 }
 ```
@@ -400,11 +412,11 @@ The private client automatically retrieves the latest authentication token from 
 privateClient.interceptors.request.use((config) => {
   // This runs on EVERY request, getting the fresh token
   const token = store.getState().user.accessToken
-  
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
-  
+
   return config
 })
 ```
@@ -422,11 +434,12 @@ privateClient.interceptors.request.use((config) => {
 ✅ **Real-time Updates**: Token changes are immediately reflected  
 ✅ **DRY Principle**: Eliminates repetitive authorization code  
 ✅ **Type Safety**: Simpler function signatures reduce errors  
-✅ **Maintainability**: Authentication logic centralized in one place  
+✅ **Maintainability**: Authentication logic centralized in one place
 
 ## File Upload Patterns
 
 ### File Upload with Automatic Auth
+
 ```typescript
 // api/upload.ts - File upload handling (Updated)
 import { privateClient, ApiError } from './client'
@@ -445,20 +458,20 @@ export const uploadFile = async (
 ): Promise<UploadResponse> => {
   const formData = new FormData()
   formData.append('file', file)
-  
+
   try {
     const response = await privateClient.post('/upload', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data'
       },
       onUploadProgress: (progressEvent) => {
         if (onProgress && progressEvent.total) {
           const progress = (progressEvent.loaded / progressEvent.total) * 100
           onProgress(Math.round(progress))
         }
-      },
+      }
     })
-    
+
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
@@ -474,24 +487,28 @@ export const uploadFile = async (
 ## Task-Specific Implementation Guidelines
 
 ### Adding New Public API Endpoint (10-15 min task)
+
 1. **Step 1**: Define TypeScript interfaces (3 min)
 2. **Step 2**: Implement API function with `publicClient` (5 min)
 3. **Step 3**: Add React Query hook (4 min)
 4. **Step 4**: Handle error states with `ApiError` (3 min)
 
 ### Adding New Private API Endpoint (10-15 min task)
+
 1. **Step 1**: Define TypeScript interfaces (3 min)
 2. **Step 2**: Implement API function with `privateClient` (5 min)
 3. **Step 3**: Add React Query hook (simplified signature) (4 min)
 4. **Step 4**: Handle error states with `ApiError` (3 min)
 
 ### Migrating Existing API Function (5-8 min task)
+
 1. **Step 1**: Update imports to use new client (1 min)
 2. **Step 2**: Remove manual header management (2 min)
 3. **Step 3**: Update error handling to use `ApiError` (3 min)
 4. **Step 4**: Update React Query hook signature (2 min)
 
-### Implementing Search/Filter API (15-20 min task)  
+### Implementing Search/Filter API (15-20 min task)
+
 1. **Step 1**: Define search parameters interface (4 min)
 2. **Step 2**: Build query string logic (6 min)
 3. **Step 3**: Create search API function with appropriate client (6 min)
@@ -500,13 +517,14 @@ export const uploadFile = async (
 ## Performance & Caching Guidelines
 
 ### Caching Strategy
+
 ```typescript
 // Configure appropriate cache times based on data volatility
 const CACHE_TIMES = {
-  STATIC_DATA: 15 * 60 * 1000,    // 15 minutes (rarely changes)
-  DYNAMIC_DATA: 2 * 60 * 1000,    // 2 minutes (changes frequently)  
-  USER_DATA: 30 * 1000,           // 30 seconds (user-specific)
-  REAL_TIME: 0,                   // No cache (real-time data)
+  STATIC_DATA: 15 * 60 * 1000, // 15 minutes (rarely changes)
+  DYNAMIC_DATA: 2 * 60 * 1000, // 2 minutes (changes frequently)
+  USER_DATA: 30 * 1000, // 30 seconds (user-specific)
+  REAL_TIME: 0 // No cache (real-time data)
 } as const
 
 // Apply caching based on data type
@@ -515,29 +533,30 @@ export const useStaticResource = (id: string) => {
     queryKey: resourceKeys.detail(id),
     queryFn: () => resourceApi.getResource(id),
     staleTime: CACHE_TIMES.STATIC_DATA,
-    cacheTime: CACHE_TIMES.STATIC_DATA * 2,
+    cacheTime: CACHE_TIMES.STATIC_DATA * 2
   })
 }
 ```
 
 ### Request Deduplication
+
 ```typescript
 // React Query automatically deduplicates identical requests
 // But for manual deduplication:
 const requestCache = new Map<string, Promise<any>>()
 
 export const dedupedApiCall = async <T>(
-  cacheKey: string, 
+  cacheKey: string,
   apiCall: () => Promise<T>
 ): Promise<T> => {
   if (requestCache.has(cacheKey)) {
     return requestCache.get(cacheKey)!
   }
-  
+
   const promise = apiCall().finally(() => {
     requestCache.delete(cacheKey)
   })
-  
+
   requestCache.set(cacheKey, promise)
   return promise
 }
@@ -546,6 +565,7 @@ export const dedupedApiCall = async <T>(
 ## Quality Checklist for API Layer
 
 ### Before Implementation
+
 ```
 [ ] Task broken into <20 min chunks (faster with new client!)
 [ ] Client type determined (public vs private)
@@ -554,14 +574,15 @@ export const dedupedApiCall = async <T>(
 [ ] Caching requirements identified
 ```
 
-### After Implementation  
+### After Implementation
+
 ```
 [ ] yarn lint:fix passed
 [ ] yarn format applied
 [ ] yarn type-check passed
 [ ] Correct client used (publicClient/privateClient)
 [ ] Error states handled with ApiError class
-[ ] Loading states implemented  
+[ ] Loading states implemented
 [ ] TypeScript types are strict (no any types)
 [ ] React Query hook has simplified signature
 [ ] No manual token passing
@@ -569,6 +590,7 @@ export const dedupedApiCall = async <T>(
 ```
 
 ### API Specific Checks (Updated)
+
 ```
 [ ] Correct client imported (publicClient or privateClient)
 [ ] No manual Authorization header management
@@ -584,6 +606,7 @@ export const dedupedApiCall = async <T>(
 ```
 
 ### Migration Checklist (For Existing APIs)
+
 ```
 [ ] Old axios imports replaced with client imports
 [ ] Manual header management removed
@@ -598,6 +621,7 @@ export const dedupedApiCall = async <T>(
 ## Quick Reference
 
 ### Import Statements
+
 ```typescript
 // For public APIs (no auth needed)
 import { publicClient, ApiError } from './client'
@@ -607,6 +631,7 @@ import { privateClient, ApiError } from './client'
 ```
 
 ### Function Templates
+
 ```typescript
 // Public API function
 export const getPublicData = async (): Promise<DataType[]> => {
@@ -623,7 +648,7 @@ export const getPublicData = async (): Promise<DataType[]> => {
   }
 }
 
-// Private API function  
+// Private API function
 export const getPrivateData = async (userId: number): Promise<DataType[]> => {
   try {
     const response = await privateClient.get<DataType[]>(`/private-endpoint/${userId}`)
@@ -640,6 +665,7 @@ export const getPrivateData = async (userId: number): Promise<DataType[]> => {
 ```
 
 ### Hook Templates
+
 ```typescript
 // React Query hook (simplified signature)
 export const usePrivateData = (userId: number) => {

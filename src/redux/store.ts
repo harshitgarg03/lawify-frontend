@@ -3,16 +3,19 @@ import {
   configureStore,
   PreloadedStateShapeFromReducersMapObject
 } from '@reduxjs/toolkit'
+import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux'
 import configSlice from './slices/configSlice'
 import userSlice from './slices/userSlice'
 import scanSlice from './slices/scanSlice'
 import subscriptionSlice from './slices/subscriptionSlice'
+import modalSlice from './slices/modalSlice'
 
 export const combinedReducer = combineReducers({
   config: configSlice,
   user: userSlice,
   scan: scanSlice,
-  subscription: subscriptionSlice
+  subscription: subscriptionSlice,
+  modal: modalSlice
 })
 
 async function setupStore(preloadedState?: PreloadedStateShapeFromReducersMapObject<RootState>) {
@@ -30,3 +33,7 @@ export const store = configureStore({
 })
 
 export type ReduxState = ReturnType<typeof store.getState>
+
+// Typed hooks for better TypeScript support
+export const useAppDispatch = () => useDispatch<typeof store.dispatch>()
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector
