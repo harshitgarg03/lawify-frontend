@@ -204,6 +204,7 @@ export interface CaseHistory {
   business_date: string
   hearing_date: string
   purpose: string
+  notes?: string
 }
 
 export interface CaseTransfer {

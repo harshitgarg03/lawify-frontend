@@ -6,6 +6,7 @@ export interface ManualHistoryData {
   business_date: string
   hearing_date: string
   purpose: string
+  notes?: string
   manual_entry: boolean
 }
 
@@ -19,6 +20,7 @@ export interface ManualHistoryResponse {
     business_date: string
     hearing_date: string
     purpose: string
+    notes?: string
     created_at: string
   }
 }

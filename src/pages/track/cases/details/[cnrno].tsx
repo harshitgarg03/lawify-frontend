@@ -70,7 +70,8 @@ const CaseDetailsPage: NextPage = () => {
             judge: h.judge || '',
             purpose: h.purpose || '',
             hearing_date: h.hearing_date || '',
-            business_date: h.business_date || ''
+            business_date: h.business_date || '',
+            notes: h.notes || ''
           })) || [],
         orders:
           caseDetailsResponse.data.orders?.map((order) => ({
