@@ -9,6 +9,10 @@ const ContentSidePanel: React.FC = () => {
 
   const handleClose = useCallback(() => {
     dispatch(hideContentModal())
+    // Remove focus from any active element to prevent focus rings
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
   }, [dispatch])
 
   // Keyboard support for ESC key
@@ -75,7 +79,7 @@ const ContentSidePanel: React.FC = () => {
         </div>
 
         {/* Content */}
-        <div className="h-full pb-20 overflow-y-auto">
+        <div className="h-full pb-24 overflow-y-auto">
           <div className="px-6 py-6">
             <div className="prose prose-gray max-w-none text-gray-700 leading-relaxed">
               <MarkdownRenderer markdownContent={data.content} />
@@ -84,7 +88,7 @@ const ContentSidePanel: React.FC = () => {
         </div>
 
         {/* Footer - Fixed at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 flex justify-between items-center px-6 py-4 border-t border-gray-200 bg-white">
+        <div className="absolute bottom-0 left-0 right-0 flex justify-between items-center px-6 py-4 border-t border-gray-200 bg-white/95 backdrop-blur-sm">
           <div className="text-sm text-gray-500">
             Press{' '}
             <kbd className="px-1.5 py-0.5 text-xs bg-gray-100 border border-gray-300 rounded">
