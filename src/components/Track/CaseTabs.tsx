@@ -22,7 +22,6 @@ interface CaseTabsProps {
     cancelEdit: (field: string) => void
     startEditing: (field: string) => void
   }
-
 }
 
 const tabConfig = [
@@ -79,7 +78,6 @@ export const CaseTabs: React.FC<CaseTabsProps> = ({
             cnrNumber={caseData.case.cnr_number}
             onPartiesRefresh={onPartiesRefresh}
             {...partiesEditingProps}
-
           />
         )
       case 'invoices':

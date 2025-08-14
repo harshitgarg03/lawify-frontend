@@ -61,56 +61,56 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
                   </div>
 
                   {isEditing && updateField && cancelEdit && startEditing ? (
-                  <>
-                    <EditableField
-                      value={party.party_name || ''}
-                      isEditing={isEditingField(
-                        `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
-                      )}
-                      onSave={(value: string) =>
-                        updatePartyField(
-                          `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`,
-                          value
-                        )
-                      }
-                      onCancel={() =>
-                        cancelEditField(
+                    <>
+                      <EditableField
+                        value={party.party_name || ''}
+                        isEditing={isEditingField(
                           `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
-                        )
-                      }
-                      onEdit={() =>
-                        startEditingField(
-                          `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
-                        )
-                      }
-                      label="Party Name"
-                    />
+                        )}
+                        onSave={(value: string) =>
+                          updatePartyField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`,
+                            value
+                          )
+                        }
+                        onCancel={() =>
+                          cancelEditField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
+                          )
+                        }
+                        onEdit={() =>
+                          startEditingField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.party_name`
+                          )
+                        }
+                        label="Party Name"
+                      />
 
-                    <EditableField
-                      value={party.advocate_name || ''}
-                      isEditing={isEditingField(
-                        `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
-                      )}
-                      onSave={(value: string) =>
-                        updatePartyField(
-                          `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`,
-                          value
-                        )
-                      }
-                      onCancel={() =>
-                        cancelEditField(
+                      <EditableField
+                        value={party.advocate_name || ''}
+                        isEditing={isEditingField(
                           `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
-                        )
-                      }
-                      onEdit={() =>
-                        startEditingField(
-                          `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
-                        )
-                      }
-                      label="Advocate Name"
-                    />
-                  </>
-                      ) : (
+                        )}
+                        onSave={(value: string) =>
+                          updatePartyField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`,
+                            value
+                          )
+                        }
+                        onCancel={() =>
+                          cancelEditField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
+                          )
+                        }
+                        onEdit={() =>
+                          startEditingField(
+                            `${party.type.toLowerCase()}s.${party.originalIndex}.advocate_name`
+                          )
+                        }
+                        label="Advocate Name"
+                      />
+                    </>
+                  ) : (
                     <>
                       <h4 className="font-medium text-gray-900">{party.party_name}</h4>
                       {party.advocate_name && (

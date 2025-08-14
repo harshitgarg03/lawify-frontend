@@ -55,11 +55,11 @@ export const CaseHistoryTab: React.FC<CaseHistoryTabProps> = ({
                   const oldNotes = hearing.notes || ''
                   const newNotes = noteTexts[index] || ''
                   await saveHistoryNote(hearing.uuid, newNotes, oldNotes)
-                  
+
                   // Update the hearing object with new note locally
                   hearing.notes = newNotes
                   setEditingNoteIndex(null)
-                  
+
                   // Refresh the parent data to ensure backend sync
                   if (onHistoryRefresh) {
                     onHistoryRefresh()
