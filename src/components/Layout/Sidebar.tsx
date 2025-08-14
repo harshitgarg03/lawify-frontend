@@ -78,7 +78,7 @@ const Sidebar = () => {
 
       {/* Scrollable content area */}
       {!isCollapsed && (
-        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto px-1">
           <div className="border-t border-border_color-primary my-1 flex-shrink-0" />
           <div className="flex-shrink-0">
             <ScanSheetList />
