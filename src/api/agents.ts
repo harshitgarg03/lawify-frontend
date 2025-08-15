@@ -16,7 +16,7 @@ export interface CreateAgentResponse {
 
 export const createAgent = async (payload: CreateAgentRequest): Promise<CreateAgentResponse> => {
   try {
-    const response = await workflowsClient.post<CreateAgentResponse>('/agents', payload)
+    const response = await workflowsClient.post<CreateAgentResponse>('/agents/', payload)
     return response.data
   } catch (error) {
     if (error instanceof ApiError) {
