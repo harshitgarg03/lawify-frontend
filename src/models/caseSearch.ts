@@ -162,6 +162,7 @@ export interface BasicInformation {
   registration_number: string
   registration_date: string
   case_stage: string
+  case_name: string
 }
 
 export interface QueueInformation {
@@ -204,6 +205,7 @@ export interface CaseHistory {
   business_date: string
   hearing_date: string
   purpose: string
+  notes?: string
 }
 
 export interface CaseTransfer {

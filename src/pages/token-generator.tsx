@@ -155,7 +155,7 @@ const TokenGenerator: NextPage = () => {
                 <ul className="text-sm text-yellow-700 space-y-1">
                   <li>• This token expires in ~10 years</li>
                   <li>• Only use for testing purposes</li>
-                  <li>• Store securely and don't share publicly</li>
+                  <li>• Store securely and don&apos;t share publicly</li>
                   <li>
                     • Use in API requests:{' '}
                     <code className="bg-yellow-100 px-1 rounded">

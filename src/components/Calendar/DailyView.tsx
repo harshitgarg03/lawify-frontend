@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react'
-import { Calendar, SortAsc, Clock, Printer } from 'lucide-react'
-import { CalendarCase, generateCasesForDate } from '../../data/mockCalendarData'
+import React, { useState, useMemo, useEffect } from 'react'
+import { Calendar, SortAsc, Clock, Printer, AlertCircle } from 'lucide-react'
+import { CalendarCase } from '../../data/mockCalendarData'
+import { getCasesByDate, formatDateForAPI, type CalendarApiResponse } from '../../api/calendar'
 import { ViewNavigation } from './ViewNavigation'
 import { DatePickerModal } from './DatePickerModal'
 import { CaseCardHorizontal } from './CaseCardHorizontal'
@@ -29,33 +30,159 @@ export const DailyView: React.FC<DailyViewProps> = ({
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false)
   const [isExcelExportOpen, setIsExcelExportOpen] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [apiResponse, setApiResponse] = useState<CalendarApiResponse | null>(null)
+  const [isClient, setIsClient] = useState(false)
 
-  // Generate cases specifically for the selected date - regenerate when date changes
-  const [cases, setCases] = useState<CalendarCase[]>(() => {
-    const casesCount = Math.floor(Math.random() * 8) + 2 // 2-9 cases per day
-    return generateCasesForDate(selectedDate, casesCount)
-  })
+  // Set client-side flag on mount
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
-  // Update cases when selectedDate changes with smooth transition
-  React.useEffect(() => {
-    setIsTransitioning(true)
-    const timer = setTimeout(() => {
-      const casesCount = Math.floor(Math.random() * 8) + 2
-      setCases(generateCasesForDate(selectedDate, casesCount))
-      setIsTransitioning(false)
-    }, 150) // Short delay for smooth transition
+  // Fetch cases from API when selectedDate changes or on initial client mount
+  useEffect(() => {
+    if (!isClient || !selectedDate) {
+      return
+    }
 
-    return () => clearTimeout(timer)
-  }, [selectedDate])
+    const fetchCases = async () => {
+      setIsLoading(true)
+      setError(null)
+      setIsTransitioning(true)
+      // Clear previous response to ensure no stale data
+      setApiResponse(null)
 
-  // Verify all cases are for the correct date
-  const selectedDateString = selectedDate.toISOString().split('T')[0]
-  const filteredCases = cases.filter(
-    (caseItem) => caseItem.history[0]?.hearing_date === selectedDateString
-  )
+      try {
+        const dateString = formatDateForAPI(selectedDate)
+        console.log('📅 DailyView: Fetching cases for', dateString)
+        const response = await getCasesByDate(dateString)
+        console.log('📥 DailyView: API Response:', {
+          success: response.success,
+          total_cases: response.total_cases,
+          cases_length: response.cases?.length || 0,
+          message: response.message,
+          cases: response.cases
+        })
+
+        // Ensure we only set response if it's valid
+        if (response && response.success !== undefined) {
+          setApiResponse(response)
+        } else {
+          console.error('⚠️ Invalid API response structure')
+          setApiResponse({ success: false, message: 'Invalid response', total_cases: 0, cases: [] })
+        }
+      } catch (err) {
+        console.error('❌ DailyView: Error fetching cases:', err)
+        setError('Failed to load cases')
+      } finally {
+        setIsLoading(false)
+        setIsTransitioning(false)
+      }
+    }
+
+    fetchCases()
+  }, [selectedDate, isClient])
+
+  // Convert API response to CalendarCase format for compatibility
+  const cases: CalendarCase[] = useMemo(() => {
+    // Return empty array if no response or no cases
+    if (!apiResponse) {
+      console.log('📊 No API response yet')
+      return []
+    }
+
+    if (!apiResponse.success || !apiResponse.cases || apiResponse.cases.length === 0) {
+      console.log('📊 No cases to display:', {
+        success: apiResponse.success,
+        total_cases: apiResponse.total_cases,
+        cases_length: apiResponse.cases?.length || 0
+      })
+      return []
+    }
+
+    console.log('📊 Converting cases to display format:', apiResponse.cases.length, 'cases')
+    return apiResponse.cases.map((caseData) => {
+      // Parse advocates from advocate_names field
+      const advocatesList = caseData.advocate_names
+        ? caseData.advocate_names.split(',').map((adv) => adv.trim())
+        : []
+
+      // Parse petitioners
+      const petitioners = caseData.parties.includes('petitioner:')
+        ? [
+            {
+              party_name: caseData.parties.split('petitioner:')[1].split(',')[0].trim(),
+              advocate_name: advocatesList[0] || 'Not Mentioned'
+            }
+          ]
+        : []
+
+      // Parse respondents
+      const respondentMatches = caseData.parties.includes('respondent:')
+        ? caseData.parties
+            .split('respondent:')
+            .slice(1)
+            .map((r, index) => ({
+              party_name: r.split(',')[0].trim(),
+              advocate_name: advocatesList[index + 1] || 'Not Mentioned'
+            }))
+        : []
+
+      return {
+        id: caseData.id,
+        cnr_number: caseData.cnr_number,
+        case_type: caseData.case_type,
+        filing_number: caseData.filing_number,
+        filing_date: caseData.registration_date, // Using registration_date as filing_date
+        registration_number: caseData.registration_number,
+        registration_date: caseData.registration_date,
+        case_stage: caseData.case_stage,
+        court_name: caseData.court_type, // Use court_type from API
+        court_number: '1', // Keep for now, will remove from card
+        user_id: caseData.user_id,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        petitioners,
+        respondents: respondentMatches,
+        acts: [{ act_name: caseData.act_name, section: caseData.section }],
+        history: [
+          {
+            judge: caseData.judge,
+            purpose: caseData.purpose,
+            hearing_date: `${selectedDate.getFullYear()}-${(selectedDate.getMonth() + 1)
+              .toString()
+              .padStart(2, '0')}-${selectedDate.getDate().toString().padStart(2, '0')}`,
+            business_date: ''
+          }
+        ],
+        orders: [],
+        ia_statuses: [],
+        transfers: []
+      }
+    })
+  }, [apiResponse, selectedDate])
 
   const sortedCases = useMemo(() => {
-    return [...filteredCases].sort((a, b) => {
+    console.log(
+      '🔄 Sorting cases, input length:',
+      cases.length,
+      'API Response:',
+      apiResponse?.total_cases
+    )
+
+    // Double-check: if API says 0 cases, return empty regardless
+    if (apiResponse && apiResponse.total_cases === 0) {
+      console.log('🔄 API explicitly says 0 cases, returning empty array')
+      return []
+    }
+
+    if (cases.length === 0) {
+      console.log('🔄 No cases to sort, returning empty array')
+      return []
+    }
+
+    return [...cases].sort((a, b) => {
       switch (sortBy) {
         case 'cnr':
           return a.cnr_number.localeCompare(b.cnr_number)
@@ -70,15 +197,7 @@ export const DailyView: React.FC<DailyViewProps> = ({
           return 0
       }
     })
-  }, [filteredCases, sortBy])
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    })
-  }
+  }, [cases, sortBy])
 
   const handleDateChange = (date: Date) => {
     onDateSelect(date)
@@ -216,18 +335,32 @@ export const DailyView: React.FC<DailyViewProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-gray-800">
-                Cases Scheduled ({sortedCases.length})
+                Cases Scheduled ({isLoading ? '...' : sortedCases.length})
               </h2>
               <p className="text-sm text-gray-600 mt-1">
-                Showing cases with hearing date: {formatDate(selectedDateString)}
+                Showing cases for:{' '}
+                {selectedDate.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
+                })}
               </p>
             </div>
             <div className="flex items-center space-x-2 text-sm text-gray-600">
               <Clock className="h-4 w-4" />
-              <span>Updated just now</span>
+              <span>{isLoading ? 'Loading...' : 'Updated just now'}</span>
             </div>
           </div>
         </div>
+
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex items-center space-x-2">
+              <AlertCircle className="h-5 w-5 text-red-500" />
+              <p className="text-red-700">{error}</p>
+            </div>
+          </div>
+        )}
 
         <div
           className={`transition-all duration-300 ${
@@ -236,25 +369,38 @@ export const DailyView: React.FC<DailyViewProps> = ({
               : 'opacity-100 transform translate-y-0'
           }`}
         >
-          {sortedCases.length === 0 ? (
+          {isLoading ? (
+            <div className="text-center py-12">
+              <div className="mx-auto h-24 w-24 bg-gray-100 rounded-full flex items-center justify-center mb-4 animate-pulse">
+                <Calendar className="h-12 w-12 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">Loading Cases...</h3>
+              <p className="text-gray-600">Fetching cases for the selected date</p>
+            </div>
+          ) : sortedCases.length === 0 ? (
             <div className="text-center py-12">
               <div className="mx-auto h-24 w-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                 <Calendar className="h-12 w-12 text-gray-400" />
               </div>
-              <h3 className="text-lg font-medium text-gray-800 mb-2">No Cases Scheduled</h3>
+              <h3 className="text-lg font-medium text-gray-800 mb-2">No Cases Found</h3>
               <p className="text-gray-600">
-                There are no cases scheduled for{' '}
+                No cases found for{' '}
                 {selectedDate.toLocaleDateString('en-US', {
                   weekday: 'long',
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric'
                 })}
-                .
+                . Choose a different date.
               </p>
             </div>
           ) : (
             <div className="space-y-4">
+              {(() => {
+                console.log('🚨 Rendering cases:', sortedCases.length, 'items')
+                console.log('🚨 First case:', sortedCases[0])
+                return null
+              })()}
               {sortedCases.map((caseItem) => (
                 <CaseCardHorizontal key={caseItem.id} caseData={caseItem} />
               ))}

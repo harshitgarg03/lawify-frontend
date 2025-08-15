@@ -3,13 +3,13 @@ import { useRouter } from 'next/router'
 import { useState, useMemo } from 'react'
 import Layout from '@components/Layout/Layout'
 import Button from '@components/Button/Button'
+import { useEditableFields } from '@hooks/useEditableFields'
 import { CaseHeader } from '@components/Track/CaseHeader'
 import { CaseInfoGrid } from '@components/Track/CaseInfoGrid'
 import { CaseTabs, TabType } from '@components/Track/CaseTabs'
 import PDFViewerModal from '@components/PDF/PDFViewerModal'
 import { usePDFModal } from '@hooks/usePDFModal'
 import { useCaseDetails } from '@api/caseSearch'
-import { useSectionBasedEditing } from '@hooks/useSectionBasedEditing'
 
 const CaseDetailsPage: NextPage = () => {
   const router = useRouter()
@@ -48,25 +48,21 @@ const CaseDetailsPage: NextPage = () => {
         updated_at: caseDetailsResponse.data.queue_information?.processed_at || '',
         petitioners:
           caseDetailsResponse.data.party_information?.petitioners?.map((p) => ({
-            uuid: p.uuid,
             party_name: p.party_name,
             advocate_name: p.advocate_name || ''
           })) || [],
         respondents:
           caseDetailsResponse.data.party_information?.respondents?.map((r) => ({
-            uuid: r.uuid,
             party_name: r.party_name,
             advocate_name: r.advocate_name || ''
           })) || [],
         acts:
           caseDetailsResponse.data.acts_and_sections?.map((act) => ({
-            uuid: act.uuid,
             act_name: act.act_name || '',
             section: act.section || ''
           })) || [],
         history:
           caseDetailsResponse.data.history?.map((h) => ({
-            uuid: h.uuid,
             judge: h.judge || '',
             purpose: h.purpose || '',
             hearing_date: h.hearing_date || '',
@@ -74,7 +70,6 @@ const CaseDetailsPage: NextPage = () => {
           })) || [],
         orders:
           caseDetailsResponse.data.orders?.map((order) => ({
-            uuid: order.uuid,
             order_date: order.order_date || '',
             order_details: order.order_details || '',
             order_number: order.order_number || '',
@@ -84,7 +79,6 @@ const CaseDetailsPage: NextPage = () => {
         ia_statuses: [],
         transfers:
           caseDetailsResponse.data.transfers?.map((transfer) => ({
-            uuid: transfer.uuid,
             registration_number: transfer.registration_number,
             transfer_date: transfer.transfer_date,
             from_court: transfer.from_court,
@@ -94,21 +88,53 @@ const CaseDetailsPage: NextPage = () => {
     }
   }, [caseDetailsResponse])
 
-  // Initialize section-based editing for basic information
-  const sectionBasedEditing = useSectionBasedEditing({
-    basicInformationUUID: caseDetailsResponse?.data?.basic_information?.uuid,
-    caseData: transformedCaseData?.case || {},
-    onSaveSuccess: (_response: unknown) => {
-      console.log('Basic info saved successfully:', _response)
-      refetch() // Refresh the case data after successful save
+  // Memoize the initial data to prevent unnecessary re-renders
+  const basicInfoInitialData = useMemo(() => transformedCaseData?.case || {}, [transformedCaseData])
+
+  // Initialize editable fields for basic information section
+  const basicInfoEditableFields = useEditableFields({
+    initialData: basicInfoInitialData,
+    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    tableName: 'track__district__basic_information',
+    onSave: (_data: Record<string, any>) => {
+      // console.log('Saving basic info:', data)
+    },
+    onSaveSuccess: (_response: any) => {
+      // console.log('Basic info saved successfully:', response)
     },
     onSaveError: (error: string) => {
       console.error('Failed to save basic info:', error)
     }
   })
 
-  // For backward compatibility, use section-based editing as default
-  const { isEditing, startEditing, updateField, cancelEdit } = sectionBasedEditing
+  // Memoize the initial data to prevent unnecessary re-renders
+  const partyInfoInitialData = useMemo(() => transformedCaseData?.case || {}, [transformedCaseData])
+
+  // Initialize editable fields for party information section
+  const partyInfoEditableFields = useEditableFields({
+    initialData: partyInfoInitialData,
+    uuid: transformedCaseData?.case?.cnr_number || undefined,
+    tableName: 'track__district__parties',
+    onSave: (_data: Record<string, any>) => {
+      // console.log('Saving party info:', data)
+    },
+    onSaveSuccess: (_response: any) => {
+      // console.log('Party info saved successfully:', response)
+    },
+    onSaveError: (error: string) => {
+      console.error('Failed to save party info:', error)
+    }
+  })
+
+  // For backward compatibility, use basic info fields as default
+  const { editedData, isEditing, startEditing, updateField, cancelEdit } = basicInfoEditableFields
+
+  // Debug logging
+  // console.log('Editable fields initialized:', {
+  //   editedData,
+  //   hasData: !!editedData,
+  //   cnrNumber: transformedCaseData?.case?.cnr_number
+  // })
 
   // Initialize PDF modal
   const { isOpen, pdfUrl, orderNumber, orderDate, openModal, closeModal } = usePDFModal()
@@ -159,7 +185,7 @@ const CaseDetailsPage: NextPage = () => {
         </div>
 
         <CaseHeader
-          editedData={transformedCaseData?.case || {}}
+          editedData={editedData}
           isEditing={isEditing}
           updateField={updateField}
           cancelEdit={cancelEdit}
@@ -167,7 +193,7 @@ const CaseDetailsPage: NextPage = () => {
         />
 
         <CaseInfoGrid
-          editedData={transformedCaseData?.case || {}}
+          editedData={editedData}
           isEditing={isEditing}
           updateField={updateField}
           cancelEdit={cancelEdit}
@@ -177,9 +203,22 @@ const CaseDetailsPage: NextPage = () => {
         <CaseTabs
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          caseData={transformedCaseData}
+          caseData={{
+            ...transformedCaseData,
+            case: {
+              ...transformedCaseData?.case,
+              ...partyInfoEditableFields.editedData
+            }
+          }}
           onOrderClick={openModal}
           onOrdersRefresh={() => refetch()}
+          onPartiesRefresh={() => refetch()}
+          partiesEditingProps={{
+            isEditing: partyInfoEditableFields.isEditing,
+            updateField: partyInfoEditableFields.updateField,
+            cancelEdit: partyInfoEditableFields.cancelEdit,
+            startEditing: partyInfoEditableFields.startEditing
+          }}
         />
       </div>
 

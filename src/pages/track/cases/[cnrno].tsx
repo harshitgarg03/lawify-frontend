@@ -63,7 +63,7 @@ const CaseDetailsPage: NextPage = () => {
         cnr_number: caseDetailsResponse.data.cnr_number,
         basic_info_uuid: caseDetailsResponse.data.basic_information?.uuid || '',
         case_type: caseDetailsResponse.data.basic_information?.case_type || '',
-        case_name: caseDetailsResponse.data.case_name || '',
+        case_name: caseDetailsResponse.data.basic_information?.case_name || '',
         filing_number: caseDetailsResponse.data.basic_information?.filing_number || '',
         filing_date: caseDetailsResponse.data.basic_information?.filing_date || '',
         registration_number: caseDetailsResponse.data.basic_information?.registration_number || '',
@@ -100,7 +100,8 @@ const CaseDetailsPage: NextPage = () => {
             judge: h.judge || '',
             purpose: h.purpose || '',
             hearing_date: h.hearing_date || '',
-            business_date: h.business_date || ''
+            business_date: h.business_date || '',
+            notes: h.notes || ''
           })) || [],
         orders:
           caseDetailsResponse.data.orders?.map((order) => ({
@@ -285,6 +286,7 @@ const CaseDetailsPage: NextPage = () => {
           onOrderClick={openModal}
           onOrdersRefresh={() => refetch()}
           onHistoryRefresh={() => refetch()}
+          onPartiesRefresh={() => refetch()}
           onActsRefresh={() => refetch()}
         />
       </div>

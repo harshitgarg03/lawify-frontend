@@ -1,7 +1,8 @@
-// import Button from '@components/Button/Button'
+import { useState, useCallback, useEffect } from 'react'
+import Button from '@components/Button/Button'
 import { FiUsers } from 'react-icons/fi'
 import EditableField from '@components/Form/EditableField'
-import { useState, useCallback } from 'react'
+import AddPartyModal from '@components/Modal/AddPartyModal'
 import { editedInfoService } from '../../../services/editedInfoService'
 
 interface Party {
@@ -13,15 +14,35 @@ interface Party {
 interface CasePartiesTabProps {
   petitioners: Party[]
   respondents: Party[]
-  isEditing?: (field: string) => boolean
-  updateField?: (field: string, value: string) => void
-  cancelEdit?: (field: string) => void
-  startEditing?: (field: string) => void
+  cnrNumber?: string
+  onPartiesRefresh?: () => void
+  useOptimisticUpdates?: boolean // New prop to toggle between approaches
 }
 
-export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, respondents }) => {
+export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
+  petitioners,
+  respondents,
+  cnrNumber = '',
+  onPartiesRefresh,
+  useOptimisticUpdates = true // Default to optimistic updates
+}) => {
+  const [showAddPartyModal, setShowAddPartyModal] = useState(false)
   const [editingFields, setEditingFields] = useState<Set<string>>(new Set())
   const [isSaving, setIsSaving] = useState(false)
+  const [showSaved, setShowSaved] = useState(false)
+
+  // Local state for optimistic updates
+  const [localPetitioners, setLocalPetitioners] = useState<Party[]>(petitioners)
+  const [localRespondents, setLocalRespondents] = useState<Party[]>(respondents)
+
+  // Sync local state with props when they change
+  useEffect(() => {
+    setLocalPetitioners(petitioners)
+  }, [petitioners])
+
+  useEffect(() => {
+    setLocalRespondents(respondents)
+  }, [respondents])
 
   // Simple editing state management
   const isEditingField = useCallback(
@@ -32,16 +53,39 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
   )
 
   const startEditingField = useCallback((fieldKey: string) => {
-    setEditingFields((prev) => new Set([...prev, fieldKey]))
+    setEditingFields((prev) => new Set(Array.from(prev).concat(fieldKey)))
   }, [])
 
   const stopEditingField = useCallback((fieldKey: string) => {
     setEditingFields((prev) => {
-      const newSet = new Set(prev)
-      newSet.delete(fieldKey)
-      return newSet
+      const newArray = Array.from(prev).filter((key) => key !== fieldKey)
+      return new Set(newArray)
     })
   }, [])
+
+  // Optimistically update local state
+  const updateLocalPartyField = useCallback((fieldKey: string, value: string) => {
+    const [partyType, indexStr, fieldName] = fieldKey.split('.')
+    const index = parseInt(indexStr, 10)
+
+    if (partyType === 'petitioners') {
+      setLocalPetitioners((prev) =>
+        prev.map((party, idx) => (idx === index ? { ...party, [fieldName]: value } : party))
+      )
+    } else if (partyType === 'respondents') {
+      setLocalRespondents((prev) =>
+        prev.map((party, idx) => (idx === index ? { ...party, [fieldName]: value } : party))
+      )
+    }
+  }, [])
+
+  // Revert optimistic update (fallback for errors)
+  const revertLocalPartyField = useCallback(
+    (fieldKey: string, originalValue: string) => {
+      updateLocalPartyField(fieldKey, originalValue)
+    },
+    [updateLocalPartyField]
+  )
 
   // Direct party field update with correct UUID
   const updatePartyField = useCallback(
@@ -66,11 +110,19 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
 
       console.log('✅ Using party UUID:', party.uuid, 'for field:', fieldKey)
 
+      const oldValue = fieldName === 'party_name' ? party.party_name : party.advocate_name || ''
+
+      if (useOptimisticUpdates) {
+        // OPTIMISTIC UPDATE: Update UI immediately
+        updateLocalPartyField(fieldKey, value)
+        stopEditingField(fieldKey)
+      } else {
+        // TRADITIONAL: Wait for API response
+        stopEditingField(fieldKey)
+      }
+
       try {
         setIsSaving(true)
-        stopEditingField(fieldKey)
-
-        const oldValue = fieldName === 'party_name' ? party.party_name : party.advocate_name || ''
 
         const changes = {
           [fieldName]: {
@@ -85,23 +137,48 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
           table_name: 'track__district__parties'
         }
 
-        console.log('🚀 DIRECT PARTY API Payload:', payload)
+        console.log('🚀 OPTIMISTIC PARTY API Payload:', payload)
 
         const response = await editedInfoService.saveEditedInfo(payload)
 
         if (response.success) {
           console.log('✅ Party field saved successfully')
-          // Optionally trigger a refresh here
+
+          // Show "Saved!" indicator
+          setShowSaved(true)
+          setTimeout(() => setShowSaved(false), 1000)
+
+          if (onPartiesRefresh) {
+            onPartiesRefresh()
+          }
         } else {
           console.error('❌ Failed to save party field:', response.message)
+          if (useOptimisticUpdates) {
+            // REVERT: Restore original value on API failure
+            revertLocalPartyField(fieldKey, oldValue)
+          }
+          startEditingField(fieldKey) // Re-enable editing
         }
       } catch (error) {
         console.error('❌ Error saving party field:', error)
+        if (useOptimisticUpdates) {
+          // REVERT: Restore original value on network error
+          revertLocalPartyField(fieldKey, oldValue)
+        }
+        startEditingField(fieldKey) // Re-enable editing
       } finally {
         setIsSaving(false)
       }
     },
-    [petitioners, respondents, stopEditingField]
+    [
+      petitioners,
+      respondents,
+      stopEditingField,
+      updateLocalPartyField,
+      revertLocalPartyField,
+      startEditingField,
+      onPartiesRefresh
+    ]
   )
 
   const cancelEditField = useCallback(
@@ -112,15 +189,27 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
   )
 
   const allParties = [
-    ...(petitioners || []).map((p, idx) => ({ ...p, type: 'Petitioner', originalIndex: idx })),
-    ...(respondents || []).map((r, idx) => ({ ...r, type: 'Respondent', originalIndex: idx }))
+    ...((useOptimisticUpdates ? localPetitioners : petitioners) || []).map((p, idx) => ({
+      ...p,
+      type: 'Petitioner',
+      originalIndex: idx
+    })),
+    ...((useOptimisticUpdates ? localRespondents : respondents) || []).map((r, idx) => ({
+      ...r,
+      type: 'Respondent',
+      originalIndex: idx
+    }))
   ]
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-lg font-medium">Parties {isSaving && '(Saving...)'}</h3>
-        {/* <Button text="Add Party" onClick={() => {}} bg="black" /> */}
+        <h3 className="text-lg font-medium">
+          Parties
+          {isSaving && <span className="text-sm text-blue-600 ml-2">(Saving...)</span>}
+          {showSaved && <span className="text-sm text-green-600 ml-2">(Saved!)</span>}
+        </h3>
+        <Button text="Add Party" onClick={() => setShowAddPartyModal(true)} bg="black" />
       </div>
       {allParties.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -201,6 +290,14 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({ petitioners, res
           <p className="text-sm text-gray-500 mt-1">Petitioners and respondents will appear here</p>
         </div>
       )}
+
+      {/* Add Party Modal */}
+      <AddPartyModal
+        isOpen={showAddPartyModal}
+        onClose={() => setShowAddPartyModal(false)}
+        cnrNumber={cnrNumber}
+        onPartyAdded={onPartiesRefresh}
+      />
     </div>
   )
 }
