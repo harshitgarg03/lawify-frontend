@@ -30,7 +30,7 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
   const [editingFields, setEditingFields] = useState<Set<string>>(new Set())
   const [isSaving, setIsSaving] = useState(false)
   const [showSaved, setShowSaved] = useState(false)
-  
+
   // Local state for optimistic updates
   const [localPetitioners, setLocalPetitioners] = useState<Party[]>(petitioners)
   const [localRespondents, setLocalRespondents] = useState<Party[]>(respondents)
@@ -58,37 +58,26 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
 
   const stopEditingField = useCallback((fieldKey: string) => {
     setEditingFields((prev) => {
-      const newArray = Array.from(prev).filter(key => key !== fieldKey)
+      const newArray = Array.from(prev).filter((key) => key !== fieldKey)
       return new Set(newArray)
     })
   }, [])
 
   // Optimistically update local state
-  const updateLocalPartyField = useCallback(
-    (fieldKey: string, value: string) => {
-      const [partyType, indexStr, fieldName] = fieldKey.split('.')
-      const index = parseInt(indexStr, 10)
+  const updateLocalPartyField = useCallback((fieldKey: string, value: string) => {
+    const [partyType, indexStr, fieldName] = fieldKey.split('.')
+    const index = parseInt(indexStr, 10)
 
-      if (partyType === 'petitioners') {
-        setLocalPetitioners(prev => 
-          prev.map((party, idx) => 
-            idx === index 
-              ? { ...party, [fieldName]: value }
-              : party
-          )
-        )
-      } else if (partyType === 'respondents') {
-        setLocalRespondents(prev => 
-          prev.map((party, idx) => 
-            idx === index 
-              ? { ...party, [fieldName]: value }
-              : party
-          )
-        )
-      }
-    },
-    []
-  )
+    if (partyType === 'petitioners') {
+      setLocalPetitioners((prev) =>
+        prev.map((party, idx) => (idx === index ? { ...party, [fieldName]: value } : party))
+      )
+    } else if (partyType === 'respondents') {
+      setLocalRespondents((prev) =>
+        prev.map((party, idx) => (idx === index ? { ...party, [fieldName]: value } : party))
+      )
+    }
+  }, [])
 
   // Revert optimistic update (fallback for errors)
   const revertLocalPartyField = useCallback(
@@ -122,7 +111,7 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
       console.log('✅ Using party UUID:', party.uuid, 'for field:', fieldKey)
 
       const oldValue = fieldName === 'party_name' ? party.party_name : party.advocate_name || ''
-      
+
       if (useOptimisticUpdates) {
         // OPTIMISTIC UPDATE: Update UI immediately
         updateLocalPartyField(fieldKey, value)
@@ -154,11 +143,11 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
 
         if (response.success) {
           console.log('✅ Party field saved successfully')
-          
+
           // Show "Saved!" indicator
           setShowSaved(true)
           setTimeout(() => setShowSaved(false), 1000)
-          
+
           if (onPartiesRefresh) {
             onPartiesRefresh()
           }
@@ -181,7 +170,15 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
         setIsSaving(false)
       }
     },
-    [petitioners, respondents, stopEditingField, updateLocalPartyField, revertLocalPartyField, startEditingField, onPartiesRefresh]
+    [
+      petitioners,
+      respondents,
+      stopEditingField,
+      updateLocalPartyField,
+      revertLocalPartyField,
+      startEditingField,
+      onPartiesRefresh
+    ]
   )
 
   const cancelEditField = useCallback(
@@ -192,15 +189,23 @@ export const CasePartiesTab: React.FC<CasePartiesTabProps> = ({
   )
 
   const allParties = [
-    ...((useOptimisticUpdates ? localPetitioners : petitioners) || []).map((p, idx) => ({ ...p, type: 'Petitioner', originalIndex: idx })),
-    ...((useOptimisticUpdates ? localRespondents : respondents) || []).map((r, idx) => ({ ...r, type: 'Respondent', originalIndex: idx }))
+    ...((useOptimisticUpdates ? localPetitioners : petitioners) || []).map((p, idx) => ({
+      ...p,
+      type: 'Petitioner',
+      originalIndex: idx
+    })),
+    ...((useOptimisticUpdates ? localRespondents : respondents) || []).map((r, idx) => ({
+      ...r,
+      type: 'Respondent',
+      originalIndex: idx
+    }))
   ]
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">
-          Parties 
+          Parties
           {isSaving && <span className="text-sm text-blue-600 ml-2">(Saving...)</span>}
           {showSaved && <span className="text-sm text-green-600 ml-2">(Saved!)</span>}
         </h3>

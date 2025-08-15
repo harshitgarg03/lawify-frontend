@@ -1,5 +1,5 @@
 import { IconType } from 'react-icons'
-import { FiHome, FiBriefcase, FiSearch, FiList , FiCalendar} from 'react-icons/fi'
+import { FiHome, FiBriefcase, FiSearch, FiList, FiCalendar } from 'react-icons/fi'
 import { NextRouter } from 'next/router'
 
 // Track Page Routes
