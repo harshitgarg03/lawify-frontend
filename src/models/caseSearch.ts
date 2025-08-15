@@ -162,6 +162,7 @@ export interface BasicInformation {
   registration_number: string
   registration_date: string
   case_stage: string
+  case_name: string
 }
 
 export interface QueueInformation {

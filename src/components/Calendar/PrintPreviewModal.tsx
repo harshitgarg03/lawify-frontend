@@ -29,16 +29,20 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
     return `${day}-${month}-${year}`
   }
 
-  const formatTime = (timeString?: string) => {
-    if (!timeString) return 'Time not specified'
+  const formatHearingDate = (dateString?: string) => {
+    if (!dateString) return 'Date not specified'
     try {
-      return new Date(`1970-01-01T${timeString}`).toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
+      // Parse date string in YYYY-MM-DD format
+      const [year, month, day] = dateString.split('-').map(Number)
+      const date = new Date(year, month - 1, day) // month is 0-indexed
+      return date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
       })
     } catch {
-      return timeString
+      return dateString
     }
   }
 
@@ -167,7 +171,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">{hearing.purpose}</span>
                                 <span className="text-blue-600">
-                                  {formatTime(hearing.hearing_date)}
+                                  {formatHearingDate(hearing.hearing_date)}
                                 </span>
                               </div>
                               {hearing.judge && (

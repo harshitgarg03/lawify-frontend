@@ -21,12 +21,8 @@ export const CaseCardHorizontal: React.FC<CaseCardHorizontalProps> = ({ caseData
         <div className="flex flex-col justify-between">
           <div className="space-y-3">
             <div>
-              <span className="text-xs text-gray-500 uppercase tracking-wide">Court Name</span>
+              <span className="text-xs text-gray-500 uppercase tracking-wide">Court Type</span>
               <p className="text-sm font-semibold text-gray-900 truncate">{caseData.court_name}</p>
-            </div>
-            <div>
-              <span className="text-xs text-gray-500 uppercase tracking-wide">Court No.</span>
-              <p className="text-sm font-semibold text-gray-900">{caseData.court_number}</p>
             </div>
             <div>
               <span className="text-xs text-gray-500 uppercase tracking-wide">Case Date</span>
@@ -40,6 +36,10 @@ export const CaseCardHorizontal: React.FC<CaseCardHorizontalProps> = ({ caseData
               className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${
                 caseData.case_stage === 'Under Trial'
                   ? 'bg-yellow-100 text-yellow-800'
+                  : caseData.case_stage === 'Ex-Parte Evidence'
+                  ? 'bg-blue-100 text-blue-800'
+                  : caseData.case_stage === 'Vakalat / Memo of Appearance'
+                  ? 'bg-purple-100 text-purple-800'
                   : 'bg-green-100 text-green-800'
               }`}
             >

@@ -19,6 +19,7 @@ export const TRANSCRIPTION_PAGE_ROUTE = '/transcribe'
 export const RECORDING_PAGE_ROUTE = '/recording'
 export const CALL_DETAILS_PAGE_ROUTE = (id: string | number) => `/calls/${id}`
 export const TRACK_PAGE_ROUTE = '/track'
+export const CALENDAR_PAGE_ROUTE = '/calendar'
 export const WORKFLOWS_PAGE_ROUTE = '/workflows'
 
 // Tools
@@ -51,6 +52,9 @@ export const navigationFunctions = {
   },
   handleTrackClick: (router: NextRouter) => () => {
     router.push(TRACK_PAGE_ROUTE)
+  },
+  handleCalendarClick: (router: NextRouter) => () => {
+    router.push(CALENDAR_PAGE_ROUTE)
   },
   handlePricingClick: (router: NextRouter) => () => {
     router.push(PRICING_PAGE_ROUTE)
