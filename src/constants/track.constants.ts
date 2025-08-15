@@ -8,6 +8,7 @@ export const TRACK_MY_CASES_ROUTE = '/track/cases/my-cases'
 export const TRACK_SEARCH_CASES_ROUTE = '/track/cases/search'
 export const TRACK_SCHEDULE_ROUTE = '/track/cases/schedule'
 export const TRACK_CAUSELIST_ROUTE = '/track/causelist'
+export const CALENDAR_PAGE_ROUTE = '/calendar'
 
 // Track Navigation Functions
 export const trackNavigationFunctions = {
@@ -22,6 +23,9 @@ export const trackNavigationFunctions = {
   },
   handleScheduleClick: (router: NextRouter) => () => {
     router.push(TRACK_SCHEDULE_ROUTE)
+  },
+  handleCalendarClick: (router: NextRouter) => () => {
+    router.push(CALENDAR_PAGE_ROUTE)
   },
   handleCauselistClick: (router: NextRouter) => () => {
     router.push(TRACK_CAUSELIST_ROUTE)
@@ -62,6 +66,12 @@ export const TRACK_NAVIGATION_ITEMS: TrackNavigationItem[] = [
         label: 'Search Cases',
         route: TRACK_SEARCH_CASES_ROUTE,
         onClick: trackNavigationFunctions.handleSearchCasesClick
+      },
+      {
+        icon: FiCalendar,
+        label: 'Calendar',
+        route: CALENDAR_PAGE_ROUTE,
+        onClick: trackNavigationFunctions.handleCalendarClick
       }
     ]
   },

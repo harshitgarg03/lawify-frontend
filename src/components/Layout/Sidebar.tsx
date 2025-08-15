@@ -24,9 +24,9 @@ const Sidebar = () => {
     item.onClick(router)()
 
     // Set active section sidebar and collapse main sidebar to icons
-    // Don't show section sidebar for Home, Chat, and Pricing
+    // Don't show section sidebar for Home, Chat, Calendar, and Pricing
     const sectionName = item.label.toLowerCase()
-    const sectionsWithoutSidebar = ['home', 'chat', 'pricing']
+    const sectionsWithoutSidebar = ['home', 'chat', 'calendar', 'pricing']
 
     if (sectionsWithoutSidebar.includes(sectionName)) {
       dispatch(setActiveSectionSidebar(null))

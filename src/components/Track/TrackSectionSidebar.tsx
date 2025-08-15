@@ -14,8 +14,9 @@ const TrackSectionSidebar = () => {
   const trackItems = [
     { icon: FiHome, label: 'Dashboard', route: '/track' },
     { icon: FiBriefcase, label: 'My Cases', route: '/track' },
-    { icon: FiSearch, label: 'Search Cases', route: '/track/cases/search' },
-    { icon: FiPlus, label: 'Add Case', route: '/track/cases/search' }
+    { icon: FiSearch, label: 'Search Cases', route: '/track' },
+    { icon: FiCalendar, label: 'Calendar', route: '/calendar' },
+    { icon: FiPlus, label: 'Add New Case', route: '/track' }
   ]
 
   return (
