@@ -244,7 +244,7 @@ export default function WorkflowsPage(): React.ReactElement {
   const steps = workflow?.steps || []
 
   return (
-    <Layout title="Workflows – Lexi">
+    <Layout title="Workflows – Lawify">
       <div className="flex flex-col items-center justify-center min-h-full bg-gradient-to-br from-blue-50 via-white to-purple-50">
         {/* Animated background blobs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
