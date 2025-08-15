@@ -55,7 +55,7 @@ const WorkflowForm = ({
         <textarea
           rows={2}
           ref={textAreaRef}
-          placeholder="Describe what you want Catalis to do..."
+          placeholder="Describe what you want Lexi to do..."
           value={prompt}
           autoFocus
           className="w-full !px-6 !py-4 mb-2 rounded-t-xl text-text_color-primary border-none shadow-none backdrop-blur outline-none ring-0 focus:border-none focus:outline-none focus:ring-0 dark:text-text_color-inverted dark:placeholder-text_color-tertiary bg-transparent resize-none"
