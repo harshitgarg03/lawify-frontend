@@ -27,9 +27,9 @@ export const CaseHeader: React.FC<CaseHeaderProps> = ({
         <div className="flex-1">
           <div className="flex items-center gap-4 mb-2">
             <span className="text-sm text-gray-500">CNR: {editedData?.cnr_number || '-'}</span>
-            <span className="text-sm text-gray-500">
+            {/* <span className="text-sm text-gray-500">
               Court: {editedData?.court_name || '-'} #{editedData?.court_number || '-'}
-            </span>
+            </span> */}
           </div>
           <div className="text-sm text-gray-600 mb-2">{editedData?.case_name || '-'}</div>
           <div className="text-sm text-gray-600 mb-4">
