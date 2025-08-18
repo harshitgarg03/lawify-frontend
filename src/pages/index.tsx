@@ -24,8 +24,8 @@ const LandingPage = () => {
 
               {/* Description */}
               <div className="text-lg text-text_color-secondary my-8">
-                Draft cases, analyse thousands of documents at once and research answers to complex
-                questions - all from a single place. Supercharge your workflows with Lexi.
+                Onboard your clients end-to-end: capture meeting notes,collect evidence, and produce
+                a client memo — all from one place. Supercharge your onboarding with Lexi.
               </div>
 
               {/* Get Started Button */}

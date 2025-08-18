@@ -1,14 +1,4 @@
-import {
-  FiFolder,
-  FiGitBranch,
-  FiHome,
-  FiMessageSquare,
-  FiPenTool,
-  FiSearch,
-  FiTool,
-  FiActivity,
-  FiCreditCard
-} from 'react-icons/fi'
+import { FiFolder, FiGitBranch, FiHome, FiPenTool, FiSearch, FiCreditCard } from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { NextRouter } from 'next/router'
 
@@ -90,13 +80,6 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     description: 'Create and manage your workflows with AI-powered assistance.'
   },
   {
-    icon: FiTool,
-    label: 'Draft',
-    route: NEW_CASES_PAGE_ROUTE,
-    onClick: navigationFunctions.handleCraftClick,
-    description: 'Draft clauses, contracts and cases instantly with AI-powered assistance.'
-  },
-  {
     icon: FiFolder,
     label: 'Vault',
     route: '/vault',
@@ -109,20 +92,6 @@ export const NAVIGATION_ITEMS_WiTHOUT_HOME: NavigationItem[] = [
     route: SCAN_PAGE_ROUTE,
     onClick: navigationFunctions.handleScanClick,
     description: 'Analyze multiple legal documents at once with AI-powered document scanning.'
-  },
-  {
-    icon: FiActivity,
-    label: 'Track',
-    route: TRACK_PAGE_ROUTE,
-    onClick: navigationFunctions.handleTrackClick,
-    description: 'Track your legal cases, deadlines, and progress in one centralized dashboard.'
-  },
-  {
-    icon: FiMessageSquare,
-    label: 'Chat',
-    route: NEW_CHAT_PAGE_ROUTE,
-    onClick: navigationFunctions.handleChatClick,
-    description: 'Chat with an AI assistant to help you with your tasks and questions.'
   },
   {
     icon: FiCreditCard,

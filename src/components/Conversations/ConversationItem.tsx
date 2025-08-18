@@ -12,7 +12,7 @@ const ConversationItem: React.FC<ConversationItemProps> = ({ conversation }) => 
   const { conversationId } = useMessages()
 
   const handleClick = () => {
-    router.push(`/chat/${conversation.id}`)
+    router.push(`/calls/${conversation.id}`)
   }
 
   return (
@@ -21,7 +21,7 @@ const ConversationItem: React.FC<ConversationItemProps> = ({ conversation }) => 
         conversationId === parseInt(conversation?.id || 'random') ? 'bg-bg_color-hover' : ''
       } hover:bg-bg_color-hover hover:cursor-pointer rounded-md text-sm`}
       onClick={handleClick}
-      aria-label={`Chat conversation: ${conversation.name}`}
+      aria-label={`Meeting: ${conversation.name}`}
     >
       <span className="block overflow-hidden whitespace-nowrap overflow-ellipsis max-w-[80%]">
         {removeQuotes(conversation.name)}
