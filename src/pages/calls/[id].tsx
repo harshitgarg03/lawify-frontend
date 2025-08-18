@@ -84,7 +84,12 @@ const CallDetailsPage = () => {
                 <div className="p-6">
                   <div className="space-y-4">
                     {callDetails.cross_questions.map((question, index) => (
-                      <EditableQuestion key={question.id} question={question} index={index} />
+                      <EditableQuestion
+                        key={question.id}
+                        question={question}
+                        index={index}
+                        meetingId={callDetails.meeting_id}
+                      />
                     ))}
                   </div>
                 </div>

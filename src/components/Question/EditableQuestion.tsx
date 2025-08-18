@@ -1,21 +1,23 @@
 import { useState } from 'react'
 import { FaPen, FaCheck, FaX } from 'react-icons/fa6'
-import { CrossQuestion } from '@api/scribe'
+import { CrossQuestion, useCallDetails } from '@api/scribe'
 import { useUpdateCrossQuestion } from '@api/crossQuestioning'
 import { useToast } from '@apideck/components'
 
 interface EditableQuestionProps {
+  meetingId: string
   question: CrossQuestion
   index: number
 }
 
-const EditableQuestion = ({ question, index }: EditableQuestionProps) => {
+const EditableQuestion = ({ meetingId, question, index }: EditableQuestionProps) => {
   const [isEditing, setIsEditing] = useState(false)
   const [editedQuestion, setEditedQuestion] = useState(question.question)
   const [editedAnswer, setEditedAnswer] = useState(question.answer || '')
   const { addToast } = useToast()
 
   const { mutate: updateCrossQuestion, isPending: isSaving } = useUpdateCrossQuestion()
+  const { refetch: refetchCallDetails } = useCallDetails(meetingId)
 
   const handleEditClick = () => {
     setIsEditing(true)
@@ -51,6 +53,7 @@ const EditableQuestion = ({ question, index }: EditableQuestionProps) => {
             autoClose: true
           })
           setIsEditing(false)
+          refetchCallDetails()
         },
         onError: () => {
           addToast({
