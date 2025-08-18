@@ -7,10 +7,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FiLoader, FiCheckCircle, FiChevronUp, FiChevronDown } from 'react-icons/fi'
 import WorkflowForm from '@components/Workflows/WorkflowForm'
 import TruncatedText from '@components/Text/TruncatedText'
-import { UserCall, getCallDetails } from '@api/scribe'
+import { UserCall, getCallDetails, useUserCalls } from '@api/scribe'
 import { useAppDispatch } from '@redux/store'
 import { showContentModal } from '@redux/slices/modalSlice'
 import { useToast } from '@apideck/components'
+import { useRouter } from 'next/router'
+import { useSelector } from 'react-redux'
+import { RootState } from '@redux/store'
 
 const formatAgentType = (agentType: string) => {
   const agentName = agentType.split('_')[0].toLowerCase()
@@ -87,6 +90,7 @@ const DEFAULT_PROMPT =
 export default function WorkflowsPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const dispatch = useAppDispatch()
+  const router = useRouter()
   const { addToast } = useToast()
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT)
   const [workflowId, setWorkflowId] = useState<string>('')
@@ -94,10 +98,44 @@ export default function WorkflowsPage(): React.ReactElement {
   const [pollingStopped, setPollingStopped] = useState(false)
   const [logs, setLogs] = useState<string[]>([])
   const [selectedData, setSelectedData] = useState<UserCall | null>(null)
-
   const previousStatusesRef = useRef<Record<number, string | undefined>>({})
+  const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
+  const { data: userCalls } = useUserCalls(clerkUserId)
+
+  // Handle incoming meeting ID from query parameters
+  useEffect(() => {
+    const { meetingId } = router.query
+
+    if (meetingId && typeof meetingId === 'string') {
+      // Find and auto-select the meeting if user calls are loaded
+      if (userCalls && userCalls.length > 0) {
+        const matchingCall = userCalls.find((call) => call.meeting_id === meetingId)
+
+        if (matchingCall) {
+          setSelectedData(matchingCall)
+          // Show success toast
+          addToast({
+            title: 'Meeting Selected',
+            description: `"${matchingCall.meeting_name}" has been selected for the workflow`,
+            type: 'success',
+            autoClose: true,
+            closeAfter: 3000
+          })
+        } else {
+          // Meeting ID not found in user's calls
+          addToast({
+            title: 'Meeting Not Found',
+            description: 'The requested meeting could not be found in your transcriptions',
+            type: 'warning',
+            autoClose: true,
+            closeAfter: 4000
+          })
+        }
+      }
+    }
+  }, [router.query, userCalls, addToast])
 
   const canSubmit = prompt.trim().length > 0 && !isStarting && !inputLocked && selectedData !== null
 
@@ -294,6 +332,7 @@ export default function WorkflowsPage(): React.ReactElement {
             canSubmit={canSubmit}
             inputLocked={inputLocked}
             onDataSelect={handleDataSelect}
+            selectedData={selectedData}
           />
 
           {/* Workflow Info */}
