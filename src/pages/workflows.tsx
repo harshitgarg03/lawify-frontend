@@ -99,6 +99,7 @@ export default function WorkflowsPage(): React.ReactElement {
   const [logs, setLogs] = useState<string[]>([])
   const [selectedData, setSelectedData] = useState<UserCall | null>(null)
   const previousStatusesRef = useRef<Record<number, string | undefined>>({})
+  const toastShownForMeetingRef = useRef<string | null>(null)
   const { clerkUserId } = useSelector((state: RootState) => state.user)
 
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
@@ -114,28 +115,38 @@ export default function WorkflowsPage(): React.ReactElement {
         const matchingCall = userCalls.find((call) => call.meeting_id === meetingId)
 
         if (matchingCall) {
-          setSelectedData(matchingCall)
-          // Show success toast
-          addToast({
-            title: 'Meeting Selected',
-            description: `"${matchingCall.meeting_name}" has been selected for the workflow`,
-            type: 'success',
-            autoClose: true,
-            closeAfter: 3000
-          })
+          // Only select and show toast if this meeting isn't already selected
+          // and we haven't shown a toast for this meetingId yet
+          if (
+            selectedData?.meeting_id !== meetingId &&
+            toastShownForMeetingRef.current !== meetingId
+          ) {
+            setSelectedData(matchingCall)
+            toastShownForMeetingRef.current = meetingId
+            addToast({
+              title: 'Meeting Selected',
+              description: `"${matchingCall.meeting_name}" has been selected for the workflow`,
+              type: 'success',
+              autoClose: true,
+              closeAfter: 3000
+            })
+          }
         } else {
-          // Meeting ID not found in user's calls
-          addToast({
-            title: 'Meeting Not Found',
-            description: 'The requested meeting could not be found in your transcriptions',
-            type: 'warning',
-            autoClose: true,
-            closeAfter: 4000
-          })
+          // Meeting ID not found in user's calls - only show toast once
+          if (toastShownForMeetingRef.current !== `not-found-${meetingId}`) {
+            toastShownForMeetingRef.current = `not-found-${meetingId}`
+            addToast({
+              title: 'Meeting Not Found',
+              description: 'The requested meeting could not be found in your transcriptions',
+              type: 'warning',
+              autoClose: true,
+              closeAfter: 4000
+            })
+          }
         }
       }
     }
-  }, [router.query, userCalls, addToast])
+  }, [router.query, userCalls, selectedData, addToast])
 
   const canSubmit = prompt.trim().length > 0 && !isStarting && !inputLocked && selectedData !== null
 
@@ -276,6 +287,7 @@ export default function WorkflowsPage(): React.ReactElement {
     setLogs([])
     setSelectedData(null)
     previousStatusesRef.current = {}
+    toastShownForMeetingRef.current = null
     queryClient.removeQueries({ queryKey: ['workflows'] })
   }
 
