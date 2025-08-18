@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FaPlus, FaX } from 'react-icons/fa6'
 import { useCreateCrossQuestion } from '@api/crossQuestioning'
 import { useToast } from '@apideck/components'
+import { useCallDetails } from '@api/scribe'
 
 interface AddCrossQuestionButtonProps {
   meetingId: string
@@ -14,6 +15,7 @@ const AddCrossQuestionButton = ({ meetingId }: AddCrossQuestionButtonProps) => {
   const { addToast } = useToast()
 
   const { mutate: createCrossQuestion, isPending } = useCreateCrossQuestion()
+  const { refetch: refetchCallDetails } = useCallDetails(meetingId)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -45,6 +47,7 @@ const AddCrossQuestionButton = ({ meetingId }: AddCrossQuestionButtonProps) => {
           setQuestion('')
           setAnswer('')
           setIsModalOpen(false)
+          refetchCallDetails()
         },
         onError: () => {
           addToast({
