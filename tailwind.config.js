@@ -16,41 +16,83 @@ module.exports = {
       colors: {
         gray: colors.slate,
         primary: {
-          50: '#f6f7fe',
-          100: '#f2f3fd',
-          200: '#e0e1fa',
-          300: '#c9c8f4',
-          400: '#aba4ea',
-          500: '#9182de',
-          600: '#775ad8',
-          700: '#6434d5',
-          800: '#5922b9',
-          900: '#5a1aa8'
+          50: '#f6f8f6',
+          100: '#e8ede7',
+          200: '#d1dccf',
+          300: '#b4c5b1',
+          400: '#8da58b',
+          500: '#6b856a',
+          600: '#546854',
+          700: '#445445',
+          800: '#384439',
+          900: '#2f3930'
+        },
+        accent: {
+          50: '#fdf9f3',
+          100: '#faf2e6',
+          200: '#f4e3c7',
+          300: '#eccfa4',
+          400: '#d4a574',
+          500: '#c4955f',
+          600: '#b18250',
+          700: '#936a43',
+          800: '#77573a',
+          900: '#614831'
+        },
+        sage: {
+          50: '#f6f8f6',
+          100: '#e8ede7',
+          200: '#d1dccf',
+          300: '#b4c5b1',
+          400: '#8da58b',
+          500: '#6b856a',
+          600: '#546854',
+          700: '#445445',
+          800: '#384439',
+          900: '#2f3930'
         },
         text_color: {
-          primary: colors.slate[900],
-          secondary: colors.slate[600],
-          tertiary: colors.slate[500],
+          primary: '#2c2c2c',
+          secondary: '#545454',
+          tertiary: '#777777',
           inverted: colors.white
         },
         bg_color: {
-          page: colors.slate[50],
-          sidebar: colors.slate[200],
-          hover: colors.slate[300],
-          messagebox: '#e7e7e6',
+          page: '#f7f3e9',
+          sidebar: '#f6f8f6',
+          hover: '#e8ede7',
+          messagebox: '#f6f8f6',
           button: {
-            primary: colors.slate[900],
-            'primary-hover': colors.slate[800],
+            primary: '#8da58b',
+            'primary-hover': '#6b856a',
             secondary: colors.white,
-            'secondary-hover': colors.slate[100]
+            'secondary-hover': '#f6f8f6'
           }
         },
         border_color: {
-          primary: colors.slate[300],
-          secondary: colors.slate[200],
+          primary: '#d1dccf',
+          secondary: '#e8ede7',
           inverted: colors.white,
-          messagebox: colors.slate[200],
-          messagebox_dark: colors.slate[50]
+          messagebox: '#d1dccf',
+          messagebox_dark: '#f6f8f6'
+        },
+        animation: {
+          'tilt': 'tilt 10s infinite linear',
+          'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          'spin-slow': 'spin 3s linear infinite'
+        },
+        keyframes: {
+          tilt: {
+            '0%, 50%, 100%': {
+              transform: 'rotate(0deg)',
+            },
+            '25%': {
+              transform: 'rotate(1deg)',
+            },
+            '75%': {
+              transform: 'rotate(-1deg)',
+            },
+          }
         }
       }
     }

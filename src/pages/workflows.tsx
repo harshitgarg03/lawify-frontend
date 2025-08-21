@@ -435,7 +435,7 @@ export default function WorkflowsPage(): React.ReactElement {
                     return (
                       <div
                         key={`${step.agent_type}-${idx}`}
-                        className="bg-white rounded-lg border border-gray-200 p-4"
+                        className="bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300"
                       >
                         <div className="flex items-start gap-3">
                           <div className="mt-0.5">

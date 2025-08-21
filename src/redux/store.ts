@@ -9,13 +9,15 @@ import userSlice from './slices/userSlice'
 import scanSlice from './slices/scanSlice'
 import subscriptionSlice from './slices/subscriptionSlice'
 import modalSlice from './slices/modalSlice'
+import conversationSlice from './slices/conversationSlice'
 
 export const combinedReducer = combineReducers({
   config: configSlice,
   user: userSlice,
   scan: scanSlice,
   subscription: subscriptionSlice,
-  modal: modalSlice
+  modal: modalSlice,
+  conversation: conversationSlice
 })
 
 async function setupStore(preloadedState?: PreloadedStateShapeFromReducersMapObject<RootState>) {

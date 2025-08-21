@@ -41,7 +41,7 @@ const TruncatedText: React.FC<TruncatedTextProps> = ({
       {shouldTruncate && (
         <button
           onClick={handleViewMore}
-          className="ml-2 text-indigo-600 hover:text-indigo-800 text-sm font-medium hover:underline transition-colors"
+          className="ml-2 text-sage-600 hover:text-sage-800 text-sm font-medium hover:underline transition-colors"
         >
           View more
         </button>

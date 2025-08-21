@@ -8,6 +8,7 @@ export const NEW_CHAT_PAGE_ROUTE = '/chat/new'
 export const TRANSCRIPTION_PAGE_ROUTE = '/transcribe'
 export const RECORDING_PAGE_ROUTE = '/recording'
 export const CALL_DETAILS_PAGE_ROUTE = (id: string | number) => `/calls/${id}`
+export const CONVERSATION_PAGE_ROUTE = '/conversation'
 export const TRACK_PAGE_ROUTE = '/track'
 export const CALENDAR_PAGE_ROUTE = '/calendar'
 export const WORKFLOWS_PAGE_ROUTE = '/workflows'
@@ -30,6 +31,9 @@ export const navigationFunctions = {
   },
   handleTranscribeClick: (router: NextRouter) => () => {
     router.push(TRANSCRIPTION_PAGE_ROUTE)
+  },
+  handleConversationClick: (router: NextRouter) => () => {
+    router.push(CONVERSATION_PAGE_ROUTE)
   },
   handleCraftClick: (router: NextRouter) => () => {
     router.push(NEW_CASES_PAGE_ROUTE)

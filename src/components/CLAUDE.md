@@ -445,6 +445,133 @@ describe('ComponentName', () => {
 [ ] Does it follow existing patterns in the codebase?
 ```
 
+## Latest Design System Patterns (2024)
+
+### Glass-Morphism Card Design
+
+Our current design system uses glass-morphism effects for process cards and feature highlights:
+
+```typescript
+// Standard glass-morphism card pattern
+const ProcessCard = () => (
+  <div className="group h-full">
+    <div className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300 h-full">
+      <div className="flex flex-col h-full">
+        {/* Centered icon container */}
+        <div className="flex justify-center mb-4">
+          <div className="w-12 h-12 bg-sage-100/80 rounded-full flex items-center justify-center">
+            <Icon className="w-6 h-6 text-sage-600" />
+          </div>
+        </div>
+        
+        {/* Left-aligned content */}
+        <h3 className="text-lg font-semibold text-text_color-primary mb-3 text-left">
+          Card Title
+        </h3>
+        <p className="text-text_color-secondary text-sm leading-relaxed text-left">
+          Card description content
+        </p>
+      </div>
+    </div>
+  </div>
+)
+```
+
+### Layout Height Management
+
+Current layout system avoids `max-h-screen` constraints to ensure proper height distribution:
+
+```typescript
+// Layout component pattern - NO max-h-screen
+const Layout = ({ children }) => (
+  <div className="font-basier-circle flex flex-col min-h-screen bg-bg_color-page">
+    <Header />
+    <div className="flex-grow bg-bg_color-page h-full">{children}</div>
+    <Footer />
+  </div>
+)
+
+// Page content pattern
+const PageContent = () => (
+  <div className="w-full h-full relative">
+    {/* Content fills available height between header/footer */}
+    <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
+      {/* Page content */}
+    </div>
+  </div>
+)
+```
+
+### Sage Green Color Palette
+
+Current primary color scheme uses sage green tones:
+
+```typescript
+// Primary sage colors for UI elements
+const SAGE_COLORS = {
+  sage50: 'bg-sage-50',      // Light background tints
+  sage100: 'bg-sage-100/80', // Icon backgrounds  
+  sage200: 'border-sage-200/50', // Subtle borders
+  sage400: 'bg-sage-400',    // Primary buttons
+  sage500: 'text-sage-500',  // Accent text
+  sage600: 'text-sage-600'   // Icon colors
+}
+
+// Usage in glass-morphism cards
+<div className="bg-white/60 backdrop-blur-sm border border-sage-200/50">
+  <div className="bg-sage-100/80 rounded-full">
+    <Icon className="text-sage-600" />
+  </div>
+</div>
+```
+
+### Icon Alignment Patterns
+
+**Centered Icons with Left-Aligned Content:**
+
+```typescript
+// Icon centering pattern for cards
+<div className="flex flex-col h-full">
+  {/* Center the icon container */}
+  <div className="flex justify-center mb-4">
+    <div className="w-12 h-12 bg-sage-100/80 rounded-full flex items-center justify-center">
+      <Icon className="w-6 h-6 text-sage-600" />
+    </div>
+  </div>
+  
+  {/* Left-align text content */}
+  <h3 className="text-left">Title</h3>
+  <p className="text-left">Description</p>
+</div>
+```
+
+### Calming Background Gradients
+
+Landing page uses calming sage-to-accent gradients:
+
+```typescript
+// Background gradient pattern
+<div className="absolute inset-0 bg-gradient-to-br from-sage-50 via-bg_color-page to-accent-50">
+  {/* Subtle texture overlay */}
+  <div className="absolute inset-0 opacity-10" style={{
+    backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40'...")` 
+  }} />
+  
+  {/* Gentle floating elements */}
+  <div className="absolute top-32 left-16 w-24 h-24 bg-sage-200 rounded-full opacity-20 animate-pulse" />
+  <div className="absolute bottom-40 right-20 w-32 h-32 bg-accent-200 rounded-full opacity-15 animate-pulse" />
+</div>
+```
+
+### Component Consistency Rules
+
+1. **Glass-morphism cards**: Use `bg-white/60 backdrop-blur-sm` base
+2. **Icon containers**: Always `w-12 h-12 bg-sage-100/80 rounded-full`
+3. **Card heights**: Use `h-full` throughout for equal heights
+4. **Icon alignment**: Center icons, left-align text content
+5. **Hover states**: `hover:bg-white/80 hover:shadow-lg`
+6. **Transitions**: `transition-all duration-300` for smooth animations
+
 ---
 
 **Remember**: Keep components focused, small, and composable. Extract early, test thoroughly, and optimize for maintainability.
