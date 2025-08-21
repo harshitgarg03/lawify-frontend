@@ -10,6 +10,7 @@ interface WorkflowFormProps {
   canSubmit: boolean
   inputLocked: boolean
   onDataSelect?: (data: UserCall) => void
+  selectedData?: UserCall | null
 }
 
 const WorkflowForm = ({
@@ -17,7 +18,8 @@ const WorkflowForm = ({
   setPrompt,
   handleSubmit,
   inputLocked,
-  onDataSelect
+  onDataSelect,
+  selectedData
 }: WorkflowFormProps) => {
   const textAreaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -66,7 +68,7 @@ const WorkflowForm = ({
 
         <div className="flex flex-row mb-2 mx-2 items-center">
           <div className="flex flex-row gap-2 justify-center items-center mr-auto ml-2">
-            <SelectDataButton onDataSelect={onDataSelect} />
+            <SelectDataButton onDataSelect={onDataSelect} preSelectedData={selectedData} />
           </div>
           <div className="ml-auto mr-2">
             <MessageSubmitButton handleSubmit={(e) => handleSubmit(e)} />

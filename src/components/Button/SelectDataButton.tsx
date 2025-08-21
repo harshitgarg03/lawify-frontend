@@ -1,5 +1,5 @@
 import { FaPlus, FaX, FaHeadphones, FaCircleCheck } from 'react-icons/fa6'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import IconButton from './IconButton'
 import { useUserCalls } from '@api/scribe'
 import { useSelector } from 'react-redux'
@@ -9,6 +9,7 @@ import EmptyLoader from '@components/Loader/EmptyLoader'
 
 interface SelectDataButtonProps {
   onDataSelect?: (data: UserCall) => void
+  preSelectedData?: UserCall | null
 }
 
 // Helper function to format date (can be used when API provides dates)
@@ -35,11 +36,18 @@ const formatTranscriptionDate = (dateString?: string) => {
   }
 }
 
-const SelectDataButton = ({ onDataSelect }: SelectDataButtonProps) => {
+const SelectDataButton = ({ onDataSelect, preSelectedData }: SelectDataButtonProps) => {
   const [showDataList, setShowDataList] = useState(false)
-  const [selectedData, setSelectedData] = useState<UserCall | null>(null)
+  const [selectedData, setSelectedData] = useState<UserCall | null>(preSelectedData || null)
   const { clerkUserId } = useSelector((state: RootState) => state.user)
   const { data: userCalls, isLoading } = useUserCalls(clerkUserId)
+
+  // Update selected data when preSelectedData changes
+  useEffect(() => {
+    if (preSelectedData) {
+      setSelectedData(preSelectedData)
+    }
+  }, [preSelectedData])
 
   const handleButtonClick = () => {
     setShowDataList(!showDataList)

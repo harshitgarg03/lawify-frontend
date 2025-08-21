@@ -34,7 +34,9 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ message, className = '' 
         <div
           className={`px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm ${bubbleClasses} text-gray-800`}
         >
-          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{parsedMessage}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+            {parsedMessage.trimEnd().replace(/\\$/, '')}
+          </p>
         </div>
         {/* Chat bubble tail */}
         <div

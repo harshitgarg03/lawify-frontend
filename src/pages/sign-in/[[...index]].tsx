@@ -38,7 +38,7 @@ export default function Page() {
   return (
     <>
       <Layout>
-        <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4">
+        <div className="flex flex-1 h-full items-center justify-center bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4">
           <div className="w-full max-w-md animate-fade-in">
             {/* Logo/Brand Section */}
             <div className="text-center mb-10 animate-slide-up">
