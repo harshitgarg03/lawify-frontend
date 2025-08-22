@@ -156,29 +156,19 @@ const ConversationPage = () => {
   // Eleven Labs conversation hook
   const conversation = useConversation({
     onConnect: () => {
-      console.log('=== ON CONNECT DEBUG ===')
       console.log('Connected to Eleven Labs')
       setIsConnecting(false)
       const sessionId = Date.now().toString()
-      console.log('Generated sessionId:', sessionId)
-      // Store in both Redux and ref
       sessionIdRef.current = sessionId
       dispatch(startSession(sessionId))
-      console.log('Dispatched startSession with ID:', sessionId)
-      console.log('Set sessionIdRef.current to:', sessionId)
-      console.log('=== END ON CONNECT DEBUG ===')
     },
     onDisconnect: () => {
-      console.log('=== ON DISCONNECT DEBUG ===')
       console.log('Disconnected from Eleven Labs')
       setConversationTime(0)
       setCurrentStreamingMessage(null)
       setLastFinalMessages({ agent: null, user: null })
       sessionIdRef.current = null
       dispatch(endSession())
-      console.log('Dispatched endSession - currentSessionId is now null')
-      console.log('Cleared sessionIdRef.current')
-      console.log('=== END ON DISCONNECT DEBUG ===')
     },
     onError: (error) => {
       console.error('Conversation error:', error)
@@ -192,15 +182,10 @@ const ConversationPage = () => {
       setIsConnecting(false)
     },
     onMessage: (message) => {
-      console.log('=== ELEVEN LABS MESSAGE RECEIVED ===')
-      console.log('Raw message:', message)
-      console.log('Message type:', typeof message)
-      console.log('Message keys:', message ? Object.keys(message) : 'null/undefined')
 
       // Parse message for transcription
       if (message && typeof message === 'object') {
         const messageObj = message as any
-        console.log('Parsed message object:', messageObj)
 
         // Try different possible message formats
         let speaker: 'user' | 'agent' | null = null
@@ -209,7 +194,6 @@ const ConversationPage = () => {
 
         // Format 1: Check for source field (likely correct format)
         if (messageObj.source) {
-          console.log('Found source field:', messageObj.source)
           speaker =
             messageObj.source === 'ai' ? 'agent' : messageObj.source === 'user' ? 'user' : null
           content = messageObj.message || messageObj.text || messageObj.content || ''
@@ -217,31 +201,24 @@ const ConversationPage = () => {
         }
         // Format 2: Check for type field (our original guess)
         else if (messageObj.type === 'user_transcript' || messageObj.type === 'agent_response') {
-          console.log('Found type field:', messageObj.type)
           speaker = messageObj.type === 'user_transcript' ? 'user' : 'agent'
           content = messageObj.message || messageObj.text || messageObj.content || ''
           isTentative = messageObj.is_final === false || messageObj.tentative === true
         }
         // Format 3: Direct message string
         else if (typeof messageObj === 'string') {
-          console.log('Message is direct string:', messageObj)
           content = messageObj
           speaker = 'agent' // Default to agent for simple strings
           isTentative = false
         }
         // Format 4: Check for any text content
         else if (messageObj.message || messageObj.text || messageObj.content) {
-          console.log('Found text content without clear source')
           content = messageObj.message || messageObj.text || messageObj.content || ''
           speaker = 'agent' // Default to agent
           isTentative = messageObj.is_final === false || messageObj.tentative === true
         }
 
-        console.log('Parsed data:')
-        console.log('- Speaker:', speaker)
-        console.log('- Content:', content)
-        console.log('- Is tentative:', isTentative)
-        console.log('- Content length:', content.length)
+
 
         if (speaker && content.trim()) {
           const messageData: StreamingMessage = {
@@ -250,15 +227,11 @@ const ConversationPage = () => {
             timestamp: Date.now()
           }
 
-          console.log('Creating message:', messageData, 'isTentative:', isTentative)
-
           if (isTentative) {
             // For tentative messages: update streaming state
-            console.log('Setting current streaming message')
             setCurrentStreamingMessage(messageData)
           } else {
             // For final messages: move to last final messages and clear streaming
-            console.log('Setting final message for speaker:', speaker)
             setLastFinalMessages((prev) => ({
               ...prev,
               [speaker]: messageData
@@ -267,17 +240,10 @@ const ConversationPage = () => {
             // Clear streaming message if it's from the same speaker
             setCurrentStreamingMessage((prev) => (prev && prev.speaker === speaker ? null : prev))
 
-            // Store final messages in Redux
-            console.log('=== REDUX DISPATCH DEBUG ===')
-            console.log('currentSessionId from Redux:', currentSessionId)
-            console.log('sessionIdRef.current:', sessionIdRef.current)
-            console.log('About to dispatch message:', content.trim().substring(0, 50) + '...')
-            
-            // Use sessionIdRef as primary, fallback to currentSessionId
+                        // Store final messages in Redux
             const sessionIdToUse = sessionIdRef.current || currentSessionId
             
             if (sessionIdToUse) {
-              console.log('Dispatching final message to Redux for session:', sessionIdToUse)
               dispatch(
                 addFinalMessage({
                   content: content.trim(),
@@ -286,20 +252,10 @@ const ConversationPage = () => {
                   sessionId: sessionIdToUse
                 })
               )
-              console.log('Message dispatched successfully')
-            } else {
-              console.log('ERROR: No sessionId available - message NOT saved to Redux!')
-              console.log('Both sessionIdRef.current and currentSessionId are null')
             }
-            console.log('=== END REDUX DISPATCH DEBUG ===')
           }
-        } else {
-          console.log('Skipping message - no speaker or empty content')
         }
-      } else {
-        console.log('Skipping message - not an object or null/undefined')
       }
-      console.log('=== END MESSAGE PROCESSING ===')
     }
   })
 

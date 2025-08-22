@@ -36,29 +36,8 @@ const AdvicePage = () => {
   const [inputLocked, setInputLocked] = useState(false)
   const [pollingStopped, setPollingStopped] = useState(false)
 
-  // Get conversation messages from Redux
+    // Get conversation messages from Redux
   const messages = useAppSelector(selectMessages)
-
-  // DEBUG: Check what messages we're getting from Redux
-  console.log('=== ADVICE PAGE DEBUG ===')
-  console.log('Messages from Redux:', messages)
-  console.log('Messages count:', messages.length)
-  if (messages.length > 0) {
-    console.log(
-      'Messages content:',
-      messages.map((msg) => ({
-        speaker: msg.speaker,
-        content: msg.content.substring(0, 50) + '...',
-        sessionId: msg.sessionId
-      }))
-    )
-  } else {
-    console.log('No messages found - checking full Redux state...')
-    // Get the full conversation state to debug
-    const fullConversationState = useAppSelector((state) => state.conversation)
-    console.log('Full conversation state:', fullConversationState)
-  }
-  console.log('=== END DEBUG ===')
 
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
 
