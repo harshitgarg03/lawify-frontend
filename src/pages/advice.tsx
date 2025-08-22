@@ -39,6 +39,27 @@ const AdvicePage = () => {
   // Get conversation messages from Redux
   const messages = useAppSelector(selectMessages)
 
+  // DEBUG: Check what messages we're getting from Redux
+  console.log('=== ADVICE PAGE DEBUG ===')
+  console.log('Messages from Redux:', messages)
+  console.log('Messages count:', messages.length)
+  if (messages.length > 0) {
+    console.log(
+      'Messages content:',
+      messages.map((msg) => ({
+        speaker: msg.speaker,
+        content: msg.content.substring(0, 50) + '...',
+        sessionId: msg.sessionId
+      }))
+    )
+  } else {
+    console.log('No messages found - checking full Redux state...')
+    // Get the full conversation state to debug
+    const fullConversationState = useAppSelector((state) => state.conversation)
+    console.log('Full conversation state:', fullConversationState)
+  }
+  console.log('=== END DEBUG ===')
+
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
 
   // Step configuration for the process indicator
@@ -244,7 +265,7 @@ const AdvicePage = () => {
 
                   {/* Synthesis Section */}
                   {workflow && (
-                    <div className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300">
+                    <div className="bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300 p-6">
                       <div className="mb-4">
                         <span className="text-xs text-gray-500">
                           Workflow ID: {workflow.workflow_id}
@@ -315,7 +336,7 @@ const AdvicePage = () => {
                           return (
                             <div
                               key={`${step.agent_type}-${idx}`}
-                              className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300"
+                              className="bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="mt-0.5">
@@ -387,7 +408,7 @@ const AdvicePage = () => {
 
                   {/* Error State */}
                   {workflowError && (
-                    <div className="bg-white/60 backdrop-blur-sm border border-red-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300">
+                    <div className="bg-red-50/85 backdrop-blur-sm rounded-xl p-6 border border-red-200 shadow-lg">
                       <div className="text-center">
                         <h3 className="text-lg font-semibold text-red-700 mb-2">
                           Generation Error

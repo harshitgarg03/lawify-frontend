@@ -1,5 +1,5 @@
 import Layout from '@components/Layout/Layout'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import recordingAnimation from '@animations/voice_assistant.json'
@@ -139,6 +139,8 @@ const ConversationPage = () => {
     agent: null,
     user: null
   })
+  // Local sessionId ref to avoid closure issues
+  const sessionIdRef = useRef<string | null>(null)
   const { addToast } = useToast()
   const dispatch = useAppDispatch()
   const currentSessionId = useAppSelector(selectCurrentSession)
@@ -154,17 +156,29 @@ const ConversationPage = () => {
   // Eleven Labs conversation hook
   const conversation = useConversation({
     onConnect: () => {
+      console.log('=== ON CONNECT DEBUG ===')
       console.log('Connected to Eleven Labs')
       setIsConnecting(false)
       const sessionId = Date.now().toString()
+      console.log('Generated sessionId:', sessionId)
+      // Store in both Redux and ref
+      sessionIdRef.current = sessionId
       dispatch(startSession(sessionId))
+      console.log('Dispatched startSession with ID:', sessionId)
+      console.log('Set sessionIdRef.current to:', sessionId)
+      console.log('=== END ON CONNECT DEBUG ===')
     },
     onDisconnect: () => {
+      console.log('=== ON DISCONNECT DEBUG ===')
       console.log('Disconnected from Eleven Labs')
       setConversationTime(0)
       setCurrentStreamingMessage(null)
       setLastFinalMessages({ agent: null, user: null })
+      sessionIdRef.current = null
       dispatch(endSession())
+      console.log('Dispatched endSession - currentSessionId is now null')
+      console.log('Cleared sessionIdRef.current')
+      console.log('=== END ON DISCONNECT DEBUG ===')
     },
     onError: (error) => {
       console.error('Conversation error:', error)
@@ -254,17 +268,30 @@ const ConversationPage = () => {
             setCurrentStreamingMessage((prev) => (prev && prev.speaker === speaker ? null : prev))
 
             // Store final messages in Redux
-            if (currentSessionId) {
-              console.log('Dispatching final message to Redux for session:', currentSessionId)
+            console.log('=== REDUX DISPATCH DEBUG ===')
+            console.log('currentSessionId from Redux:', currentSessionId)
+            console.log('sessionIdRef.current:', sessionIdRef.current)
+            console.log('About to dispatch message:', content.trim().substring(0, 50) + '...')
+            
+            // Use sessionIdRef as primary, fallback to currentSessionId
+            const sessionIdToUse = sessionIdRef.current || currentSessionId
+            
+            if (sessionIdToUse) {
+              console.log('Dispatching final message to Redux for session:', sessionIdToUse)
               dispatch(
                 addFinalMessage({
                   content: content.trim(),
                   speaker,
                   timestamp: Date.now(),
-                  sessionId: currentSessionId
+                  sessionId: sessionIdToUse
                 })
               )
+              console.log('Message dispatched successfully')
+            } else {
+              console.log('ERROR: No sessionId available - message NOT saved to Redux!')
+              console.log('Both sessionIdRef.current and currentSessionId are null')
             }
+            console.log('=== END REDUX DISPATCH DEBUG ===')
           }
         } else {
           console.log('Skipping message - no speaker or empty content')
