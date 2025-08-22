@@ -27,7 +27,7 @@ const LandingPage = () => {
     <Layout>
       <div className="w-full h-full relative ">
         {/* Calm Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-sage-50 via-bg_color-page to-accent-50">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-bg_color-page to-blue-50">
           {/* Subtle texture overlay */}
           <div
             className="absolute inset-0 opacity-10"
@@ -37,7 +37,7 @@ const LandingPage = () => {
           ></div>
           {/* Gentle floating elements */}
           <div className="absolute top-32 left-16 w-24 h-24 bg-sage-200 rounded-full opacity-20 animate-pulse"></div>
-          <div className="absolute bottom-40 right-20 w-32 h-32 bg-accent-200 rounded-full opacity-15 animate-pulse"></div>
+          <div className="absolute bottom-40 right-20 w-32 h-32 bg-blue-200 rounded-full opacity-15 animate-pulse"></div>
         </div>
 
         <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
@@ -88,7 +88,7 @@ const LandingPage = () => {
               </div>
               <div className="w-px h-4 bg-sage-200"></div>
               <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-accent-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
                 <span className="text-sm font-medium">Secure & Private</span>
               </div>
             </div>
