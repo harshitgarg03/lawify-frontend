@@ -182,7 +182,6 @@ const ConversationPage = () => {
       setIsConnecting(false)
     },
     onMessage: (message) => {
-
       // Parse message for transcription
       if (message && typeof message === 'object') {
         const messageObj = message as any
@@ -218,8 +217,6 @@ const ConversationPage = () => {
           isTentative = messageObj.is_final === false || messageObj.tentative === true
         }
 
-
-
         if (speaker && content.trim()) {
           const messageData: StreamingMessage = {
             content: content.trim(),
@@ -240,9 +237,9 @@ const ConversationPage = () => {
             // Clear streaming message if it's from the same speaker
             setCurrentStreamingMessage((prev) => (prev && prev.speaker === speaker ? null : prev))
 
-                        // Store final messages in Redux
+            // Store final messages in Redux
             const sessionIdToUse = sessionIdRef.current || currentSessionId
-            
+
             if (sessionIdToUse) {
               dispatch(
                 addFinalMessage({

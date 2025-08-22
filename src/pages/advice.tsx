@@ -36,7 +36,7 @@ const AdvicePage = () => {
   const [inputLocked, setInputLocked] = useState(false)
   const [pollingStopped, setPollingStopped] = useState(false)
 
-    // Get conversation messages from Redux
+  // Get conversation messages from Redux
   const messages = useAppSelector(selectMessages)
 
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
