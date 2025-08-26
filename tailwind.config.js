@@ -58,7 +58,7 @@ module.exports = {
           inverted: colors.white
         },
         bg_color: {
-          page: '#f8fafc',
+          page: '#f7faf7',
           sidebar: '#f6f8f6',
           hover: '#e8ede7',
           messagebox: '#f6f8f6',

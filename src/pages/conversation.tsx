@@ -426,7 +426,7 @@ const ConversationPage = () => {
     >
       <div className="w-full h-full relative">
         {/* Background Elements - Sage Green Design System */}
-        <div className="absolute inset-0 bg-sage-50">
+        <div className="absolute inset-0 bg-bg_color-page">
           {/* Subtle texture pattern */}
           <div
             className="absolute inset-0 opacity-10"

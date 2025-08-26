@@ -69,7 +69,7 @@ const LandingPage = () => {
               </div>
               <div className="w-px h-4 bg-sage-200"></div>
               <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                <div className="w-2 h-2 bg-sage-400 rounded-full"></div>
                 <span className="text-sm font-medium">Secure & Private</span>
               </div>
             </div>
