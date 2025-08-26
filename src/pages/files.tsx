@@ -214,6 +214,19 @@ const FilesPage = () => {
     setUploadedFiles((prev) => prev.filter((file) => file.id !== fileId))
   }
 
+  // Extract header into separate component
+  const headerPanel = (
+    <div className="text-center py-8 bg-bg_color-page">
+      <h1 className="text-3xl md:text-4xl font-semibold">
+        <span className="text-text_color-primary">Upload Your</span>{' '}
+        <span className="text-sage-600">Documents</span>
+      </h1>
+      <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
+        Add your legal documents to help us provide better guidance
+      </p>
+    </div>
+  )
+
   return (
     <>
       <Head>
@@ -223,7 +236,7 @@ const FilesPage = () => {
         <meta property="og:description" content="Upload and manage your legal documents" />
       </Head>
 
-      <Layout showStepIndicator={true} currentStepId="upload">
+      <Layout showStepIndicator={true} currentStepId="upload" topPanel={headerPanel}>
         <div className="w-full h-full relative">
           {/* Background Elements - Sage Green Design System */}
           <div className="absolute inset-0 bg-sage-50">
@@ -238,19 +251,8 @@ const FilesPage = () => {
           </div>
 
           <div className="relative z-10 flex flex-col justify-between h-full px-4 py-8">
-            {/* Middle Section - Title and Cards */}
+            {/* Middle Section - Cards */}
             <div className="flex-1 flex flex-col justify-center">
-              {/* Title */}
-              <div className="text-center mb-16">
-                <h1 className="text-3xl md:text-4xl font-semibold">
-                  <span className="text-text_color-primary">Upload Your</span>{' '}
-                  <span className="text-sage-600">Documents</span>
-                </h1>
-                <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
-                  Add your legal documents to help us provide better guidance
-                </p>
-              </div>
-
               {/* Two-column layout */}
               <div className="max-w-7xl mx-auto w-full">
                 <div className="grid md:grid-cols-2 gap-8">

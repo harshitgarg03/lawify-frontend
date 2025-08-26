@@ -12,6 +12,7 @@ type LayoutProps = {
   favicon?: string
   showStepIndicator?: boolean
   currentStepId?: string
+  topPanel?: ReactNode
   bottomPanel?: ReactNode
   enableScrollableContent?: boolean
 }
@@ -42,6 +43,7 @@ const Layout = ({
   favicon,
   showStepIndicator = false,
   currentStepId,
+  topPanel,
   bottomPanel,
   enableScrollableContent = false
 }: LayoutProps) => {
@@ -64,14 +66,21 @@ const Layout = ({
         </div>
       )}
 
-      {/* Main content area - conditional scrollable structure */}
-      {enableScrollableContent && bottomPanel ? (
+      {/* Top panel - fixed header section for page titles */}
+      {topPanel && <div className="flex-shrink-0 bg-bg_color-page">{topPanel}</div>}
+
+      {/* Main content area - conditional three-section structure */}
+      {topPanel || (enableScrollableContent && bottomPanel) ? (
         <div className="flex-grow bg-bg_color-page h-full flex flex-col">
-          {/* Scrollable main content */}
-          <div className="flex-1 overflow-y-auto scrollbar-hide">{children}</div>
+          {/* Flexible main content */}
+          <div
+            className={`flex-1 ${enableScrollableContent ? 'overflow-y-auto scrollbar-hide' : ''}`}
+          >
+            {children}
+          </div>
 
           {/* Fixed bottom panel */}
-          <div className="flex-shrink-0">{bottomPanel}</div>
+          {bottomPanel && <div className="flex-shrink-0">{bottomPanel}</div>}
         </div>
       ) : (
         <div className="flex-grow bg-bg_color-page h-full">{children}</div>

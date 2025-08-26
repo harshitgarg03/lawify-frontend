@@ -30,19 +30,19 @@ const LandingPage = () => {
           ></div>
         </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
+        <div className="relative z-10 flex flex-col items-center justify-center h-full px-4 pt-8">
           {/* Hero Section */}
           <div
             className={`text-center max-w-4xl mx-auto transition-all duration-1000 delay-200 transform ${
               isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
             }`}
           >
-            <h1 className="text-5xl md:text-6xl font-bold text-text_color-primary my-12 leading-tight">
+            <h1 className="text-5xl md:text-6xl font-bold text-text_color-primary mb-8 leading-tight">
               Legal help that
               <br />
               <span className="text-sage-500 block mt-2">feels right</span>
             </h1>
-            <p className="text-xl md:text-2xl text-text_color-secondary my-12 leading-relaxed font-light max-w-3xl mx-auto">
+            <p className="text-xl md:text-2xl text-text_color-secondary mb-12 leading-relaxed font-light max-w-3xl mx-auto">
               No intimidating law offices or confusing paperwork.
               <br />
               Just honest, clear guidance when you need it most.

@@ -344,6 +344,19 @@ const ConversationPage = () => {
     }
   }
 
+  // Extract header into separate component - two lines like other pages
+  const headerPanel = (
+    <div className="text-center py-8 bg-bg_color-page">
+      <h1 className="text-3xl md:text-4xl font-semibold">
+        <span className="text-text_color-primary">Speak to</span>{' '}
+        <span className="text-sage-600">Sarah</span>
+      </h1>
+      <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
+        Have a natural conversation with Sarah for legal guidance, case analysis, and support.
+      </p>
+    </div>
+  )
+
   // Extract control panel into separate component
   const controlPanel = (
     <div className="flex justify-center py-6 bg-bg_color-page">
@@ -407,6 +420,7 @@ const ConversationPage = () => {
     <Layout
       showStepIndicator={true}
       currentStepId="share"
+      topPanel={headerPanel}
       bottomPanel={controlPanel}
       enableScrollableContent={true}
     >
@@ -424,21 +438,6 @@ const ConversationPage = () => {
         </div>
 
         <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
-          {/* Title */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-semibold">
-              <span className="text-text_color-primary">Speak to</span>{' '}
-              <span className="text-sage-600">Sarah</span>
-            </h1>
-          </div>
-
-          {/* Description */}
-          <div className="text-center mb-4">
-            <p className="text-xl md:text-2xl font-light text-text_color-secondary max-w-3xl mx-auto leading-relaxed">
-              Have a natural conversation with Sarah for legal guidance, case analysis, and support.
-            </p>
-          </div>
-
           {/* Animation Area */}
           <div className="w-full max-w-4xl mb-8 flex flex-col items-center justify-center">
             {/* Animated Circle */}

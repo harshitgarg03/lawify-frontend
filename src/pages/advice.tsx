@@ -89,6 +89,19 @@ const AdvicePage = () => {
     setPollingStopped(false)
   }
 
+  // Extract header into separate component
+  const headerPanel = (
+    <div className="text-center py-8 bg-bg_color-page">
+      <h1 className="text-3xl md:text-4xl font-semibold">
+        <span className="text-text_color-primary">Your Legal</span>{' '}
+        <span className="text-sage-600">Advice</span>
+      </h1>
+      <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
+        Personalized legal guidance based on your consultation and documents
+      </p>
+    </div>
+  )
+
   // Auto-start advice generation on page load
   useEffect(() => {
     if (!workflowId && !isStarting && !inputLocked) {
@@ -146,7 +159,7 @@ const AdvicePage = () => {
         />
       </Head>
 
-      <Layout showStepIndicator={true} currentStepId="advice">
+      <Layout showStepIndicator={true} currentStepId="advice" topPanel={headerPanel}>
         <div className="w-full h-full relative">
           {/* Background Elements - Sage Green Design System */}
           <div className="absolute inset-0 bg-sage-50">
@@ -161,19 +174,8 @@ const AdvicePage = () => {
           </div>
 
           <div className="relative z-10 flex flex-col justify-between h-full px-4 py-8">
-            {/* Middle Section - Title and Content */}
+            {/* Middle Section - Content */}
             <div className="flex-1 flex flex-col justify-center">
-              {/* Title */}
-              <div className="text-center mb-16">
-                <h1 className="text-3xl md:text-4xl font-semibold">
-                  <span className="text-text_color-primary">Your Legal</span>{' '}
-                  <span className="text-sage-600">Advice</span>
-                </h1>
-                <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
-                  Personalized legal guidance based on your consultation and documents
-                </p>
-              </div>
-
               {/* Main Content - Scrollable Advice Container */}
               <div className="max-w-4xl mx-auto w-full">
                 <div className="max-h-96 overflow-y-auto scrollbar-hide space-y-4">
