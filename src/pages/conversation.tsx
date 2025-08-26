@@ -6,7 +6,6 @@ import recordingAnimation from '@animations/voice_assistant.json'
 import { useConversation } from '@elevenlabs/react'
 import { useToast } from '@apideck/components'
 import { createErrorToast } from '@helpers/toast'
-import StepIndicator from '@components/StepIndicator/StepIndicator'
 import { FaPlay, FaStop } from 'react-icons/fa'
 import { BiMicrophone } from 'react-icons/bi'
 import { MdTimer } from 'react-icons/md'
@@ -145,13 +144,6 @@ const ConversationPage = () => {
   const dispatch = useAppDispatch()
   const currentSessionId = useAppSelector(selectCurrentSession)
   const router = useRouter()
-
-  // Step configuration for the process indicator
-  const processSteps = [
-    { id: 'share', label: 'Share Your Story' },
-    { id: 'upload', label: 'Upload Documents' },
-    { id: 'advice', label: 'Get Advice' }
-  ]
 
   // Eleven Labs conversation hook
   const conversation = useConversation({
@@ -353,8 +345,8 @@ const ConversationPage = () => {
   }
 
   return (
-    <Layout>
-      <div className="w-full h-full relative">
+    <Layout showStepIndicator={true} currentStepId="share">
+      <div className="w-full h-full relative border-test">
         {/* Background Elements - Sage Green Design System */}
         <div className="absolute inset-0 bg-sage-50">
           {/* Subtle texture pattern */}
@@ -367,12 +359,7 @@ const ConversationPage = () => {
           />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center h-full px-4 py-8">
-          {/* Step Indicator */}
-          <div className="mb-16">
-            <StepIndicator steps={processSteps} variant="pill" className="" currentStepId="share" />
-          </div>
-
+        <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
           {/* Title */}
           <div className="text-center mb-8">
             <h1 className="text-3xl md:text-4xl font-semibold">
@@ -382,7 +369,7 @@ const ConversationPage = () => {
           </div>
 
           {/* Description */}
-          <div className="text-center mb-12">
+          <div className="text-center mb-4">
             <p className="text-xl md:text-2xl font-light text-text_color-secondary max-w-3xl mx-auto leading-relaxed">
               Have a natural conversation with Sarah for legal guidance, case analysis, and support.
             </p>

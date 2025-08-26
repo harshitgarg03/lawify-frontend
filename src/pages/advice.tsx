@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react'
 import Layout from '@components/Layout/Layout'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import StepIndicator from '@components/StepIndicator/StepIndicator'
 import { useAppSelector } from '@redux/store'
 import { selectMessages } from '@redux/slices/conversationSlice'
 import { useQuery } from '@tanstack/react-query'
@@ -40,13 +39,6 @@ const AdvicePage = () => {
   const messages = useAppSelector(selectMessages)
 
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
-
-  // Step configuration for the process indicator
-  const processSteps = [
-    { id: 'share', label: 'Share Your Story' },
-    { id: 'upload', label: 'Upload Documents' },
-    { id: 'advice', label: 'Get Advice' }
-  ]
 
   const { data: workflowResp, error: workflowError } = useQuery<GetWorkflowResponse>({
     queryKey: ['advice-workflow', workflowId],
@@ -154,7 +146,7 @@ const AdvicePage = () => {
         />
       </Head>
 
-      <Layout>
+      <Layout showStepIndicator={true} currentStepId="advice">
         <div className="w-full h-full relative">
           {/* Background Elements - Sage Green Design System */}
           <div className="absolute inset-0 bg-sage-50">
@@ -169,11 +161,6 @@ const AdvicePage = () => {
           </div>
 
           <div className="relative z-10 flex flex-col justify-between h-full px-4 py-8">
-            {/* Top Section - Step Indicator */}
-            <div className="flex justify-center">
-              <StepIndicator steps={processSteps} variant="pill" currentStepId="advice" />
-            </div>
-
             {/* Middle Section - Title and Content */}
             <div className="flex-1 flex flex-col justify-center">
               {/* Title */}

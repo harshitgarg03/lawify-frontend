@@ -2,7 +2,6 @@ import Layout from '@components/Layout/Layout'
 import { useState } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import StepIndicator from '@components/StepIndicator/StepIndicator'
 import {
   FaCloudArrowUp,
   FaFile,
@@ -207,13 +206,6 @@ const FilesPage = () => {
   const router = useRouter()
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
 
-  // Step configuration for the process indicator
-  const processSteps = [
-    { id: 'share', label: 'Share Your Story' },
-    { id: 'upload', label: 'Upload Documents' },
-    { id: 'advice', label: 'Get Advice' }
-  ]
-
   const handleFilesUploaded = (newFiles: UploadedFile[]) => {
     setUploadedFiles((prev) => [...prev, ...newFiles])
   }
@@ -231,7 +223,7 @@ const FilesPage = () => {
         <meta property="og:description" content="Upload and manage your legal documents" />
       </Head>
 
-      <Layout>
+      <Layout showStepIndicator={true} currentStepId="upload">
         <div className="w-full h-full relative">
           {/* Background Elements - Sage Green Design System */}
           <div className="absolute inset-0 bg-sage-50">
@@ -246,11 +238,6 @@ const FilesPage = () => {
           </div>
 
           <div className="relative z-10 flex flex-col justify-between h-full px-4 py-8">
-            {/* Top Section - Step Indicator */}
-            <div className="flex justify-center">
-              <StepIndicator steps={processSteps} variant="pill" currentStepId="upload" />
-            </div>
-
             {/* Middle Section - Title and Cards */}
             <div className="flex-1 flex flex-col justify-center">
               {/* Title */}

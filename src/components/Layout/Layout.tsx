@@ -2,6 +2,7 @@ import Head from 'next/head'
 import { ReactNode } from 'react'
 import Footer from '@components/Layout/Footer'
 import Header from '@components/Layout/Header'
+import StepIndicator from '@components/StepIndicator/StepIndicator'
 import { META_DEFAULT_PROPS } from '@constants/meta.constants'
 
 type LayoutProps = {
@@ -9,6 +10,8 @@ type LayoutProps = {
   title?: string
   description?: string
   favicon?: string
+  showStepIndicator?: boolean
+  currentStepId?: string
 }
 
 type MetaProps = Omit<LayoutProps, 'children'>
@@ -23,7 +26,21 @@ const Meta = ({ title, description, favicon }: MetaProps) => (
   </Head>
 )
 
-const Layout = ({ children, title, description, favicon }: LayoutProps) => {
+// Process steps definition - centralized for all pages
+const processSteps = [
+  { id: 'share', label: 'Share Your Story' },
+  { id: 'upload', label: 'Upload Documents' },
+  { id: 'advice', label: 'Get Advice' }
+]
+
+const Layout = ({
+  children,
+  title,
+  description,
+  favicon,
+  showStepIndicator = false,
+  currentStepId
+}: LayoutProps) => {
   return (
     <div className="font-basier-circle flex flex-col h-screen bg-bg_color-page">
       <Meta
@@ -33,6 +50,16 @@ const Layout = ({ children, title, description, favicon }: LayoutProps) => {
       />
 
       <Header />
+
+      {/* Step Indicator - shown on process pages */}
+      {showStepIndicator && (
+        <div className="bg-bg_color-page pt-8">
+          <div className="flex justify-center mb-16">
+            <StepIndicator steps={processSteps} variant="pill" currentStepId={currentStepId} />
+          </div>
+        </div>
+      )}
+
       <div className="flex-grow bg-bg_color-page h-full">{children}</div>
       <Footer />
     </div>

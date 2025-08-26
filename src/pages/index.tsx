@@ -3,17 +3,10 @@ import { useRouter } from 'next/router'
 import { CONVERSATION_PAGE_ROUTE } from '@constants/pages.constants'
 import { FiMessageCircle, FiCheckCircle, FiArrowRight, FiFileText } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
-import StepIndicator from '@components/StepIndicator/StepIndicator'
 
 const LandingPage = () => {
   const router = useRouter()
   const [isVisible, setIsVisible] = useState(false)
-
-  const processSteps = [
-    { id: 'share-story', label: 'Share Your Story' },
-    { id: 'upload-docs', label: 'Upload Documents' },
-    { id: 'get-advice', label: 'Get Advice' }
-  ]
 
   useEffect(() => {
     setIsVisible(true)
@@ -24,7 +17,7 @@ const LandingPage = () => {
   }
 
   return (
-    <Layout>
+    <Layout showStepIndicator={true}>
       <div className="w-full h-full relative ">
         {/* Calm Background */}
         <div className="absolute inset-0 bg-sage-50">
@@ -38,15 +31,6 @@ const LandingPage = () => {
         </div>
 
         <div className="relative z-10 flex flex-col items-center justify-center h-full px-4">
-          {/* Step Indicator - Pill */}
-          <StepIndicator
-            steps={processSteps}
-            variant="pill"
-            className={`mb-16 transition-all duration-1000 transform ${
-              isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            }`}
-          />
-
           {/* Hero Section */}
           <div
             className={`text-center max-w-4xl mx-auto transition-all duration-1000 delay-200 transform ${
