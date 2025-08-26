@@ -344,9 +344,73 @@ const ConversationPage = () => {
     }
   }
 
+  // Extract control panel into separate component
+  const controlPanel = (
+    <div className="flex justify-center py-6 bg-bg_color-page">
+      <div className="bg-white/80 border border-sage-200/50 rounded-full shadow-lg backdrop-blur-sm">
+        <div className="px-8 py-4 flex items-center gap-8">
+          {/* Status Info */}
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <BiMicrophone className="w-5 h-5 text-sage-600" />
+              <span className="text-sm font-medium text-text_color-primary min-w-[80px]">
+                {getStatusText()}
+              </span>
+            </div>
+
+            <div className="w-1 h-1 bg-sage-300 rounded-full" />
+
+            <div className="flex items-center gap-2">
+              <MdTimer className="w-5 h-5 text-sage-600" />
+              <span className="text-sm font-medium text-text_color-primary">
+                {formatTime(conversationTime)}
+              </span>
+            </div>
+
+            <div
+              className={`h-2 w-2 rounded-full ${
+                conversation.status === 'connected' ? 'bg-sage-400 animate-pulse' : 'bg-sage-200'
+              }`}
+            />
+          </div>
+
+          {/* Vertical separator */}
+          <div className="h-8 w-px bg-sage-200" />
+
+          {/* Control buttons */}
+          <div className="flex items-center gap-4">
+            {conversation.status === 'disconnected' ? (
+              <button
+                onClick={handleStartConversation}
+                disabled={isConnecting}
+                className="p-3 bg-sage-100/80 text-sage-600 rounded-full hover:bg-sage-200 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-label="Start conversation"
+              >
+                <FaPlay className="w-5 h-5" />
+              </button>
+            ) : (
+              <button
+                onClick={handleEndConversation}
+                className="p-3 bg-accent-100/80 text-accent-600 rounded-full hover:bg-accent-200 hover:scale-105 transition-all duration-300"
+                aria-label="End conversation"
+              >
+                <FaStop className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
   return (
-    <Layout showStepIndicator={true} currentStepId="share">
-      <div className="w-full h-full relative border-test">
+    <Layout
+      showStepIndicator={true}
+      currentStepId="share"
+      bottomPanel={controlPanel}
+      enableScrollableContent={true}
+    >
+      <div className="w-full h-full relative">
         {/* Background Elements - Sage Green Design System */}
         <div className="absolute inset-0 bg-sage-50">
           {/* Subtle texture pattern */}
@@ -420,67 +484,6 @@ const ConversationPage = () => {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-
-        {/* Control Panel - Glass-morphism Design */}
-        <div className="fixed bottom-12 left-1/2 transform -translate-x-1/2 z-40">
-          <div className="relative">
-            <div className="bg-white/80 border border-sage-200/50 rounded-full shadow-lg backdrop-blur-sm">
-              <div className="px-8 py-4 flex items-center gap-8">
-                {/* Status Info */}
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <BiMicrophone className="w-5 h-5 text-sage-600" />
-                    <span className="text-sm font-medium text-text_color-primary min-w-[80px]">
-                      {getStatusText()}
-                    </span>
-                  </div>
-
-                  <div className="w-1 h-1 bg-sage-300 rounded-full" />
-
-                  <div className="flex items-center gap-2">
-                    <MdTimer className="w-5 h-5 text-sage-600" />
-                    <span className="text-sm font-medium text-text_color-primary">
-                      {formatTime(conversationTime)}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`h-2 w-2 rounded-full ${
-                      conversation.status === 'connected'
-                        ? 'bg-sage-400 animate-pulse'
-                        : 'bg-sage-200'
-                    }`}
-                  />
-                </div>
-
-                {/* Vertical separator */}
-                <div className="h-8 w-px bg-sage-200" />
-
-                {/* Control buttons */}
-                <div className="flex items-center gap-4">
-                  {conversation.status === 'disconnected' ? (
-                    <button
-                      onClick={handleStartConversation}
-                      disabled={isConnecting}
-                      className="p-3 bg-sage-100/80 text-sage-600 rounded-full hover:bg-sage-200 hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                      aria-label="Start conversation"
-                    >
-                      <FaPlay className="w-5 h-5" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleEndConversation}
-                      className="p-3 bg-accent-100/80 text-accent-600 rounded-full hover:bg-accent-200 hover:scale-105 transition-all duration-300"
-                      aria-label="End conversation"
-                    >
-                      <FaStop className="w-5 h-5" />
-                    </button>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
         </div>
