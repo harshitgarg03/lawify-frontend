@@ -157,7 +157,7 @@ const AdvicePage = () => {
       <Layout>
         <div className="w-full h-full relative">
           {/* Background Elements - Sage Green Design System */}
-          <div className="absolute inset-0 bg-gradient-to-br from-sage-50 via-bg_color-page to-accent-50">
+          <div className="absolute inset-0 bg-sage-50">
             {/* Subtle texture pattern */}
             <div
               className="absolute inset-0 opacity-10"
@@ -165,14 +165,6 @@ const AdvicePage = () => {
                 backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%238da58b' fill-opacity='0.03'%3E%3Ccircle cx='20' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E")`,
                 backgroundRepeat: 'repeat'
               }}
-            />
-
-            {/* Gentle floating elements */}
-            <div className="absolute top-32 left-16 w-24 h-24 bg-sage-200 rounded-full opacity-20 animate-pulse" />
-            <div className="absolute bottom-40 right-20 w-32 h-32 bg-accent-200 rounded-full opacity-15 animate-pulse" />
-            <div
-              className="absolute top-1/2 left-1/4 w-16 h-16 bg-sage-300 rounded-full opacity-10 animate-pulse"
-              style={{ animationDelay: '1s' }}
             />
           </div>
 
