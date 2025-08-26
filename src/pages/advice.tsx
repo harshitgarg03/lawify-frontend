@@ -100,7 +100,8 @@ const AdvicePage = () => {
         <span className="text-sage-600">Advice</span>
       </h1>
       <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
-        Personalized legal guidance based on your consultation{filesCount > 0 ? ` and ${filesCount} uploaded document${filesCount === 1 ? '' : 's'}` : ''}
+        Personalized legal guidance based on your consultation
+        {filesCount > 0 ? ` and ${filesCount} uploaded document${filesCount === 1 ? '' : 's'}` : ''}
       </p>
     </div>
   )
@@ -113,13 +114,16 @@ const AdvicePage = () => {
       const payload = {
         prompt: ADVICE_SYSTEM_PROMPT,
         data: conversationContext,
-        files: uploadedFiles.length > 0 ? uploadedFiles.map(file => ({
-          id: file.id,
-          name: file.name,
-          type: file.type,
-          size: file.size,
-          base64Data: file.base64Data
-        })) : undefined
+        files:
+          uploadedFiles.length > 0
+            ? uploadedFiles.map((file) => ({
+                id: file.id,
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                base64Data: file.base64Data
+              }))
+            : undefined
       }
 
       setInputLocked(true)
