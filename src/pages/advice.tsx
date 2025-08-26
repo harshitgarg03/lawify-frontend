@@ -196,7 +196,7 @@ const AdvicePage = () => {
                 <div className="max-h-96 overflow-y-auto scrollbar-hide space-y-4">
                   {/* No Messages Warning */}
                   {messages.length === 0 && !workflow && !isStarting && (
-                    <div className="bg-amber-50/85 backdrop-blur-sm rounded-2xl shadow-xl border border-amber-200/50 p-8">
+                    <div className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-8 hover:bg-white/80 hover:shadow-lg transition-all duration-300">
                       <div className="text-center">
                         <div className="text-amber-500 mb-4">
                           <FiLoader className="w-8 h-8 mx-auto" />
@@ -217,7 +217,7 @@ const AdvicePage = () => {
 
                   {/* Workflow Failed to Start */}
                   {!workflow && !isStarting && inputLocked && (
-                    <div className="bg-red-50/85 backdrop-blur-sm rounded-2xl shadow-xl border border-red-200/50 p-8">
+                    <div className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-8 hover:bg-white/80 hover:shadow-lg transition-all duration-300">
                       <div className="text-center">
                         <div className="text-red-500 mb-4">
                           <FiCheckCircle className="w-8 h-8 mx-auto" />
@@ -240,7 +240,7 @@ const AdvicePage = () => {
 
                   {/* Synthesis Section */}
                   {workflow && (
-                    <div className="bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300 p-6">
+                    <div className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300">
                       <div className="mb-4">
                         <span className="text-xs text-gray-500">
                           Workflow ID: {workflow.workflow_id}
@@ -311,7 +311,7 @@ const AdvicePage = () => {
                           return (
                             <div
                               key={`${step.agent_type}-${idx}`}
-                              className="bg-white/85 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300"
+                              className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300"
                             >
                               <div className="flex items-start gap-3">
                                 <div className="mt-0.5">
@@ -383,7 +383,7 @@ const AdvicePage = () => {
 
                   {/* Error State */}
                   {workflowError && (
-                    <div className="bg-red-50/85 backdrop-blur-sm rounded-xl p-6 border border-red-200 shadow-lg">
+                    <div className="bg-white/60 backdrop-blur-sm border border-sage-200/50 rounded-2xl p-6 hover:bg-white/80 hover:shadow-lg transition-all duration-300">
                       <div className="text-center">
                         <h3 className="text-lg font-semibold text-red-700 mb-2">
                           Generation Error
@@ -414,7 +414,7 @@ const AdvicePage = () => {
             </div>
 
             {/* Bottom Section - Navigation buttons */}
-            <div className="flex justify-center gap-4">
+            <div className="flex justify-center gap-4 mt-8">
               <button
                 onClick={() => router.push('/files')}
                 className="px-6 py-3 bg-white/80 text-text_color-primary border border-sage-200/50 rounded-full hover:bg-white hover:shadow-md transition-all duration-300"

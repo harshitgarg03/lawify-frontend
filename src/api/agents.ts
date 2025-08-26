@@ -1,6 +1,5 @@
 import { workflowsClient, ApiError } from './client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ProcessedFile } from '@redux/slices/filesSlice'
 
 export interface CreateAgentRequest {
   prompt: string
