@@ -194,6 +194,74 @@ rm -rf node_modules yarn.lock
 yarn install
 ```
 
+## Development History & Sessions
+
+### August 26, 2025 - Layout Architecture & Color Consistency
+**Session Goals**: Restructure layout architecture and standardize color scheme
+
+#### ✅ Completed Tasks:
+1. **Enhanced Layout Component Architecture**
+   - Added `topPanel` and `bottomPanel` props to Layout component
+   - Implemented three-section layout structure (fixed header, flexible content, fixed footer)
+   - Added `enableScrollableContent` prop with invisible scrollbars (`scrollbar-hide`)
+
+2. **Header Extraction & Consistency**
+   - **Conversation page**: Extracted header to `topPanel`, maintained two-line format (title + subtitle)
+   - **Files page**: Extracted header to `topPanel` with consistent spacing
+   - **Advice page**: Extracted header to `topPanel` with consistent spacing
+   - Ensured consistent `py-8` spacing across all page headers to prevent content jumping
+
+3. **Control Panel Architecture**
+   - Extracted conversation control panel to `bottomPanel` prop
+   - Moved from fixed positioning to flex-based layout for better content flow
+   - Maintained glass-morphism design (`bg-white/80 backdrop-blur-sm`)
+
+4. **Complete Color Standardization - Sage Green Theme**
+   - **Problem**: Mixed color systems - blue (`bg_color-page: #f8fafc`) vs sage (`bg-sage-50: #f7faf7`)
+   - **Solution**: Standardized entire app to sage green theme
+   - **Changes Made**:
+     - Updated `tailwind.config.js`: `bg_color-page` from `#f8fafc` → `#f7faf7`
+     - Fixed `index.tsx`: Changed blue dot (`bg-blue-400`) → sage dot (`bg-sage-400`)
+   - **Result**: Unified sage green backgrounds throughout application
+
+#### 🏗️ Architecture Improvements:
+- **Layout.tsx**: Enhanced with conditional three-section rendering
+- **Page Structure**: Consistent header extraction pattern across conversation, files, advice pages
+- **Responsive Design**: Maintained mobile responsiveness with proper flex layouts
+- **Visual Consistency**: Eliminated content jumping between page transitions
+
+#### 🎨 Design System:
+- **Primary Background**: Sage green (`#f7faf7`) across all pages
+- **UI Components**: Sage green buttons, borders, icons maintained
+- **Semantic Colors**: Preserved accent (orange), error (red), warning (amber) for UX
+- **Glass Elements**: White/transparent cards with sage borders consistent
+
+#### 📁 Files Modified:
+- `src/components/Layout/Layout.tsx` - Added topPanel/bottomPanel support
+- `src/pages/conversation.tsx` - Header extraction, control panel separation  
+- `src/pages/files.tsx` - Header extraction
+- `src/pages/advice.tsx` - Header extraction
+- `src/pages/index.tsx` - Blue dot → sage dot fix
+- `tailwind.config.js` - Color standardization
+
+#### ✅ Quality Assurance:
+- All ESLint rules passed (`yarn lint:fix`)
+- Code formatted with Prettier (`yarn format`) 
+- TypeScript compilation successful (`yarn type-check`)
+- File size limits maintained (all components <200 lines)
+
+#### 💡 Key Learnings:
+- Layout component composition with optional panels provides flexible page structure
+- Consistent spacing patterns prevent visual jarring during navigation
+- Systematic color audits reveal hidden inconsistencies in design systems
+- Three-section layout (header/content/footer) works well for multi-step processes
+
+#### 🔄 Next Session Recommendations:
+- Test responsive behavior across different screen sizes
+- Consider extracting reusable header pattern into component
+- Monitor bundle size impact of layout enhancements
+- Evaluate performance with scrollable content areas
+
 ---
 
 **Remember**: Always run quality checks (`yarn lint:fix && yarn format && yarn type-check`) after making changes. Keep tasks small, code modular, and maintain high standards.
