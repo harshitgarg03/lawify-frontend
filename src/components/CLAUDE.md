@@ -572,6 +572,147 @@ Landing page uses calming sage-to-accent gradients:
 5. **Hover states**: `hover:bg-white/80 hover:shadow-lg`
 6. **Transitions**: `transition-all duration-300` for smooth animations
 
+## Latest Architecture Updates (August 26, 2025)
+
+### Enhanced Layout Component Architecture
+
+The Layout component now supports flexible panel composition for advanced page structures:
+
+```typescript
+// Layout.tsx - Enhanced Props Interface
+interface LayoutProps {
+  children: ReactNode
+  title?: string
+  description?: string
+  favicon?: string
+  showStepIndicator?: boolean
+  currentStepId?: string
+  topPanel?: ReactNode        // NEW: Fixed header content
+  bottomPanel?: ReactNode     // NEW: Fixed footer content  
+  enableScrollableContent?: boolean // NEW: Scrollable main area
+}
+
+// Three-Section Layout Pattern
+const Layout = ({ topPanel, bottomPanel, enableScrollableContent, children }) => (
+  <div className="font-basier-circle flex flex-col h-screen bg-bg_color-page">
+    <Header />
+    
+    {/* Fixed top panel */}
+    {topPanel && <div className="flex-shrink-0 bg-bg_color-page">{topPanel}</div>}
+    
+    {/* Conditional three-section structure */}
+    {topPanel || (enableScrollableContent && bottomPanel) ? (
+      <div className="flex-grow bg-bg_color-page h-full flex flex-col">
+        {/* Flexible main content */}
+        <div className={`flex-1 ${enableScrollableContent ? 'overflow-y-auto scrollbar-hide' : ''}`}>
+          {children}
+        </div>
+        {/* Fixed bottom panel */}
+        {bottomPanel && <div className="flex-shrink-0">{bottomPanel}</div>}
+      </div>
+    ) : (
+      <div className="flex-grow bg-bg_color-page h-full">{children}</div>
+    )}
+    
+    {!bottomPanel && <Footer />}
+  </div>
+)
+```
+
+### Header Extraction Pattern
+
+Consistent header extraction pattern across process pages:
+
+```typescript
+// Standardized header panel structure
+const headerPanel = (
+  <div className="text-center py-8 bg-bg_color-page">
+    <h1 className="text-3xl md:text-4xl font-semibold">
+      <span className="text-text_color-primary">Primary Text</span>{' '}
+      <span className="text-sage-600">Accent Text</span>
+    </h1>
+    <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
+      Supporting description text
+    </p>
+  </div>
+)
+
+// Usage in page components
+<Layout
+  showStepIndicator={true}
+  currentStepId="step-id"
+  topPanel={headerPanel}
+  bottomPanel={controlPanel} // Optional
+  enableScrollableContent={true} // If scrolling needed
+>
+  {/* Main page content */}
+</Layout>
+```
+
+### Control Panel Pattern
+
+For pages with interactive controls (like conversation page):
+
+```typescript
+// Control panel with glass-morphism design
+const controlPanel = (
+  <div className="flex justify-center py-6 bg-bg_color-page">
+    <div className="bg-white/80 border border-sage-200/50 rounded-full shadow-lg backdrop-blur-sm">
+      <div className="px-8 py-4 flex items-center gap-8">
+        {/* Status indicators */}
+        <div className="flex items-center gap-4">
+          <StatusIcon />
+          <StatusText />
+        </div>
+        
+        {/* Separator */}
+        <div className="h-8 w-px bg-sage-200" />
+        
+        {/* Action buttons */}
+        <div className="flex items-center gap-4">
+          <ActionButton />
+        </div>
+      </div>
+    </div>
+  </div>
+)
+```
+
+### Page Structure Standards
+
+**Process Pages (conversation, files, advice)**:
+- Use `topPanel` for consistent header positioning
+- Include `showStepIndicator={true}` with appropriate `currentStepId`
+- Apply `enableScrollableContent={true}` if content may overflow
+- Use `bottomPanel` for fixed controls (conversation page)
+
+**Content Pages**:
+- Standard layout without panels for simpler content
+- Maintain consistent background and spacing patterns
+
+### Invisible Scrollbars
+
+For scrollable content areas, use the `scrollbar-hide` utility:
+
+```css
+/* In scrollbar.css */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;             /* Chrome, Safari, Opera */
+}
+```
+
+Apply to scrollable containers:
+```typescript
+<div className="overflow-y-auto scrollbar-hide">
+  {/* Scrollable content */}
+</div>
+```
+
 ---
 
 **Remember**: Keep components focused, small, and composable. Extract early, test thoroughly, and optimize for maintainability.

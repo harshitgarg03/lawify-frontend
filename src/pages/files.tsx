@@ -2,6 +2,18 @@ import Layout from '@components/Layout/Layout'
 import { useState } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import { useAppDispatch, useAppSelector } from '@redux/store'
+import {
+  selectUploadedFiles,
+  selectFilesCount,
+  selectIsProcessingFiles,
+  selectFilesError,
+  addProcessedFiles,
+  removeFile,
+  setProcessing,
+  setError
+} from '@redux/slices/filesSlice'
+import { processFiles, validateFiles, formatFileSize } from '@helpers/fileProcessing'
 import {
   FaCloudArrowUp,
   FaFile,
@@ -13,39 +25,21 @@ import {
   FaFilePowerpoint
 } from 'react-icons/fa6'
 
-interface UploadedFile {
-  id: string
-  name: string
-  size: number
-  type: string
-  file: File
-  uploadedAt: Date
-}
-
 interface SimpleUploadSectionProps {
-  onFilesUploaded: (files: UploadedFile[]) => void
+  onFilesUploaded: (files: FileList) => void
 }
 
 const SimpleUploadSection: React.FC<SimpleUploadSectionProps> = ({ onFilesUploaded }) => {
   const [isDragging, setIsDragging] = useState(false)
 
-  const processFiles = (files: FileList) => {
-    const uploadedFiles: UploadedFile[] = Array.from(files).map((file) => ({
-      id: Math.random().toString(36).substr(2, 9),
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      file,
-      uploadedAt: new Date()
-    }))
-
-    onFilesUploaded(uploadedFiles)
+  const handleFileProcess = (files: FileList) => {
+    onFilesUploaded(files)
   }
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files
     if (files && files.length > 0) {
-      processFiles(files)
+      handleFileProcess(files)
     }
   }
 
@@ -74,7 +68,7 @@ const SimpleUploadSection: React.FC<SimpleUploadSectionProps> = ({ onFilesUpload
 
     const files = e.dataTransfer.files
     if (files.length > 0) {
-      processFiles(files)
+      handleFileProcess(files)
     }
   }
 
@@ -121,18 +115,11 @@ const SimpleUploadSection: React.FC<SimpleUploadSectionProps> = ({ onFilesUpload
 }
 
 interface SimpleFileListProps {
-  files: UploadedFile[]
+  files: any[]
   onRemoveFile: (id: string) => void
 }
 
 const SimpleFileList: React.FC<SimpleFileListProps> = ({ files, onRemoveFile }) => {
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes'
-    const k = 1024
-    const sizes = ['Bytes', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-  }
 
   const getFileIcon = (type: string) => {
     if (type.includes('image')) return <FaFileImage className="w-5 h-5 text-sage-600" />
@@ -204,14 +191,37 @@ const SimpleFileList: React.FC<SimpleFileListProps> = ({ files, onRemoveFile }) 
 
 const FilesPage = () => {
   const router = useRouter()
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
+  const dispatch = useAppDispatch()
+  
+  // Redux selectors
+  const uploadedFiles = useAppSelector(selectUploadedFiles)
+  const filesCount = useAppSelector(selectFilesCount)
+  const isProcessing = useAppSelector(selectIsProcessingFiles)
+  const filesError = useAppSelector(selectFilesError)
 
-  const handleFilesUploaded = (newFiles: UploadedFile[]) => {
-    setUploadedFiles((prev) => [...prev, ...newFiles])
+  const handleFilesUploaded = async (files: FileList) => {
+    try {
+      dispatch(setProcessing(true))
+      
+      // Validate files before processing
+      const validationErrors = validateFiles(Array.from(files), uploadedFiles)
+      if (validationErrors.length > 0) {
+        const errorMessage = validationErrors.map(err => `${err.fileName}: ${err.error}`).join('; ')
+        dispatch(setError(errorMessage))
+        return
+      }
+      
+      // Process files to Base64
+      const processedFiles = await processFiles(files)
+      dispatch(addProcessedFiles(processedFiles))
+    } catch (error) {
+      console.error('Error processing files:', error)
+      dispatch(setError(error instanceof Error ? error.message : 'Failed to process files'))
+    }
   }
 
   const handleRemoveFile = (fileId: string) => {
-    setUploadedFiles((prev) => prev.filter((file) => file.id !== fileId))
+    dispatch(removeFile(fileId))
   }
 
   // Extract header into separate component
@@ -253,6 +263,29 @@ const FilesPage = () => {
           <div className="relative z-10 flex flex-col justify-between h-full px-4 py-8">
             {/* Middle Section - Cards */}
             <div className="flex-1 flex flex-col justify-center">
+              {/* Error Display */}
+              {filesError && (
+                <div className="max-w-4xl mx-auto mb-6">
+                  <div className="bg-red-50/85 backdrop-blur-sm rounded-xl p-4 border border-red-200 shadow-lg">
+                    <div className="flex items-start gap-3">
+                      <div className="text-red-500 mt-0.5">
+                        <FaXmark className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-red-700 mb-1">Upload Error</h3>
+                        <p className="text-sm text-red-600">{filesError}</p>
+                        <button
+                          onClick={() => dispatch(setError(''))}
+                          className="mt-2 text-xs text-red-500 hover:text-red-700 underline"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Two-column layout */}
               <div className="max-w-7xl mx-auto w-full">
                 <div className="grid md:grid-cols-2 gap-8">
@@ -279,10 +312,17 @@ const FilesPage = () => {
               </button>
               <button
                 onClick={() => router.push('/advice')}
-                className="px-6 py-3 bg-sage-400 text-white rounded-full hover:bg-sage-500 hover:shadow-md transition-all duration-300"
-                disabled={uploadedFiles.length === 0}
+                className={`px-6 py-3 rounded-full hover:shadow-md transition-all duration-300 ${
+                  filesCount === 0 || isProcessing
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-sage-400 text-white hover:bg-sage-500'
+                }`}
+                disabled={filesCount === 0 || isProcessing}
               >
-                Continue to Advice ({uploadedFiles.length} files)
+                {isProcessing
+                  ? 'Processing Files...'
+                  : `Continue to Advice (${filesCount} files)`
+                }
               </button>
             </div>
           </div>
