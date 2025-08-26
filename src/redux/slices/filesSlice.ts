@@ -32,22 +32,22 @@ const filesSlice = createSlice({
         state.error = null
       }
     },
-    
+
     addProcessedFiles: (state, action: PayloadAction<ProcessedFile[]>) => {
       state.uploadedFiles = [...state.uploadedFiles, ...action.payload]
       state.isProcessing = false
       state.error = null
     },
-    
+
     removeFile: (state, action: PayloadAction<string>) => {
-      state.uploadedFiles = state.uploadedFiles.filter(file => file.id !== action.payload)
+      state.uploadedFiles = state.uploadedFiles.filter((file) => file.id !== action.payload)
     },
-    
+
     clearAllFiles: (state) => {
       state.uploadedFiles = []
       state.error = null
     },
-    
+
     setError: (state, action: PayloadAction<string>) => {
       state.error = action.payload
       state.isProcessing = false
@@ -55,13 +55,8 @@ const filesSlice = createSlice({
   }
 })
 
-export const {
-  setProcessing,
-  addProcessedFiles,
-  removeFile,
-  clearAllFiles,
-  setError
-} = filesSlice.actions
+export const { setProcessing, addProcessedFiles, removeFile, clearAllFiles, setError } =
+  filesSlice.actions
 
 // Selectors
 export const selectUploadedFiles = (state: { files: FilesState }) => state.files.uploadedFiles

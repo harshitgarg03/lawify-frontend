@@ -4,6 +4,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useAppSelector } from '@redux/store'
 import { selectMessages } from '@redux/slices/conversationSlice'
+import { selectUploadedFiles, selectFilesCount } from '@redux/slices/filesSlice'
 import { useQuery } from '@tanstack/react-query'
 import { FiLoader, FiCheckCircle } from 'react-icons/fi'
 import { useCreateAgent } from '@api/agents'
@@ -35,8 +36,10 @@ const AdvicePage = () => {
   const [inputLocked, setInputLocked] = useState(false)
   const [pollingStopped, setPollingStopped] = useState(false)
 
-  // Get conversation messages from Redux
+  // Get conversation messages and files from Redux
   const messages = useAppSelector(selectMessages)
+  const uploadedFiles = useAppSelector(selectUploadedFiles)
+  const filesCount = useAppSelector(selectFilesCount)
 
   const { mutate: startWorkflow, isPending: isStarting } = useCreateAgent()
 
@@ -97,7 +100,7 @@ const AdvicePage = () => {
         <span className="text-sage-600">Advice</span>
       </h1>
       <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
-        Personalized legal guidance based on your consultation and documents
+        Personalized legal guidance based on your consultation{filesCount > 0 ? ` and ${filesCount} uploaded document${filesCount === 1 ? '' : 's'}` : ''}
       </p>
     </div>
   )
@@ -109,7 +112,14 @@ const AdvicePage = () => {
 
       const payload = {
         prompt: ADVICE_SYSTEM_PROMPT,
-        data: conversationContext
+        data: conversationContext,
+        files: uploadedFiles.length > 0 ? uploadedFiles.map(file => ({
+          id: file.id,
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          base64Data: file.base64Data
+        })) : undefined
       }
 
       setInputLocked(true)
@@ -137,6 +147,7 @@ const AdvicePage = () => {
     isStarting,
     inputLocked,
     messages,
+    uploadedFiles,
     startWorkflow,
     addToast,
     prepareConversationContext

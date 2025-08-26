@@ -3,7 +3,7 @@ import { ProcessedFile } from '@redux/slices/filesSlice'
 // File size limits (in bytes)
 export const FILE_SIZE_LIMITS = {
   MAX_FILE_SIZE: 10 * 1024 * 1024, // 10MB
-  MAX_TOTAL_SIZE: 50 * 1024 * 1024, // 50MB for all files combined
+  MAX_TOTAL_SIZE: 50 * 1024 * 1024 // 50MB for all files combined
 } as const
 
 // Supported file types for legal documents
@@ -43,7 +43,8 @@ export const validateFile = (file: File): FileValidationError | null => {
   if (!SUPPORTED_FILE_TYPES.includes(file.type as any)) {
     return {
       fileName: file.name,
-      error: 'File type not supported. Please upload PDF, Word, Excel, PowerPoint, text files, or images.'
+      error:
+        'File type not supported. Please upload PDF, Word, Excel, PowerPoint, text files, or images.'
     }
   }
 
@@ -53,11 +54,14 @@ export const validateFile = (file: File): FileValidationError | null => {
 /**
  * Validates multiple files and total size
  */
-export const validateFiles = (files: File[], existingFiles: ProcessedFile[] = []): FileValidationError[] => {
+export const validateFiles = (
+  files: File[],
+  existingFiles: ProcessedFile[] = []
+): FileValidationError[] => {
   const errors: FileValidationError[] = []
-  
+
   // Validate individual files
-  files.forEach(file => {
+  files.forEach((file) => {
     const error = validateFile(file)
     if (error) {
       errors.push(error)
@@ -85,18 +89,18 @@ export const validateFiles = (files: File[], existingFiles: ProcessedFile[] = []
 export const fileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    
+
     reader.onload = () => {
       const result = reader.result as string
       // Remove data URL prefix (e.g., "data:application/pdf;base64,")
       const base64 = result.split(',')[1]
       resolve(base64)
     }
-    
+
     reader.onerror = () => {
       reject(new Error(`Failed to read file: ${file.name}`))
     }
-    
+
     reader.readAsDataURL(file)
   })
 }
@@ -111,7 +115,7 @@ export const processFiles = async (files: FileList | File[]): Promise<ProcessedF
   for (const file of fileArray) {
     try {
       const base64Data = await fileToBase64(file)
-      
+
       const processedFile: ProcessedFile = {
         id: Math.random().toString(36).substr(2, 9),
         name: file.name,
@@ -121,7 +125,7 @@ export const processFiles = async (files: FileList | File[]): Promise<ProcessedF
         originalFile: file,
         uploadedAt: new Date()
       }
-      
+
       processedFiles.push(processedFile)
     } catch (error) {
       console.error(`Failed to process file ${file.name}:`, error)
@@ -148,7 +152,7 @@ export const formatFileSize = (bytes: number): string => {
  */
 export const getFileTypeIcon = (type: string): string => {
   if (type.includes('image')) return 'FaFileImage'
-  if (type.includes('pdf')) return 'FaFilePdf'  
+  if (type.includes('pdf')) return 'FaFilePdf'
   if (type.includes('word') || type.includes('document')) return 'FaFileWord'
   if (type.includes('excel') || type.includes('spreadsheet')) return 'FaFileExcel'
   if (type.includes('powerpoint') || type.includes('presentation')) return 'FaFilePowerpoint'

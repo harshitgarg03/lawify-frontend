@@ -120,7 +120,6 @@ interface SimpleFileListProps {
 }
 
 const SimpleFileList: React.FC<SimpleFileListProps> = ({ files, onRemoveFile }) => {
-
   const getFileIcon = (type: string) => {
     if (type.includes('image')) return <FaFileImage className="w-5 h-5 text-sage-600" />
     if (type.includes('pdf')) return <FaFilePdf className="w-5 h-5 text-sage-600" />
@@ -192,7 +191,7 @@ const SimpleFileList: React.FC<SimpleFileListProps> = ({ files, onRemoveFile }) 
 const FilesPage = () => {
   const router = useRouter()
   const dispatch = useAppDispatch()
-  
+
   // Redux selectors
   const uploadedFiles = useAppSelector(selectUploadedFiles)
   const filesCount = useAppSelector(selectFilesCount)
@@ -202,15 +201,17 @@ const FilesPage = () => {
   const handleFilesUploaded = async (files: FileList) => {
     try {
       dispatch(setProcessing(true))
-      
+
       // Validate files before processing
       const validationErrors = validateFiles(Array.from(files), uploadedFiles)
       if (validationErrors.length > 0) {
-        const errorMessage = validationErrors.map(err => `${err.fileName}: ${err.error}`).join('; ')
+        const errorMessage = validationErrors
+          .map((err) => `${err.fileName}: ${err.error}`)
+          .join('; ')
         dispatch(setError(errorMessage))
         return
       }
-      
+
       // Process files to Base64
       const processedFiles = await processFiles(files)
       dispatch(addProcessedFiles(processedFiles))
@@ -319,10 +320,7 @@ const FilesPage = () => {
                 }`}
                 disabled={filesCount === 0 || isProcessing}
               >
-                {isProcessing
-                  ? 'Processing Files...'
-                  : `Continue to Advice (${filesCount} files)`
-                }
+                {isProcessing ? 'Processing Files...' : `Continue to Advice (${filesCount} files)`}
               </button>
             </div>
           </div>
