@@ -314,13 +314,17 @@ const FilesPage = () => {
               <button
                 onClick={() => router.push('/advice')}
                 className={`px-6 py-3 rounded-full hover:shadow-md transition-all duration-300 ${
-                  filesCount === 0 || isProcessing
+                  isProcessing
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     : 'bg-sage-400 text-white hover:bg-sage-500'
                 }`}
-                disabled={filesCount === 0 || isProcessing}
+                disabled={isProcessing}
               >
-                {isProcessing ? 'Processing Files...' : `Continue to Advice (${filesCount} files)`}
+                {isProcessing
+                  ? 'Processing Files...'
+                  : filesCount === 0
+                  ? 'Continue to Advice'
+                  : `Continue to Advice (${filesCount} files)`}
               </button>
             </div>
           </div>
