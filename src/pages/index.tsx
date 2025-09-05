@@ -126,7 +126,7 @@ const LandingPage = () => {
                     </div>
                   </div>
                   <h3 className="text-lg font-semibold text-text_color-primary mb-3 text-left">
-                    Get Advice
+                    Next Steps
                   </h3>
                   <p className="text-text_color-secondary text-sm leading-relaxed text-left">
                     Receive clear, practical guidance explained in language you understand.

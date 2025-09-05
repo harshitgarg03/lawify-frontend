@@ -33,7 +33,7 @@ const Meta = ({ title, description, favicon }: MetaProps) => (
 const processSteps = [
   { id: 'share', label: 'Share Your Story' },
   { id: 'upload', label: 'Upload Documents' },
-  { id: 'advice', label: 'Get Advice' }
+  { id: 'advice', label: 'Next Steps' }
 ]
 
 const Layout = ({
