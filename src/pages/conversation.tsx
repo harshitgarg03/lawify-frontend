@@ -302,15 +302,11 @@ const ConversationPage = () => {
     }
   }
 
-  // Auto-start conversation after 3 seconds
+  // Auto-start conversation immediately
   useEffect(() => {
     if (!autoStarted && conversation.status === 'disconnected') {
-      const autoStartTimer = setTimeout(() => {
-        setAutoStarted(true)
-        handleStartConversation()
-      }, 1500)
-
-      return () => clearTimeout(autoStartTimer)
+      setAutoStarted(true)
+      handleStartConversation()
     }
   }, [autoStarted, conversation.status, handleStartConversation])
 
