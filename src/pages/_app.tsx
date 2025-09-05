@@ -11,6 +11,7 @@ import { Elements } from '@stripe/react-stripe-js'
 import { getStripe } from '@utils/stripe'
 import { getClerkPublishableKey } from '@constants/env.constants'
 import ContentSidePanel from '@components/Modal/ContentSidePanel'
+import NavigationStateClearer from '@components/StateClearing/NavigationStateClearer'
 
 const queryClient = new QueryClient()
 const stripePromise = getStripe()
@@ -40,6 +41,7 @@ export default function App({ Component, pageProps }: AppProps): React.ReactElem
             <ToastProvider>
               <ModalProvider>
                 <ApplicationProvider>
+                  <NavigationStateClearer />
                   <AppContent Component={Component} pageProps={pageProps} />
                   <ContentSidePanel />
                 </ApplicationProvider>
