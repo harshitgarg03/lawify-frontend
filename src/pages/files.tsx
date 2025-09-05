@@ -241,9 +241,9 @@ const FilesPage = () => {
   return (
     <>
       <Head>
-        <title>Upload Documents - Donna Legal</title>
+        <title>Upload Documents - Lawify</title>
         <meta name="description" content="Upload and manage your legal documents" />
-        <meta property="og:title" content="Upload Documents - Donna Legal" />
+        <meta property="og:title" content="Upload Documents - Lawify" />
         <meta property="og:description" content="Upload and manage your legal documents" />
       </Head>
 

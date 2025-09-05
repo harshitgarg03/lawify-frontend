@@ -1,5 +1,5 @@
 // Local storage keys for sidebar persistence
-const SIDEBAR_STATE_KEY = 'donna-sidebar-state'
+const SIDEBAR_STATE_KEY = 'lawify-sidebar-state'
 
 interface PersistedSidebarState {
   activeSectionSidebar: string | null

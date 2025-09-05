@@ -20,13 +20,13 @@ const formatAgentType = (agentType: string) => {
   const labelMappings: Record<string, string> = {
     research: 'Legal Research',
     analysis: 'Case Analysis',
-    drafting: 'Advice Drafting',
+    drafting: 'Memo Drafting',
     review: 'Final Review'
   }
   return labelMappings[agentName] || agentName.charAt(0).toUpperCase() + agentName.slice(1)
 }
 
-const ADVICE_SYSTEM_PROMPT = `Based on all of this information, you will generate an advice draft for this person. If you do not have any information, instead of using placeholders, just make it generic (e.g. "Dear User") or leave it like that. Provide clear, practical legal guidance based on the conversation and context provided.`
+const ADVICE_SYSTEM_PROMPT = `Based on all of this information, you will generate an memo draft for this person. If you do not have any information, instead of using placeholders, just make it generic (e.g. "Dear User") or leave it as such. Provide clear, practical legal guidance based on the conversation and context provided.`
 
 const AdvicePage = () => {
   const router = useRouter()
@@ -66,7 +66,7 @@ const AdvicePage = () => {
   // Prepare conversation context for advice generation
   const prepareConversationContext = useCallback((): string => {
     if (messages.length === 0) {
-      return 'No conversation data available. Please provide generic legal advice for common legal concerns.'
+      return 'No conversation data available. Please provide generic legal memo for common legal concerns.'
     }
 
     // Filter out any empty or very short messages
@@ -75,14 +75,14 @@ const AdvicePage = () => {
     )
 
     if (meaningfulMessages.length === 0) {
-      return 'Limited conversation data available. Please provide generic legal advice focusing on common legal concerns and next steps.'
+      return 'Limited conversation data available. Please provide generic legal memo focusing on common legal concerns and next steps.'
     }
 
     const conversationSummary = meaningfulMessages
       .map((msg) => `${msg.speaker === 'user' ? 'Client' : 'Sarah'}: ${msg.content.trim()}`)
       .join('\n\n')
 
-    return `Conversation Summary:\n\n${conversationSummary}\n\nBased on this conversation, please provide relevant legal advice including potential next steps and considerations.`
+    return `Conversation Summary:\n\n${conversationSummary}\n\nBased on this conversation, please provide relevant legal memo including potential next steps and considerations.`
   }, [messages])
 
   // Reset workflow and try again
@@ -96,8 +96,8 @@ const AdvicePage = () => {
   const headerPanel = (
     <div className="text-center py-8 bg-bg_color-page">
       <h1 className="text-3xl md:text-4xl font-semibold">
-        <span className="text-text_color-primary">Your Legal</span>{' '}
-        <span className="text-sage-600">Advice</span>
+        <span className="text-text_color-primary">Your</span>{' '}
+        <span className="text-sage-600">Next Steps</span>
       </h1>
       <p className="text-xl font-light text-text_color-secondary mt-4 max-w-2xl mx-auto">
         Personalized legal guidance based on your consultation
@@ -133,10 +133,10 @@ const AdvicePage = () => {
           setPollingStopped(false)
         },
         onError: (err) => {
-          console.error('Failed to create advice workflow:', err)
+          console.error('Failed to start workflow:', err)
           addToast({
-            title: 'Advice Generation Error',
-            description: 'Failed to start generating advice. Please try again.',
+            title: 'Memo Generation Error',
+            description: 'Failed to start generating memo. Please try again.',
             type: 'error',
             autoClose: true
           })
@@ -162,15 +162,12 @@ const AdvicePage = () => {
   return (
     <>
       <Head>
-        <title>Legal Advice - Donna Legal</title>
-        <meta
-          name="description"
-          content="Get personalized legal advice based on your consultation"
-        />
-        <meta property="og:title" content="Legal Advice - Donna Legal" />
+        <title>Legal Guidance - Lawify</title>
+        <meta name="description" content="Get personalized next steps based on your consultation" />
+        <meta property="og:title" content="Next Steps - Lawify" />
         <meta
           property="og:description"
-          content="Get personalized legal advice based on your consultation"
+          content="Get personalized next steps based on your consultation"
         />
       </Head>
 
@@ -209,7 +206,7 @@ const AdvicePage = () => {
                           recorded.
                         </p>
                         <div className="text-xs text-amber-600 bg-amber-100/50 rounded-lg p-2 inline-block">
-                          Tip: Start a conversation to get personalized advice
+                          Tip: Start a conversation to get personalized next steps
                         </div>
                       </div>
                     </div>
@@ -226,7 +223,7 @@ const AdvicePage = () => {
                           Unable to Generate Advice
                         </h3>
                         <p className="text-text_color-secondary mb-4">
-                          We encountered an issue while preparing your legal advice.
+                          We encountered an issue while preparing your memo.
                         </p>
                         <button
                           onClick={retryAdviceGeneration}
@@ -360,7 +357,7 @@ const AdvicePage = () => {
                                           }}
                                           className="text-sage-600 hover:text-sage-800 text-sm font-medium hover:underline transition-colors"
                                         >
-                                          View Legal Advice
+                                          View Next Steps
                                         </button>
                                       ) : (
                                         <TruncatedText
@@ -389,7 +386,7 @@ const AdvicePage = () => {
                           Generation Error
                         </h3>
                         <p className="text-sm text-red-600 mb-4">
-                          We encountered an issue while generating your advice. This may be due to a
+                          We encountered an issue while generating your memo. This may be due to a
                           temporary service interruption.
                         </p>
                         <div className="flex justify-center gap-3">
