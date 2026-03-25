@@ -7,7 +7,6 @@ import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux'
 import configSlice from './slices/configSlice'
 import userSlice from './slices/userSlice'
 import scanSlice from './slices/scanSlice'
-import subscriptionSlice from './slices/subscriptionSlice'
 import modalSlice from './slices/modalSlice'
 import conversationSlice from './slices/conversationSlice'
 import filesSlice from './slices/filesSlice'
@@ -16,7 +15,6 @@ export const combinedReducer = combineReducers({
   config: configSlice,
   user: userSlice,
   scan: scanSlice,
-  subscription: subscriptionSlice,
   modal: modalSlice,
   conversation: conversationSlice,
   files: filesSlice

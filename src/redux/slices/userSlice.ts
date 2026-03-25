@@ -1,22 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit'
-import type { SubscriptionTier } from '@models/subscription'
 
 interface UserState {
-  clerkUserId: string
   name: string
   email: string
-  subscriptionTier: SubscriptionTier | null
-  subscriptionStatus: string | null
-  subscriptionId: string | null
 }
 
 const initialState: UserState = {
-  clerkUserId: '',
   name: '',
-  email: '',
-  subscriptionTier: null,
-  subscriptionStatus: null,
-  subscriptionId: null
+  email: ''
 }
 
 const userSlice = createSlice({
@@ -26,17 +17,6 @@ const userSlice = createSlice({
     setUser: (state, action) => {
       state.name = action.payload.name
       state.email = action.payload.email
-      state.clerkUserId = action.payload.clerk_user_id
-    },
-    setSubscriptionData: (state, action) => {
-      state.subscriptionTier = action.payload.tier
-      state.subscriptionStatus = action.payload.status
-      state.subscriptionId = action.payload.id
-    },
-    clearSubscriptionData: (state) => {
-      state.subscriptionTier = null
-      state.subscriptionStatus = null
-      state.subscriptionId = null
     },
     clearUser: (state) => {
       Object.assign(state, initialState)
@@ -44,6 +24,6 @@ const userSlice = createSlice({
   }
 })
 
-export const { setUser, setSubscriptionData, clearSubscriptionData, clearUser } = userSlice.actions
+export const { setUser, clearUser } = userSlice.actions
 
 export default userSlice.reducer

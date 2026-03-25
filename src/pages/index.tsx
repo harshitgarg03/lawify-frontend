@@ -1,19 +1,23 @@
 import Layout from '@components/Layout/Layout'
-import { useRouter } from 'next/router'
-import { CONVERSATION_PAGE_ROUTE } from '@constants/pages.constants'
 import { FiMessageCircle, FiCheckCircle, FiArrowRight, FiFileText } from 'react-icons/fi'
 import { useState, useEffect } from 'react'
+import { useToast } from '@apideck/components'
 
 const LandingPage = () => {
-  const router = useRouter()
   const [isVisible, setIsVisible] = useState(false)
+  const { addToast } = useToast()
 
   useEffect(() => {
     setIsVisible(true)
   }, [])
 
   const handleGetStarted = () => {
-    router.push(CONVERSATION_PAGE_ROUTE)
+    addToast({
+      title: 'Invite Only',
+      description: 'Lawify is currently invite-only. Write to kiran@lawify.sg to request access.',
+      type: 'info',
+      autoClose: false
+    })
   }
 
   return (
